@@ -358,9 +358,30 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
             pedidos: pedidosSinteticos,
           });
 
-          // Mudar situacao para PRODUCAO (pedidos)
-          await wait(() => Boolean(rootEl.querySelector('[data-action="central360-situacao-PRODUCAO"]')), 'situacao pedidos');
-          rootEl.querySelector('[data-action="central360-situacao-PRODUCAO"]').click();
+          // Mudar para Produção pelo teclado e confirmar foco, seleção e painel associado.
+          const seletorAbaInicial = '[data-action="central360-situacao-ORCAMENTOS_ABERTOS"]';
+          await wait(() => Boolean(rootEl.querySelector(seletorAbaInicial)), 'aba inicial');
+          const abaAberto = rootEl.querySelector(seletorAbaInicial);
+          abaAberto.focus();
+          abaAberto.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+          await wait(() => {
+            const aba = rootEl.querySelector('[data-action="central360-situacao-PRODUCAO"]');
+            const painel = rootEl.querySelector('[role="tabpanel"]');
+            return document.activeElement === aba && aba?.getAttribute('aria-selected') === 'true'
+              && painel?.getAttribute('aria-labelledby') === aba.id && aba.tabIndex === 0 && abaAberto.tabIndex === -1;
+          }, 'Produção selecionada e focada pelo teclado');
+
+          const painelToggle = rootEl.querySelector('[data-action="central360-toggle-cliente360"]');
+          const painelId = painelToggle.getAttribute('aria-controls');
+          if (painelToggle.getAttribute('aria-expanded') !== 'true' || !document.getElementById(painelId)) {
+            throw new Error('Painel Cliente 360 expandido sem associação acessível');
+          }
+          painelToggle.click();
+          await wait(() => painelToggle.getAttribute('aria-expanded') === 'false'
+            && !document.getElementById(painelId), 'painel recolhido');
+          painelToggle.click();
+          await wait(() => painelToggle.getAttribute('aria-expanded') === 'true'
+            && Boolean(document.getElementById(painelId)), 'painel expandido novamente');
 
           // Aguardar linha do pedido renderizar e clicar nela
           await wait(() => (rootEl.textContent || '').includes('PED-2026-501'), 'pedido 501 listado');
@@ -586,6 +607,10 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
             httpSession: `
               import { __getTestState } from '@/components/lib/useContextoVisual';
               export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
+              export const subscribeErpHttpContext = (listener) => {
+                window.addEventListener(HTTP_CONTEXT_CHANGED, listener);
+                return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, listener);
+              };
               export const readErpHttpSession = () => {
                 const s = __getTestState();
                 if (s.sessionRevoked) return null;
@@ -1343,6 +1368,10 @@ test("Chrome real: PedidoTitulosHttp + PedidoTimelineFluxo via contrato oficial 
           return {
             contents: `
               export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
+              export const subscribeErpHttpContext = (listener) => {
+                window.addEventListener(HTTP_CONTEXT_CHANGED, listener);
+                return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, listener);
+              };
               let currentSession = { groupId: 'grp-cpa', empresaId: 'emp-cpa', actorId: 'actor-a', token: 'tok-b618' };
               export const readErpHttpSession = () => currentSession;
               export const __setSession = (next) => { currentSession = next; };
@@ -1792,6 +1821,10 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
           return {
             contents: `
               export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
+              export const subscribeErpHttpContext = (listener) => {
+                window.addEventListener(HTTP_CONTEXT_CHANGED, listener);
+                return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, listener);
+              };
               let currentSession = { groupId: 'grp-cpa', empresaId: 'emp-cpa', actorId: 'actor-sintetico', token: 'tok-shell-360' };
               export const readErpHttpSession = () => currentSession;
               export const __setSession = (next) => { currentSession = next; };
@@ -2282,6 +2315,10 @@ test("Chrome real: PedidoTitulosHttp (modalidade, boleto/cartao aberto, parcial,
           const modules = {
             session: `
               export const HTTP_CONTEXT_CHANGED = "erp-http-context-changed";
+              export const subscribeErpHttpContext = (listener) => {
+                window.addEventListener(HTTP_CONTEXT_CHANGED, listener);
+                return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, listener);
+              };
               const sess = { token: "tok-fin", actorId: "act-1", groupId: "grp-cpa", empresaId: "emp-cpa" };
               export const readErpHttpSession = () => sess;
               export const getErpHttpSession = () => sess;

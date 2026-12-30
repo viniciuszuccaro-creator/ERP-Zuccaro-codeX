@@ -1,3 +1,4 @@
+import {portalNotificationRemainder} from './helpers/consolidation82Remainder.js';
 import test from 'node:test';
 import {portalIdentityRemainder} from './helpers/portalIdentityRemainder.js';
 import assert from 'node:assert/strict';
@@ -77,7 +78,7 @@ const hubReadStateHunks = [
 ];
 
 for(const [file,hash] of Object.entries(hashes))test(`${file}: unchanged executable except two exact query-filter conversions`,()=>{
-  let source = fs.readFileSync(file, 'utf8');
+  let source = portalNotificationRemainder(file, fs.readFileSync(file, 'utf8'));
   if (file === 'src/pages/HubAtendimento.jsx') {
     for (const [current, prior] of hubReadStateHunks) {
       assert.equal(source.split(current).length, 2);
@@ -246,4 +247,38 @@ test('Hub de atendimento descarta conversas em cache quando a leitura falha', ()
   assert.deepEqual(visible(true, cached), []);
   assert.equal(visible(false, cached), cached);
   assert.ok(source.indexOf('Não foi possível consultar as conversas.') < source.indexOf('Nenhuma conversa encontrada'));
+});
+
+test('ChatVendedor scopes its notification to the matched customer and reports an independent failure', async () => {
+  const file = 'src/components/portal/ChatVendedor.jsx';
+  const { ast, fn } = mutation(file, 'enviarMensagemMutation');
+  const clienteId = 'customer-one';
+  const cliente = { id: clienteId, nome: 'Synthetic', group_id: 'g1', empresa_id: 'e1', vendedor_responsavel_id: 'seller' };
+  for (const [record, fail, shouldNotify] of [
+    [cliente, false, true],
+    [cliente, true, true],
+    [{ ...cliente, id: 'another-customer' }, false, false],
+    [{ ...cliente, group_id: null }, false, false],
+    [{ ...cliente, empresa_id: ' ' }, false, false],
+  ]) {
+    const messages = [], notifications = [];
+    const base44 = { entities: {
+      ChatbotInteracao: { create: async data => messages.push(data) },
+      Notificacao: { create: async data => {
+        notifications.push(data);
+        if (fail) throw new Error('synthetic notification failure');
+        return { id: 'receipt' };
+      } },
+    } };
+    const run = new Function('isPortalClienteIdentificado', 'clienteId', 'cliente', 'base44', 'user',
+      `return (${fn.getText(ast)});`)(Boolean, clienteId, record, base44, { id: 'actor' });
+    assert.deepEqual(await run('message'), { vendedorNotificado: shouldNotify && !fail });
+    assert.equal(messages.length, 1);
+    assert.equal(notifications.length, Number(shouldNotify));
+    if (shouldNotify) {
+      const { group_id, empresa_id, usuario_id } = notifications[0];
+      assert.deepEqual([group_id, empresa_id, usuario_id], ['g1', 'e1', 'seller']);
+    }
+  }
+  assert.match(fs.readFileSync('src/pages/PortalCliente.jsx', 'utf8'), /<ChatVendedor clienteId=\{cliente\.id\} \/>/);
 });

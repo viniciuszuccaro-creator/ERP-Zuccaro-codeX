@@ -65,15 +65,15 @@ export default function ParametrosGeraisPanel() {
   const gId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const queryKey = ['toggle-parametros', contexto || 'empresa', eId ?? 'sem', gId ?? 'sem', user?.id ?? 'anon'];
   const { saving, handleToggle, getToggleValue, syncWithQueryData } = useToggleConfig(eId, gId, queryKey);
-  const { data: configs = [], isFetching } = useQuery({
+  const hasScope = Boolean(user?.id && (eId || gId));
+  const { data: configs, isFetching, isError } = useQuery({
     queryKey,
     queryFn: () => loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 200, includeGlobal: true }),
-    enabled: Boolean(eId || gId),
+    enabled: hasScope,
     staleTime: 30000,
     refetchOnMount: true,
     retry: 3,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
-    placeholderData: (prev) => prev,
   });
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function ParametrosGeraisPanel() {
   }, [configs, syncWithQueryData]);
 
   const podeEditar = !permissionsLoading && (canEdit("Administracao", "Configuracoes") || canEdit("Sistema", null));
-  const toggleProps = { saving, isFetching, onToggle: handleToggle, getToggleValue, configs, disabled: !podeEditar };
+  const toggleProps = { saving, isFetching, onToggle: handleToggle, getToggleValue, configs, disabled: !podeEditar || !hasScope || !configs || isError };
 
   return (
     <div className="w-full h-full overflow-auto">
@@ -90,6 +90,7 @@ export default function ParametrosGeraisPanel() {
         <h2 className="text-lg font-bold text-slate-900">Configurações Globais do Sistema</h2>
       </div>
 
+      {isError && <p role="alert" className="mb-3 text-sm text-red-700">Não foi possível carregar os parâmetros da empresa. Atualize a página para tentar novamente.</p>}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pb-6">
 
         {/* ─ Segurança ─ */}

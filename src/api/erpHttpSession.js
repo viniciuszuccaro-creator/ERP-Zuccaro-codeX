@@ -4,6 +4,24 @@ const SCOPE_KEY = 'erp_runtime_scope';
 const TOKEN_KEY = 'base44_access_token';
 export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
 
+/** @param {(source: "local" | "storage") => void} onChange */
+export function subscribeErpHttpContext(onChange) {
+  if (typeof window === 'undefined') return () => {};
+  const browser = window;
+  /** @param {StorageEvent} event */
+  const onStorage = (event) => {
+    if (event.storageArea && event.storageArea !== resolveStorage(null)) return;
+    if (event.key === SCOPE_KEY || event.key === TOKEN_KEY || event.key === null) onChange("storage");
+  };
+  const onLocalChange = () => onChange("local");
+  browser.addEventListener(HTTP_CONTEXT_CHANGED, onLocalChange);
+  browser.addEventListener('storage', onStorage);
+  return () => {
+    browser.removeEventListener(HTTP_CONTEXT_CHANGED, onLocalChange);
+    browser.removeEventListener('storage', onStorage);
+  };
+}
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**

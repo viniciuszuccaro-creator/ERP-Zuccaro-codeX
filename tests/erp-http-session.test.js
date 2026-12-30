@@ -108,15 +108,19 @@ test('ProtectedSection real revalida HTTP e não reaproveita aprovação entre p
   let user = { id: ACTOR, permissoes: { Comercial: { pedido: ['visualizar'] } } };
   let company = EMPRESA_A;
   let allowed = true;
+  let token = 'synthetic-token-a';
   const states = []; let cursor = 0; const effects = [];
   const pending = []; const calls = []; const cache = new Map(); const inflight = new Map();
   const react = { createElement: (type, props, ...children) => ({ type, props, children }),
     useRef: () => ({ current: false }),
     useState: initial => { const i = cursor++; if (!(i in states)) states[i] = initial; return [states[i], value => { states[i] = value; }]; },
     useEffect: fn => effects.push(fn),
+    useSyncExternalStore: (_subscribe, snapshot) => snapshot(),
   };
   const hook = await loadRealHook('../src/components/security/ProtectedSection.jsx', {
     react: { ...react, default: react },
+    '@/api/erpHttpSession': { readErpHttpSession: () => ({ token }), subscribeErpHttpContext() {} },
+    '@/api/httpApiClient': { central360SessionKey: value => value === 'synthetic-token-a' ? 'session-a' : 'session-b' },
     '@/components/lib/usePermissions': { default: () => ({ isLoading: false, hasPermission: () => allowed }) },
     '@/api/base44Client': { isHttpBackendMode: true, base44: { functions: { invoke: (name, body) => { assert.equal(name, 'entityGuard'); calls.push(body); return new Promise(resolve => pending.push(resolve)); } }, entities: { AuditLog: { create() {} } } } },
     '@/components/lib/useContextoVisual': { useContextoVisual: () => ({ empresaAtual: { id: company }, grupoAtual: { id: GROUP } }) },
@@ -139,6 +143,14 @@ test('ProtectedSection real revalida HTTP e não reaproveita aprovação entre p
   allowed = true;
   render();
   const secondCleanup = effects[0](); assert.equal(calls.length, 2); // HTTP never consumes completed TTL approval.
+  token = 'synthetic-token-b';
+  assert.ok(render().props['data-ps-loading'] === true);
+  const rotatedCleanup = effects[0]();
+  assert.equal(calls.length, 3);
+  pending.shift()({ data: { allowed: true } });
+  await flush();
+  assert.ok(render().props['data-ps-loading'] === true);
+  rotatedCleanup();
   company = EMPRESA_B; user = { ...user, id: 'another-profile' };
   assert.ok(render().props['data-ps-loading'] === true);
   cleanup(); secondCleanup();

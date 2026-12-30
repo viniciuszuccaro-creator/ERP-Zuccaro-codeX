@@ -180,7 +180,7 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
             <SelectContent>
               <SelectItem value="todos">Todos</SelectItem>
               <SelectItem value="admin">Admin</SelectItem>
-              <SelectItem value="user">Usuario</SelectItem>
+              <SelectItem value="user">Usuário</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -232,7 +232,7 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
         <Dialog open={!!selectedUser} onOpenChange={() => setSelecaoUsuario(null)}>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
             <DialogHeader>
-              <DialogTitle>Configurar Usuario - {selectedUser.full_name}</DialogTitle>
+              <DialogTitle>Configurar usuário - {selectedUser.full_name}</DialogTitle>
             </DialogHeader>
             <GestaoUsuariosAvancada
               usuario={{ ...selectedUser, id: selectedUser.id }}

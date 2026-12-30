@@ -24,16 +24,16 @@ test('previous shared response validators remain executable-identical to stage43
   const output=ts.transpileModule(source.split(marker)[0],{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(output).digest('hex'),'066c71407d970086796db1596578b3bdec27a2877f07053afd02db949af17334');
 });
-function actual(key) {
+function actual(key, handler = entries[key][2]) {
   const tree = ts.createSourceFile(file(key), read(key), ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX); let fn;
   function visit(node) {
-    if (entries[key][2] && ts.isVariableDeclaration(node) && node.name.getText(tree) === entries[key][2]) {assert.ok(fn === undefined); fn = node.initializer;}
-    if (!entries[key][2] && ts.isPropertyAssignment(node) && node.name.getText(tree) === 'queryFn') {assert.ok(fn === undefined); fn = node.initializer;}
+    if (handler && ts.isVariableDeclaration(node) && node.name.getText(tree) === handler) {assert.ok(fn === undefined); fn = node.initializer;}
+    if (!handler && ts.isPropertyAssignment(node) && node.name.getText(tree) === 'queryFn') {assert.ok(fn === undefined); fn = node.initializer;}
     ts.forEachChild(node, visit);
   }
   visit(tree); assert.ok(fn, key); return {tree, fn};
 }
-function bind(key, deps) {const {tree,fn}=actual(key);return new Function(...Object.keys(deps), `return (${fn.getText(tree)});`)(...Object.values(deps));}
+function bind(key, deps, handler) {const {tree,fn}=actual(key, handler);return new Function(...Object.keys(deps), `return (${fn.getText(tree)});`)(...Object.values(deps));}
 // Reviewed presentation changes against 79e5a061. Validators and command behavior are tested on current source.
 const reviewedPresentation = {
   cut: [
@@ -278,7 +278,7 @@ function environment(response, overrides={}) {
   const states=[],writes=[],requests=[],notices=[];
   const setters={};for(const name of ['setProcessandoIA','setFormData','setProcessando','setErro','setEtapa','setOrcamentoGerado','setItensTabela','setRegraCalculo','setCalculando','setAnalisandoIA','setProdutosSelecionados'])setters[name]=value=>states.push([name,value]);
   const toast=Object.assign(value=>notices.push(value),{success:value=>notices.push(value),error:value=>notices.push(value),info:value=>notices.push(value)});
-  const deps={...setters,toast,console:{error(){},warn(){}},setTimeout(){throw new Error('Unexpected delayed callback');},
+  const deps={...setters,toast,calculando:false,revisaoPrecificacao:{current:0},console:{error(){},warn(){}},setTimeout(){throw new Error('Unexpected delayed callback');},
     base44:{integrations:{Core:{UploadFile:async()=>({file_url:'synthetic-file-url'}),InvokeLLM:async request=>{requests.push(request);return response;}}}},
     validarPosicoesCorteDobraIA,validarOrcamentoProjetoIA,validarPrecificacaoTabelaIA,validarSelecaoProducaoIA,validarSugestoesAtendimentoIA,
     bitolas:[],calcularPesoPosicao:()=>4,etapasObra:[],
@@ -349,4 +349,66 @@ test('support omits tenant identifiers and discards a cancelled response before 
   assert.equal(await bind('support', e.deps)({ signal: abort.signal }), null);
   assert.deepEqual(e.writes, []);
   assert.doesNotMatch(e.requests[0].prompt, /synthetic-(group|company)/);
+});
+
+test('price applies sector markup zero and keeps the margin finite for zero cost', async () => {
+  const response = { ...price(), markup_por_setor: { Synthetic: 0 } };
+  const e = environment(response, { itensTabela: [
+    { produto_id: 'synthetic-product', custo_base: 10, setor_atividade_nome: 'Synthetic' },
+    { produto_id: 'synthetic-zero', custo_base: 0, setor_atividade_nome: 'Synthetic' },
+    { produto_id: 'synthetic-general', custo_base: 10, setor_atividade_nome: 'Other' },
+  ] });
+  await bind('price', e.deps)();
+  const [, items] = e.states.find(([name]) => name === 'setItensTabela');
+  assert.deepEqual(items.map(item => item.preco), [10, 0, 12]);
+  assert.deepEqual(items.map(item => item.markup_aplicado_ia), [0, 0, 20]);
+  assert.deepEqual(items.map(item => item.margem_percentual), [0, 0, 20]);
+});
+
+test('recalculation preserves the whole table when any sector has an invalid margin', () => {
+  const itensTabela = [
+    { produto_id: 'first', custo_base: 100, preco: 100, setor_atividade_nome: 'Allowed' },
+    { produto_id: 'second', custo_base: 100, preco: 100, setor_atividade_nome: 'Blocked' },
+  ];
+  for (const invalid of [100, 105, NaN]) {
+    const regraCalculo = { tipo: 'margem', valor: 20, aplicar_por_setor: true,
+      markup_por_setor: { Allowed: 0, Blocked: invalid } };
+    const e = environment(null, { regraCalculo, itensTabela });
+    bind('price', e.deps, 'handleRecalcularPrecos')();
+    assert.equal(e.states.some(([name]) => name === 'setItensTabela'), false);
+    assert.deepEqual(e.states.at(-1), ['setCalculando', false]);
+    assert.match(e.notices.at(-1), /margem precisa ser menor que 100%/);
+  }
+  const allowed = environment(null, { itensTabela, regraCalculo: {
+    tipo: 'margem', valor: 20, aplicar_por_setor: true, markup_por_setor: { Allowed: 0 },
+  } });
+  bind('price', allowed.deps, 'handleRecalcularPrecos')();
+  const [, items] = allowed.states.find(([name]) => name === 'setItensTabela');
+  assert.deepEqual(items.map(item => item.preco), [100, 125]);
+});
+
+test('price discards the entire AI suggestion if a resulting price is negative or nonfinite', async () => {
+  for (const [custo, markup] of [[10, -101], [Number.MAX_VALUE, 100]]) {
+    const e = environment({ ...price(), markup_por_setor: { Invalid: markup } }, { itensTabela: [
+      { produto_id: 'synthetic-product', custo_base: 10, preco: 12, setor_atividade_nome: 'General' },
+      { produto_id: 'synthetic-invalid', custo_base: custo, preco: 45, setor_atividade_nome: 'Invalid' },
+    ] });
+    await bind('price', e.deps)();
+    assert.equal(e.states.some(([name]) => ['setItensTabela', 'setRegraCalculo'].includes(name)), false);
+    assert.deepEqual(e.states.at(-1), ['setCalculando', false]);
+    assert.match(e.notices.at(-1), /preços ou margens inválidos/);
+  }
+});
+
+test('price drops an AI response when the table was changed while waiting', async () => {
+  const e = environment(null);
+  let finish;
+  e.deps.base44.integrations.Core.InvokeLLM = () => new Promise(resolve => { finish = resolve; });
+  const pending = bind('price', e.deps)();
+  e.deps.revisaoPrecificacao.current++;
+  finish(price());
+  await pending;
+  assert.equal(e.states.some(([name]) => ['setItensTabela', 'setRegraCalculo'].includes(name)), false);
+  assert.deepEqual(e.states.at(-1), ['setCalculando', false]);
+  assert.deepEqual(e.notices, []);
 });

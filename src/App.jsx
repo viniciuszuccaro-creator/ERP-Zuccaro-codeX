@@ -1,4 +1,5 @@
 import './App.css'
+import { lazy, Suspense } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -11,6 +12,8 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ErrorBoundary from '@/components/lib/ErrorBoundary';
 import ServedWebVersion from '@/components/ServedWebVersion';
+
+const Documentacao = lazy(() => import('./pages/Documentacao'));
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -107,6 +110,13 @@ const AuthenticatedApp = () => {
             }
           />
         ))}
+        <Route path="/Documentacao" element={
+          <LayoutWrapper currentPageName="Documentacao">
+            <Suspense fallback={<p role="status" className="p-4 text-sm text-slate-600">Carregando documentação…</p>}>
+              <Documentacao />
+            </Suspense>
+          </LayoutWrapper>
+        } />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </>

@@ -1,3 +1,4 @@
+import {notificationScopeRemainder} from './helpers/notificationScopeRemainder.js';
 import test from 'node:test';
 import {runtimeProofSource} from './helpers/runtimeProofSource.js';
 import {commandAuditRemainder} from './helpers/commandAuditRemainder.js';
@@ -189,8 +190,8 @@ function backupRuntimeRemainder(source) {
 for(const [kind,entry] of Object.entries(entries))test(`${entry.file}: whole executable runtime unchanged`,()=>{
   const file='src/components/'+entry.file+'.jsx';
   const source = runtimeProofSource(file);
-  let reviewedSource = source;
-  if (kind === 'notification') reviewedSource = reviewedPresentationRemainder(source, notificationAccessibilityHunks, 'data-action="notification-center-abrir"');
+  let reviewedSource = notificationScopeRemainder(file, source);
+  if (kind === 'notification') reviewedSource = reviewedPresentationRemainder(reviewedSource, notificationAccessibilityHunks, 'data-action="notification-center-abrir"');
   if (kind === 'pdv') reviewedSource = reviewedPresentationRemainder(source, pdvPresentationHunks, 'data-action="financeiro-pdv-busca-produto"');
   if (kind === 'backup') reviewedSource = backupRuntimeRemainder(source);
   if (kind === 'compra') reviewedSource = reviewedPresentationRemainder(source, purchasePresentationHunks, 'inputMode="decimal"');

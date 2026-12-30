@@ -38,19 +38,19 @@ export default function ToggleConfigGlobal({
   const queryKeySelf = ['toggle-self', contexto || 'empresa', eId ?? 'sem', gId ?? 'sem', user?.id ?? 'anon'];
   const { saving: savingSelf, handleToggle: handleToggleSelf, getToggleValue: getToggleValueSelf } = useToggleConfig(eId, gId, queryKeySelf);
 
-  const { data: configsSelf = [], isFetching: isFetchingSelf } = useQuery({
+  const hasScope = Boolean(user?.id && (eId || gId));
+  const { data: configsSelf, isFetching: isFetchingSelf, isError: isErrorSelf } = useQuery({
     queryKey: queryKeySelf,
     queryFn: () => loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 200, includeGlobal: true }),
-    enabled: !onToggleProp && !getToggleValueProp && Boolean(eId || gId),
+    enabled: !onToggleProp && !getToggleValueProp && hasScope,
     staleTime: 30000,
     refetchOnMount: true,
     retry: 3,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
-    placeholderData: (prev) => prev,
   });
 
   const isManaged = !!(onToggleProp && getToggleValueProp);
-  const configs = isManaged ? configsProp : configsSelf;
+  const configs = isManaged ? configsProp : (configsSelf ?? []);
   const onToggle = isManaged ? onToggleProp : handleToggleSelf;
   const getToggleValue = isManaged ? getToggleValueProp : getToggleValueSelf;
   const saving = isManaged ? savingProp : savingSelf;
@@ -77,7 +77,7 @@ export default function ToggleConfigGlobal({
           aria-label={label}
           checked={checked}
           onCheckedChange={() => onToggle && onToggle(chaveFinal, categoria, !checked)}
-          disabled={disabled || isSaving}
+          disabled={disabled || isSaving || (!isManaged && (!hasScope || !configsSelf || isErrorSelf))}
         />
       </div>
     </div>

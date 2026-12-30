@@ -95,17 +95,33 @@ test('Shell real oculta selecao carregada sem permissao da entidade ativa', asyn
       __centralFixture: { situacao, row: { id: 'PRIVATE-SELECTION', numero: 'PRIVATE-SELECTION',
         condicao_pagamento_id: 'PRIVATE-CONDITION-ID', condicao_pagamento_nome: 'PRIVATE-CONDITION',
         tabela_preco_id: 'PRIVATE-TABLE-ID', tabela_preco_nome: 'PRIVATE-TABLE',
-        itens: [{ descricao: 'PRIVATE-ITEM', quantidade: 1, unidade_sigla: 'KG', total: 100 }] } },
+        itens: [{ descricao: 'PRIVATE-ITEM', quantidade: 1, unidade_sigla: 'KG', total: null, subtotal: null },
+          { descricao: 'PRIVATE-ZERO', quantidade: 1, unidade_sigla: 'KG', total: 0 }] } },
     });
     const html = renderToStaticMarkup(React.createElement(module.exports.default, {
       groupId: 'synthetic-group', empresaId: 'synthetic-company', actorId: 'synthetic-actor',
       hasPermission: (_module, section, action) => section === allowedSection && action === 'visualizar',
     }));
     assert.equal(html.includes('PRIVATE-ITEM'), visible, `${situacao}/${allowedSection}`);
+    if (visible) {
+      assert.match(html, /PRIVATE-ITEM(?:(?!PRIVATE-ZERO)[\s\S])*?>—<\/div>/);
+      assert.match(html, /PRIVATE-ZERO[\s\S]*?R\$ 0,00/);
+    }
     assert.equal(html.includes('PRIVATE-SELECTION'), visible, `${situacao}/${allowedSection}`);
     assert.equal(html.includes('PRIVATE-CONDITION'), visible, `${situacao}/${allowedSection}/condition`);
     assert.equal(html.includes('PRIVATE-TABLE'), visible, `${situacao}/${allowedSection}/table`);
   }
+});
+
+test('cabeçalho usa o nome oficial do escopo ativo da Central', () => {
+  const source = read('src/components/comercial/CentralVendas360Shell.jsx');
+  const expression = source.match(/const contextoLabel = ([^;]+);/)[1];
+  const label = new Function('scopeType', 'empresaAtual', 'grupoAtual', `return (${expression});`);
+  const grupo = { nome_do_grupo: 'Grupo canônico', nome: 'Nome legado' };
+  const empresa = { razao_social: 'Razão social da empresa' };
+  assert.equal(label('grupo', empresa, grupo), 'Grupo canônico');
+  assert.equal(label('empresa', empresa, grupo), 'Razão social da empresa');
+  assert.equal(label('empresa', null, grupo), 'Empresa');
 });
 
 test('contrato visual v6: 12 colunas na ordem aprovada', () => {
@@ -211,7 +227,7 @@ test('OrcamentosTab ABERTO: Imprimir/Enviar/Fechar/Mais sem fingir sucesso', () 
   assert.match(src, /data-action="central360-desmembrar"/);
   assert.match(src, /mapOrcamentoRowToCreateDraft/);
   assert.match(src, /revalidateOrcamentoDraftAgainstMasters/);
-  assert.match(src, /Desmembrar orçamento ainda não está disponível/);
+  assert.match(src, /data-action="central360-desmembrar"\s+disabled\s*>\s*Desmembrar orçamento indisponível/);
   assert.doesNotMatch(src, /desmembrar com sucesso|Desmembramento concluído/i);
 });
 

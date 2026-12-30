@@ -12,7 +12,6 @@ import ChatbotDashboard from "@/components/chatbot/ChatbotDashboard";
 import AppEntregasMotorista from "@/components/mobile/AppEntregasMotorista";
 import PortalCliente from "@/pages/PortalCliente";
 import ApontamentoProducao from "@/components/producao/ApontamentoProducao";
-import ChatCliente from "@/components/portal/ChatCliente";
 import ProducaoMobile from "@/pages/ProducaoMobile";
 import OrcamentoSite from "@/pages/OrcamentoSite";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -55,7 +54,6 @@ export default function ExternalAppsHub() {
     { title: "App Motorista", icon: Truck, color: "text-amber-600", bg: "from-amber-50 to-amber-100", action: launchAppMotorista, desc: "App de entrega para motoristas", route: createPageUrl("EntregasMobile") },
     { title: "Apontamento da Produção", icon: Factory, color: "text-emerald-600", bg: "from-emerald-50 to-emerald-100", action: launch(ApontamentoProducao, {}, { title: "Apontamento da Produção" }), desc: "Registro de produção no chão de fábrica", route: createPageUrl("Producao") },
     { title: "Apontamento Mobile", icon: Smartphone, color: "text-teal-600", bg: "from-teal-50 to-teal-100", action: launch(ProducaoMobile, {}, { title: "Apontamento Mobile" }), desc: "Versão mobile para produção", route: createPageUrl("ProducaoMobile") },
-    { title: "Chat do Cliente", icon: MessageCircle, color: "text-indigo-600", bg: "from-indigo-50 to-indigo-100", action: launch(ChatCliente, {}, { title: "Chat do Cliente" }), desc: "Chat em tempo real com o cliente" },
     { title: "Orçamento (Site Público)", icon: ShoppingCart, color: "text-rose-600", bg: "from-rose-50 to-rose-100", action: launch(OrcamentoSite, {}, { title: "Orçamento Site Público" }), desc: "Formulário público de orçamento", route: createPageUrl("OrcamentoSite") },
   ];
 

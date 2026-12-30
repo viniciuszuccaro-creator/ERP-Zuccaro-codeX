@@ -89,8 +89,11 @@ export default function AdminTabs({
   const syncTabUrl = useCallback((tab) => {
     try {
       const url = new URL(window.location.href);
+      if (tab === "acessos" && url.searchParams.get("tab")?.trim().toLowerCase() === "usuarios") {
+        url.searchParams.set("acesso", "usuarios");
+      }
       url.searchParams.set("tab", tab);
-      window.history.replaceState({}, "", url.toString());
+      window.history.replaceState(window.history.state, "", url.toString());
     } catch (error) {
       console.warn("[AdminTabs] Falha ao sincronizar aba na URL:", error);
     }

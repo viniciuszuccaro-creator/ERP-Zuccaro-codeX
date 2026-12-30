@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, Suspense } from "react";
+import React, { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,13 +29,28 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useToast } from "@/components/ui/use-toast";
 import { Switch } from "@/components/ui/switch";
 import EventoForm from "@/components/agenda/EventoForm";
+import AgendaListaView from "@/components/agenda/AgendaListaView";
+import { formatAgendaDate, parseAgendaDate } from "@/components/agenda/agendaLocalDate";
 import { useWindow } from "@/components/lib/useWindow";
 import ErrorBoundary from "@/components/lib/ErrorBoundary";
 import ProtectedSection from "@/components/security/ProtectedSection";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
 
 
 function Agenda() {
+  const contexto = useContextoVisual();
+  const { user, isLoading } = useUser();
+  const { groupId, scopeType, empresaId } = contexto.contextoCanonico;
+  const key = JSON.stringify([user?.id, groupId, scopeType, empresaId]);
+  if (isLoading) return <p role="status">Carregando sessão…</p>;
+  if (!user?.id || !contexto.contextoValido) {
+    return <p role="status">Selecione um contexto autorizado para consultar a Agenda.</p>;
+  }
+  return <AgendaContextual key={key} contexto={contexto} user={user} />;
+}
+
+function AgendaContextual({ contexto, user }) {
   const [visualizacao, setVisualizacao] = useState("mes");
   const [dataAtual, setDataAtual] = useState(new Date());
   const [eventoDialogOpen, setEventoDialogOpen] = useState(false);
@@ -54,9 +69,9 @@ function Agenda() {
     if (!d) { try { d = localStorage.getItem('Agenda_date') || null; } catch (error) { console.warn('[Agenda] Falha ao restaurar data', error); } }
     if (!u) { try { u = localStorage.getItem('Agenda_user') || null; } catch (error) { console.warn('[Agenda] Falha ao restaurar filtro de usuario', error); } }
 
-    if (v) setVisualizacao(v);
+    if (['mes', 'semana', 'dia', 'lista'].includes(v)) setVisualizacao(v);
     if (d) {
-      const parsed = new Date(d);
+      const parsed = d.includes('T') ? new Date(d) : parseAgendaDate(d);
       if (!Number.isNaN(parsed.getTime())) setDataAtual(parsed);
     }
     if (u) setFiltroUsuario(u);
@@ -66,12 +81,12 @@ function Agenda() {
   useEffect(() => {
     const url = new URL(window.location.href);
     url.searchParams.set('view', visualizacao);
-    url.searchParams.set('date', dataAtual.toISOString().split('T')[0]);
+    url.searchParams.set('date', formatAgendaDate(dataAtual));
     url.searchParams.set('user', filtroUsuario);
     window.history.replaceState({}, '', url.toString());
     try {
       localStorage.setItem('Agenda_view', visualizacao);
-      localStorage.setItem('Agenda_date', dataAtual.toISOString());
+      localStorage.setItem('Agenda_date', formatAgendaDate(dataAtual));
       localStorage.setItem('Agenda_user', filtroUsuario);
     } catch (error) {
       console.warn('[Agenda] Falha ao persistir preferencias', error);
@@ -81,7 +96,7 @@ function Agenda() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { openWindow } = useWindow();
-  const { filterInContext, carimbarContexto, updateInContext, empresaAtual, contextoCanonico, contextoValido } = useContextoVisual();
+  const { filterInContext, carimbarContexto, updateInContext, empresaAtual, contextoCanonico, contextoValido } = contexto;
 
   const [eventoForm, setEventoForm] = useState({
     titulo: "",
@@ -107,18 +122,14 @@ function Agenda() {
     notificar_whatsapp: false // New field
   });
 
-  const queryScope = [contextoCanonico.groupId, contextoCanonico.scopeType, contextoCanonico.empresaId];
+  const queryScope = [user.id, contextoCanonico.groupId, contextoCanonico.scopeType, contextoCanonico.empresaId];
 
-  const { data: eventos = [] } = useQuery({
+  const consultaEventos = useQuery({
     queryKey: ['eventos', ...queryScope],
     enabled: contextoValido,
     queryFn: () => filterInContext('Evento', {}, '-data_inicio'),
   });
-
-  const { data: user } = useQuery({
-    queryKey: ['user'],
-    queryFn: () => base44.auth.me(),
-  });
+  const { data: eventos = [] } = consultaEventos;
 
   const { data: clientes = [] } = useQuery({
     queryKey: ['clientes', ...queryScope],
@@ -132,13 +143,20 @@ function Agenda() {
     queryFn: () => filterInContext('Pedido', {}, '-data_pedido'),
   });
 
+  const lembretesEnviados = useRef(new Set());
+  const { groupId, scopeType, empresaId } = contextoCanonico;
+
   // Verificar lembretes pendentes e criar notificações
   useEffect(() => {
+    let cancelado = false;
     const verificarLembretes = async () => {
       const agora = new Date();
 
       for (const evento of eventos) {
+        if (cancelado) return;
         if (!evento.lembrete || evento.status === 'Concluído' || evento.status === 'Cancelado') continue;
+        if (!user.email || evento.responsavel_id !== user.id || evento.group_id !== groupId
+          || (scopeType === 'empresa' && evento.empresa_id !== empresaId)) continue;
 
         const dataEvento = new Date(evento.data_inicio);
         const tempoLembrete = evento.tempo_lembrete || 30;
@@ -147,19 +165,30 @@ function Agenda() {
         // Se o lembrete deve ser enviado agora (com margem de 5 minutos)
         // This margin helps ensure the reminder is caught even if the interval check isn't perfectly aligned
         if (agora >= dataLembrete && agora <= new Date(dataLembrete.getTime() + 5 * 60000)) {
-          // Criar notificação (simulada via base44.entities.Notificacao)
-          await base44.entities.Notificacao.create({
-            titulo: `🔔 Lembrete: ${evento.titulo}`,
-            mensagem: `Seu evento "${evento.titulo}" começa em ${tempoLembrete} minutos.\n\nData: ${dataEvento.toLocaleString('pt-BR')}\n${evento.local ? `Local: ${evento.local}` : ''}`,
-            tipo: evento.prioridade === 'Urgente' ? 'urgente' : 'aviso',
-            categoria: 'Geral',
-            prioridade: evento.prioridade,
-            destinatario_email: user?.email, // Assuming responsible user is the recipient
-            link_acao: window.location.href, // Link back to the agenda page
-            entidade_relacionada: 'Evento',
-            registro_id: evento.id
-          });
+          const chave = JSON.stringify([evento.id, evento.data_inicio, tempoLembrete]);
+          if (lembretesEnviados.current.has(chave)) continue;
+          lembretesEnviados.current.add(chave);
+          try {
+            await base44.entities.Notificacao.create({
+              titulo: `🔔 Lembrete: ${evento.titulo}`,
+              mensagem: `Seu evento "${evento.titulo}" começa em ${tempoLembrete} minutos.\n\nData: ${dataEvento.toLocaleString('pt-BR')}\n${evento.local ? `Local: ${evento.local}` : ''}`,
+              tipo: evento.prioridade === 'Urgente' ? 'urgente' : 'aviso',
+              categoria: 'Geral',
+              prioridade: evento.prioridade,
+              destinatario_email: user?.email, // Assuming responsible user is the recipient
+              link_acao: window.location.href, // Link back to the agenda page
+              entidade_relacionada: 'Evento',
+              registro_id: evento.id,
+              group_id: evento.group_id,
+              empresa_id: evento.empresa_id ?? null,
+            });
+          } catch (error) {
+            lembretesEnviados.current.delete(chave);
+            console.warn('[Agenda] Falha ao gravar lembrete', error);
+            continue;
+          }
 
+          if (cancelado) return;
           toast({
             title: `🔔 ${evento.titulo}`,
             description: `Começa em ${tempoLembrete} minutos`,
@@ -171,25 +200,29 @@ function Agenda() {
     const interval = setInterval(verificarLembretes, 60000); // Verifica a cada 1 minuto
     verificarLembretes(); // Verifica imediatamente ao carregar
 
-    return () => clearInterval(interval); // Limpa o intervalo ao desmontar o componente
-  }, [eventos, user, toast]); // Dependências para re-executar o efeito
+    return () => {
+      cancelado = true;
+      clearInterval(interval);
+    };
+  }, [eventos, user, toast, groupId, scopeType, empresaId]);
 
   const createEventoMutation = useMutation({
     mutationFn: async (/** @type {typeof eventoForm} */ data) => {
       const dataInicio = `${data.data_inicio}T${data.hora_inicio || '00:00'}:00`;
       const dataFim = `${data.data_fim}T${data.hora_fim || '23:59'}:00`;
 
-      const evento = await base44.entities.Evento.create(carimbarContexto({
+      const payloadEvento = carimbarContexto({
         ...data,
         data_inicio: dataInicio,
         data_fim: dataFim,
         responsavel: user?.full_name || 'Usuário',
         responsavel_id: user?.id
-      }));
+      });
+      const evento = await base44.entities.Evento.create(payloadEvento);
 
       // Criar notificação de novo evento para o criador, se configurado
       // ou se houver participantes (presumindo que o criador quer ser notificado sobre o evento que envolve outros)
-      if ((data.participantes && data.participantes.length > 0) || data.notificar_email || data.notificar_whatsapp) {
+      if (user?.email && ((data.participantes && data.participantes.length > 0) || data.notificar_email || data.notificar_whatsapp)) {
         await base44.entities.Notificacao.create({
           titulo: `📅 Novo Evento: ${data.titulo}`,
           // Assuming the message is for the creator
@@ -199,7 +232,9 @@ function Agenda() {
           destinatario_email: user?.email,
           link_acao: window.location.href,
           entidade_relacionada: 'Evento',
-          registro_id: evento.id
+          registro_id: evento.id,
+          group_id: payloadEvento.group_id,
+          empresa_id: payloadEvento.empresa_id ?? null,
         });
         // In a real system, `notificar_email` and `notificar_whatsapp` flags
         // would trigger specific actions to send actual messages via a backend service.
@@ -345,9 +380,9 @@ function Agenda() {
     setEditingEvento(evento);
     setEventoForm({
       ...evento,
-      data_inicio: dataInicio.toISOString().split('T')[0],
+      data_inicio: formatAgendaDate(dataInicio),
       hora_inicio: dataInicio.toTimeString().substring(0, 5),
-      data_fim: dataFim.toISOString().split('T')[0],
+      data_fim: formatAgendaDate(dataFim),
       hora_fim: dataFim.toTimeString().substring(0, 5)
     });
     setEventoDialogOpen(true);
@@ -490,8 +525,8 @@ function Agenda() {
                   onClick={() => {
                     setEventoForm({
                       ...eventoForm,
-                      data_inicio: dataDia.toISOString().split('T')[0],
-                      data_fim: dataDia.toISOString().split('T')[0]
+                      data_inicio: formatAgendaDate(dataDia),
+                      data_fim: formatAgendaDate(dataDia)
                     });
                     setEventoDialogOpen(true);
                   }}
@@ -586,9 +621,9 @@ function Agenda() {
                       dataHora.setHours(hora, 0, 0, 0);
                       setEventoForm({
                         ...eventoForm,
-                        data_inicio: dataHora.toISOString().split('T')[0],
+                        data_inicio: formatAgendaDate(dataHora),
                         hora_inicio: `${hora.toString().padStart(2, '0')}:00`,
-                        data_fim: dataHora.toISOString().split('T')[0],
+                        data_fim: formatAgendaDate(dataHora),
                         hora_fim: `${(hora + 1).toString().padStart(2, '0')}:00`
                       });
                       setEventoDialogOpen(true);
@@ -641,9 +676,9 @@ function Agenda() {
                   dataHora.setHours(hora, 0, 0, 0);
                   setEventoForm({
                     ...eventoForm,
-                    data_inicio: dataHora.toISOString().split('T')[0],
+                    data_inicio: formatAgendaDate(dataHora),
                     hora_inicio: `${hora.toString().padStart(2, '0')}:00`,
-                    data_fim: dataHora.toISOString().split('T')[0],
+                    data_fim: formatAgendaDate(dataHora),
                     hora_fim: `${(hora + 1).toString().padStart(2, '0')}:00`
                   });
                   setEventoDialogOpen(true);
@@ -680,6 +715,7 @@ function Agenda() {
   };
 
   const getTituloCalendario = () => {
+    if (visualizacao === 'lista') return "Lista de eventos";
     const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
                    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
@@ -806,7 +842,7 @@ function Agenda() {
         <CardHeader className="border-b bg-slate-50">
           <div className="flex flex-col sm:flex-row justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
+              {visualizacao !== 'lista' && <div className="flex items-center gap-2">
                 <Button variant="outline" size="icon" onClick={navegarAnterior} aria-label="Período anterior da agenda">
                   <ChevronLeft className="w-4 h-4" aria-hidden />
                 </Button>
@@ -816,7 +852,7 @@ function Agenda() {
                 <Button variant="outline" size="icon" onClick={navegarProximo} aria-label="Próximo período da agenda">
                   <ChevronRight className="w-4 h-4" aria-hidden />
                 </Button>
-              </div>
+              </div>}
               <h2 className="text-xl font-semibold">{getTituloCalendario()}</h2>
             </div>
 
@@ -854,6 +890,15 @@ function Agenda() {
                   onClick={() => setVisualizacao('dia')}
                 >
                   Dia
+                </Button>
+                <Button
+                  type="button"
+                  variant={visualizacao === 'lista' ? 'default' : 'outline'}
+                  aria-pressed={visualizacao === 'lista'}
+                  className="min-h-11"
+                  onClick={() => setVisualizacao('lista')}
+                >
+                  Lista
                 </Button>
               </div>
 
@@ -1195,6 +1240,17 @@ function Agenda() {
           {visualizacao === 'mes' && renderCalendarioMensal()}
           {visualizacao === 'semana' && renderVisaoSemanal()}
           {visualizacao === 'dia' && renderVisaoDiaria()}
+          {visualizacao === 'lista' && (
+            !contextoValido ? <p role="status">Selecione um contexto autorizado para consultar a Agenda.</p>
+              : consultaEventos.isPending ? <p role="status">Carregando eventos…</p>
+                : consultaEventos.isError ? (
+                  <div className="space-y-2">
+                    <p role="alert">Não foi possível carregar os eventos da Agenda.</p>
+                    <Button type="button" variant="outline" disabled={consultaEventos.isFetching}
+                      onClick={() => void consultaEventos.refetch()}>Tentar novamente</Button>
+                  </div>
+                ) : <AgendaListaView eventos={filteredEventos} onEventoClick={setVisualizandoEvento} statusColors={statusColors} />
+          )}
         </CardContent>
       </Card>
       </ErrorBoundary>

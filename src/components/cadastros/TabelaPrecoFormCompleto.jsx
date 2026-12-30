@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { createTabelaPrecoAtomicHttp, updateTabelaPrecoAtomicHttp } from "@/api/tabelaPrecoHttp";
 import { buildTabelaPrecoCreateAtomicPayload, buildTabelaPrecoUpdateAtomicPayload } from "./tabelaPreco/tabelaPrecoHttpPolicy";
@@ -130,6 +130,11 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
     markup_por_setor: {}
   });
 
+  const revisaoPrecificacao = useRef(0);
+  useLayoutEffect(() => {
+    return () => { revisaoPrecificacao.current += 1; };
+  }, [contextKey, tabela?.id, formData, itensTabela, regraCalculo]);
+
   const handleAdicionarProdutoIndividual = (produto) => {
     if (itensTabela.some(i => i.produto_id === produto.id)) {
       toast.error('Produto já incluído na tabela');
@@ -208,7 +213,7 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
       let markup = regraCalculo.valor;
       
       if (regraCalculo.aplicar_por_setor && item.setor_atividade_nome) {
-        markup = regraCalculo.markup_por_setor[item.setor_atividade_nome] || regraCalculo.valor;
+        markup = regraCalculo.markup_por_setor[item.setor_atividade_nome] ?? regraCalculo.valor;
       }
 
       let novoPreco = custoBase;
@@ -218,6 +223,7 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
           novoPreco = custoBase * (1 + markup / 100);
           break;
         case 'margem':
+          if (markup >= 100) return null;
           novoPreco = custoBase / (1 - markup / 100);
           break;
         case 'valor_fixo':
@@ -226,6 +232,7 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
       }
 
       const margem = custoBase > 0 ? ((novoPreco - custoBase) / custoBase * 100) : 0;
+      if (!Number.isFinite(novoPreco) || novoPreco < 0 || !Number.isFinite(margem)) return null;
 
       return {
         ...item,
@@ -235,17 +242,23 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
       };
     });
 
-    setItensTabela(itensAtualizados);
     setCalculando(false);
+    if (itensAtualizados.some(item => item === null)) {
+      toast.error('Revise os custos e percentuais. A margem precisa ser menor que 100% e o preço não pode ser negativo.');
+      return;
+    }
+    setItensTabela(itensAtualizados);
     toast.success(`✅ ${itensAtualizados.length} preços recalculados`);
   };
 
   const handleSugerirPrecosIA = async () => {
+    if (calculando) return;
     if (itensTabela.length === 0) {
       toast.error('Adicione produtos à tabela primeiro');
       return;
     }
 
+    const revisao = revisaoPrecificacao.current;
     setCalculando(true);
 
     try {
@@ -302,11 +315,12 @@ RETORNE:
         }
       }), amostra);
 
+      if (revisaoPrecificacao.current !== revisao) return;
       const itensAtualizados = itensTabela.map(item => {
         const custoBase = item.custo_base;
-        const markupSetor = resultado.markup_por_setor[item.setor_atividade_nome] || resultado.markup_sugerido_geral;
+        const markupSetor = resultado.markup_por_setor[item.setor_atividade_nome] ?? resultado.markup_sugerido_geral;
         const novoPreco = custoBase * (1 + markupSetor / 100);
-        const margem = ((novoPreco - custoBase) / custoBase * 100);
+        const margem = custoBase > 0 ? ((novoPreco - custoBase) / custoBase * 100) : 0;
 
         return {
           ...item,
@@ -320,13 +334,15 @@ RETORNE:
         };
       });
 
+      if (itensAtualizados.some(item => !Number.isFinite(item.preco) || item.preco < 0 || !Number.isFinite(item.margem_percentual))) {
+        toast.error('A sugestão gerou preços ou margens inválidos. Revise os custos e percentuais antes de tentar novamente.');
+        return;
+      }
       setItensTabela(itensAtualizados);
       toast.success(`✨ IA PriceBrain 3.0: ${resultado.estrategia}`);
       
       if (resultado.observacoes) {
-        setTimeout(() => {
-          toast.info(`💡 ${resultado.observacoes}`);
-        }, 1500);
+        toast.info(`💡 ${resultado.observacoes}`);
       }
 
       setRegraCalculo(prev => ({
@@ -335,7 +351,7 @@ RETORNE:
         markup_por_setor: resultado.markup_por_setor
       }));
     } catch (error) {
-      toast.error('❌ Erro ao consultar IA: ' + error.message);
+      if (revisaoPrecificacao.current === revisao) toast.error('❌ Erro ao consultar IA: ' + error.message);
     } finally {
       setCalculando(false);
     }

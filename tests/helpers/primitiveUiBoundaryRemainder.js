@@ -11,6 +11,12 @@ export const primitiveUiEdits = {
   [component('expedicao/SeparacaoConferencia')]: ['quantidade','qualidade','embalagem','etiquetas','documentos'].map(field => [`conferiu_${field}: v === true`, `conferiu_${field}: v`, 1]),
   [component('expedicao/painel-logistico/ControlsBar')]: [["React.useState(/** @returns {boolean|'sim'} */ () => false)", 'React.useState(false)', 1]],
   'src/pages/Agenda.jsx': [
+    ['import { formatAgendaDate, parseAgendaDate } from "@/components/agenda/agendaLocalDate";\n', '', 1],
+    ["const parsed = d.includes('T') ? new Date(d) : parseAgendaDate(d);", 'const parsed = new Date(d);', 1],
+    ["if (['mes', 'semana', 'dia'].includes(v)) setVisualizacao(v);", 'if (v) setVisualizacao(v);', 1],
+    ["localStorage.setItem('Agenda_date', formatAgendaDate(dataAtual));", "localStorage.setItem('Agenda_date', dataAtual.toISOString());", 1],
+    ...Object.entries({ dataAtual: 1, dataInicio: 1, dataFim: 1, dataDia: 2, dataHora: 4 }).map(([name, count]) =>
+      [`formatAgendaDate(${name})`, `${name}.toISOString().split('T')[0]`, count]),
     ['!Number.isNaN(parsed.getTime())', '!isNaN(parsed)', 1],
     ...['dia_inteiro','lembrete','notificar_email','notificar_whatsapp'].map(field => [`${field}: checked === true`, `${field}: checked`, 1]),
   ],
@@ -184,7 +190,59 @@ const corporateClientEdits = [
   ]
 ];
 
+const agendaListEdits = [
+  ["import EventoForm from \"@/components/agenda/EventoForm\";\nimport AgendaListaView from \"@/components/agenda/AgendaListaView\";\nimport { formatAgendaDate, parseAgendaDate } from \"@/components/agenda/agendaLocalDate\";", "import EventoForm from \"@/components/agenda/EventoForm\";\nimport { formatAgendaDate, parseAgendaDate } from \"@/components/agenda/agendaLocalDate\";"],
+  ["\n    if (['mes', 'semana', 'dia', 'lista'].includes(v)) setVisualizacao(v);\n    if (d) {", "\n    if (['mes', 'semana', 'dia'].includes(v)) setVisualizacao(v);\n    if (d) {"],
+  ["\n  const consultaEventos = useQuery({\n    queryKey: ['eventos', ...queryScope],", "\n  const { data: eventos = [] } = useQuery({\n    queryKey: ['eventos', ...queryScope],"],
+  ["  });\n  const { data: eventos = [] } = consultaEventos;\n", "  });\n"],
+  ["  const getTituloCalendario = () => {\n    if (visualizacao === 'lista') return \"Lista de eventos\";\n    const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',", "  const getTituloCalendario = () => {\n    const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',"],
+  ["            <div className=\"flex items-center gap-3\">\n              {visualizacao !== 'lista' && <div className=\"flex items-center gap-2\">", "            <div className=\"flex items-center gap-3\">\n              <div className=\"flex items-center gap-2\">"],
+  ["                </Button>\n              </div>}\n              <h2 className=\"text-xl font-semibold\">{getTituloCalendario()}</h2>", "                </Button>\n              </div>\n              <h2 className=\"text-xl font-semibold\">{getTituloCalendario()}</h2>"],
+  ["                </Button>\n                <Button\n                  type=\"button\"\n                  variant={visualizacao === 'lista' ? 'default' : 'outline'}\n                  aria-pressed={visualizacao === 'lista'}\n                  className=\"min-h-11\"\n                  onClick={() => setVisualizacao('lista')}\n                >\n                  Lista\n                </Button>\n              </div>", "                </Button>\n              </div>"],
+  ["          {visualizacao === 'dia' && renderVisaoDiaria()}\n          {visualizacao === 'lista' && (\n            !contextoValido ? <p role=\"status\">Selecione um contexto autorizado para consultar a Agenda.</p>\n              : consultaEventos.isPending ? <p role=\"status\">Carregando eventos…</p>\n                : consultaEventos.isError ? (\n                  <div className=\"space-y-2\">\n                    <p role=\"alert\">Não foi possível carregar os eventos da Agenda.</p>\n                    <Button type=\"button\" variant=\"outline\" disabled={consultaEventos.isFetching}\n                      onClick={() => void consultaEventos.refetch()}>Tentar novamente</Button>\n                  </div>\n                ) : <AgendaListaView eventos={filteredEventos} onEventoClick={setVisualizandoEvento} statusColors={statusColors} />\n          )}\n        </CardContent>\n", "          {visualizacao === 'dia' && renderVisaoDiaria()}\n        </CardContent>\n"],
+];
+
+const agendaSessionEdits = [
+  ["import { useUser } from \"@/components/lib/UserContext\";\n", ""],
+  ["function Agenda() {\n  const contexto = useContextoVisual();\n  const { user, isLoading } = useUser();\n  const { groupId, scopeType, empresaId } = contexto.contextoCanonico;\n  const key = JSON.stringify([user?.id, groupId, scopeType, empresaId]);\n  if (isLoading) return <p role=\"status\">Carregando sessão…</p>;\n  if (!user?.id || !contexto.contextoValido) {\n    return <p role=\"status\">Selecione um contexto autorizado para consultar a Agenda.</p>;\n  }\n  return <AgendaContextual key={key} contexto={contexto} user={user} />;\n}\n\nfunction AgendaContextual({ contexto, user }) {\n", "function Agenda() {\n"],
+  ["empresaAtual, contextoCanonico, contextoValido } = contexto;", "empresaAtual, contextoCanonico, contextoValido } = useContextoVisual();"],
+  ["const queryScope = [user.id, contextoCanonico.groupId", "const queryScope = [contextoCanonico.groupId"],
+  ["  const { data: eventos = [] } = consultaEventos;\n\n", "  const { data: eventos = [] } = consultaEventos;\n\n  const { data: user } = useQuery({\n    queryKey: ['user'],\n    queryFn: () => base44.auth.me(),\n  });\n\n"],
+];
+
+const agendaNotificationEdits = [
+  ["import React, { useState, useMemo, useEffect, useRef, Suspense } from \"react\";\nimport { base44 } from \"@/api/base44Client\";", "import React, { useState, useMemo, useEffect, Suspense } from \"react\";\nimport { base44 } from \"@/api/base44Client\";"],
+  ["\n  const lembretesEnviados = useRef(new Set());\n  const { groupId, scopeType, empresaId } = contextoCanonico;\n\n  // Verificar lembretes pendentes e criar notificações\n  useEffect(() => {\n    let cancelado = false;\n    const verificarLembretes = async () => {", "\n  // Verificar lembretes pendentes e criar notificações\n  useEffect(() => {\n    const verificarLembretes = async () => {"],
+  ["      for (const evento of eventos) {\n        if (cancelado) return;\n        if (!evento.lembrete || evento.status === 'Concluído' || evento.status === 'Cancelado') continue;\n        if (!user.email || evento.responsavel_id !== user.id || evento.group_id !== groupId\n          || (scopeType === 'empresa' && evento.empresa_id !== empresaId)) continue;\n", "      for (const evento of eventos) {\n        if (!evento.lembrete || evento.status === 'Concluído' || evento.status === 'Cancelado') continue;\n"],
+  ["        if (agora >= dataLembrete && agora <= new Date(dataLembrete.getTime() + 5 * 60000)) {\n          const chave = JSON.stringify([evento.id, evento.data_inicio, tempoLembrete]);\n          if (lembretesEnviados.current.has(chave)) continue;\n          lembretesEnviados.current.add(chave);\n          try {\n            await base44.entities.Notificacao.create({\n              titulo: `🔔 Lembrete: ${evento.titulo}`,\n              mensagem: `Seu evento \"${evento.titulo}\" começa em ${tempoLembrete} minutos.\\n\\nData: ${dataEvento.toLocaleString('pt-BR')}\\n${evento.local ? `Local: ${evento.local}` : ''}`,\n              tipo: evento.prioridade === 'Urgente' ? 'urgente' : 'aviso',\n              categoria: 'Geral',\n              prioridade: evento.prioridade,\n              destinatario_email: user?.email, // Assuming responsible user is the recipient\n              link_acao: window.location.href, // Link back to the agenda page\n              entidade_relacionada: 'Evento',\n              registro_id: evento.id,\n              group_id: evento.group_id,\n              empresa_id: evento.empresa_id ?? null,\n            });\n          } catch (error) {\n            lembretesEnviados.current.delete(chave);\n            console.warn('[Agenda] Falha ao gravar lembrete', error);\n            continue;\n          }\n\n          if (cancelado) return;\n          toast({", "        if (agora >= dataLembrete && agora <= new Date(dataLembrete.getTime() + 5 * 60000)) {\n          // Criar notificação (simulada via base44.entities.Notificacao)\n          await base44.entities.Notificacao.create({\n            titulo: `🔔 Lembrete: ${evento.titulo}`,\n            mensagem: `Seu evento \"${evento.titulo}\" começa em ${tempoLembrete} minutos.\\n\\nData: ${dataEvento.toLocaleString('pt-BR')}\\n${evento.local ? `Local: ${evento.local}` : ''}`,\n            tipo: evento.prioridade === 'Urgente' ? 'urgente' : 'aviso',\n            categoria: 'Geral',\n            prioridade: evento.prioridade,\n            destinatario_email: user?.email, // Assuming responsible user is the recipient\n            link_acao: window.location.href, // Link back to the agenda page\n            entidade_relacionada: 'Evento',\n            registro_id: evento.id\n          });\n\n          toast({"],
+  ["\n    return () => {\n      cancelado = true;\n      clearInterval(interval);\n    };\n  }, [eventos, user, toast, groupId, scopeType, empresaId]);\n", "\n    return () => clearInterval(interval); // Limpa o intervalo ao desmontar o componente\n  }, [eventos, user, toast]); // Dependências para re-executar o efeito\n"],
+  ["\n      const payloadEvento = carimbarContexto({\n        ...data,", "\n      const evento = await base44.entities.Evento.create(carimbarContexto({\n        ...data,"],
+  ["        responsavel_id: user?.id\n      });\n      const evento = await base44.entities.Evento.create(payloadEvento);\n", "        responsavel_id: user?.id\n      }));\n"],
+  ["      // ou se houver participantes (presumindo que o criador quer ser notificado sobre o evento que envolve outros)\n      if (user?.email && ((data.participantes && data.participantes.length > 0) || data.notificar_email || data.notificar_whatsapp)) {\n        await base44.entities.Notificacao.create({", "      // ou se houver participantes (presumindo que o criador quer ser notificado sobre o evento que envolve outros)\n      if ((data.participantes && data.participantes.length > 0) || data.notificar_email || data.notificar_whatsapp) {\n        await base44.entities.Notificacao.create({"],
+  ["          entidade_relacionada: 'Evento',\n          registro_id: evento.id,\n          group_id: payloadEvento.group_id,\n          empresa_id: payloadEvento.empresa_id ?? null,\n        });\n", "          entidade_relacionada: 'Evento',\n          registro_id: evento.id\n        });\n"],
+];
+
 export function primitiveUiBoundaryRemainder(file, source) {
+  if (file === 'src/pages/Agenda.jsx' && source.includes('const lembretesEnviados = useRef')) {
+    const delimiter = source.includes('\r\n') ? '\r\n' : '\n';
+    for (const [change, baseline] of agendaNotificationEdits) {
+      const reviewed = change.replace(/\n/g, delimiter);
+      assert.equal(source.split(reviewed).length, 2, 'Exact notification delivery edit');
+      source = source.replace(reviewed, () => baseline.replace(/\n/g, delimiter));
+    }
+  }
+  if (file === 'src/pages/Agenda.jsx' && source.includes('function AgendaContextual')) {
+    for (const [reviewed, historical] of agendaSessionEdits) {
+      assert.equal(source.split(reviewed).length, 2, 'Exact Agenda session change required');
+      source = source.replace(reviewed, () => historical);
+    }
+  }
+  if (file === 'src/pages/Agenda.jsx' && source.includes('import AgendaListaView')) {
+    for (const [reviewed, historical] of agendaListEdits) {
+      assert.equal(source.split(reviewed).length, 2, 'Exact Agenda list change required');
+      source = source.replace(reviewed, () => historical);
+    }
+  }
   if (file === 'src/pages/DashboardCorporativo.jsx' && corporateClientEdits.some(([after]) => source.includes(after))) {
     for (const [after, before] of corporateClientEdits) {
       assert.equal(source.split(after).length, 2, 'Exact corporate active customer edit required');

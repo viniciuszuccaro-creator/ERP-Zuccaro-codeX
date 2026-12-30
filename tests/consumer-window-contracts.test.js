@@ -548,3 +548,34 @@ test('invitation requires backend confirmation for its original company and supp
  assert.deepEqual(calls, [['usuarios', 'original-scope']]);
  assert.equal(inflight.current, false);
 });
+
+test('configuração multiempresa distingue falha total de uma lista vazia', async () => {
+  const offline = new Error('Configuração indisponível');
+  const filterResults = [];
+  const { loadScopedConfiguracaoSistema } = load('src/components/lib/useToggleConfig.jsx', {
+    react: React,
+    '@tanstack/react-query': { QueryClient },
+    '@/api/base44Client': {
+      base44: {
+        entities: {
+          ConfiguracaoSistema: { filter: async () => filterResults.shift()() },
+        },
+      },
+    },
+    sonner: {},
+    '@/components/lib/usePermissions': {},
+    '@/components/lib/configPersistPolicy.js': {},
+  });
+  const fail = () => { throw offline; };
+  const company = { empresaId: 'e' };
+
+  filterResults.push(fail);
+  await assert.rejects(loadScopedConfiguracaoSistema(company), error => error === offline);
+
+  filterResults.push(() => []);
+  assert.deepEqual(await loadScopedConfiguracaoSistema(company), []);
+
+  const existing = { id: 'config-e', empresa_id: 'e', ativa: true };
+  filterResults.push(() => [existing], fail);
+  assert.deepEqual(await loadScopedConfiguracaoSistema({ ...company, includeGlobal: true }), [existing]);
+});

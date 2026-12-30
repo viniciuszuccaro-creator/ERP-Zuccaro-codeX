@@ -62,6 +62,10 @@ export async function loadScopedConfiguracaoSistema({ empresaId, grupoId, limit 
   }
 
   const results = await Promise.allSettled(queries);
+  const firstResult = results[0];
+  if (firstResult?.status === 'rejected' && results.every(result => result.status === 'rejected')) {
+    throw firstResult.reason;
+  }
   const merged = [];
   const seen = new Set();
 

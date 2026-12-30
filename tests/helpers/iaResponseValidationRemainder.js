@@ -322,6 +322,21 @@ export default function VisualizadorProdutos(props) {
   visit(tree); assert.equal(calls.length, 1);
   for (const edit of edits.sort((a,b) => b.start - a.start)) source = source.slice(0, edit.start) + edit.text + source.slice(edit.end);
   if (file.endsWith('TabelaPrecoFormCompleto.jsx')) {
+    const reviewedPricingRevision = [
+      ["import React, { useState, useEffect, useLayoutEffect, useRef } from \"react\";", "import React, { useState, useEffect } from \"react\";"],
+      ["  const revisaoPrecificacao = useRef(0);\n  useLayoutEffect(() => {\n    return () => { revisaoPrecificacao.current += 1; };\n  }, [contextKey, tabela?.id, formData, itensTabela, regraCalculo]);\n\n  const handleAdicionarProdutoIndividual = (produto) => {", "  const handleAdicionarProdutoIndividual = (produto) => {"],
+      ["  const handleSugerirPrecosIA = async () => {\n    if (calculando) return;\n    if (itensTabela.length === 0)", "  const handleSugerirPrecosIA = async () => {\n    if (itensTabela.length === 0)"],
+      ["    const revisao = revisaoPrecificacao.current;\n    setCalculando(true);\n\n    try {\n      const amostra", "    setCalculando(true);\n\n    try {\n      const amostra"],
+      ["      if (revisaoPrecificacao.current !== revisao) return;\n      const itensAtualizados", "      const itensAtualizados"],
+      ["      if (resultado.observacoes) {\n        toast.info(`💡 ${resultado.observacoes}`);\n      }", "      if (resultado.observacoes) {\n        setTimeout(() => {\n          toast.info(`💡 ${resultado.observacoes}`);\n        }, 1500);\n      }"],
+      ["      if (revisaoPrecificacao.current === revisao) toast.error('❌ Erro ao consultar IA: ' + error.message);", "      toast.error('❌ Erro ao consultar IA: ' + error.message);"],
+    ];
+    for (const [reviewed, historical] of reviewedPricingRevision) {
+      if (!source.includes(reviewed)) continue;
+      assert.equal(source.split(reviewed).length, 2, 'Exact pricing revision guard');
+      source = source.replace(reviewed, () => historical);
+    }
+
     const eol = source.includes('\r\n') ? '\r\n' : '\n';
     const norm = (text) => text.replace(/\n/g, eol);
     const atomicHunks = [
@@ -339,6 +354,38 @@ export default function VisualizadorProdutos(props) {
         assert.equal(source.split(reviewed).length, 2, 'Exact TabelaPrecoFormCompleto atomic HTTP hunk');
         source = source.replace(reviewed, () => historical);
       }
+    }
+    const manualPriceGuards = [
+      ["        case 'margem':\n          if (markup >= 100) return null;\n          novoPreco", "        case 'margem':\n          novoPreco"],
+      ["      const margem = custoBase > 0 ? ((novoPreco - custoBase) / custoBase * 100) : 0;\n      if (!Number.isFinite(novoPreco) || novoPreco < 0 || !Number.isFinite(margem)) return null;\n\n      return {", "      const margem = custoBase > 0 ? ((novoPreco - custoBase) / custoBase * 100) : 0;\n\n      return {"],
+      ["    setCalculando(false);\n    if (itensAtualizados.some(item => item === null)) {\n      toast.error('Revise os custos e percentuais. A margem precisa ser menor que 100% e o preço não pode ser negativo.');\n      return;\n    }\n    setItensTabela(itensAtualizados);\n    toast.success", "    setItensTabela(itensAtualizados);\n    setCalculando(false);\n    toast.success"],
+    ];
+    for (const [reviewed, historical] of manualPriceGuards) {
+      if (!source.includes(reviewed)) continue;
+      assert.equal(source.split(reviewed).length, 2, 'Exact manual price guard');
+      source = source.replace(reviewed, () => historical);
+    }
+    const reviewedAiPriceGuard = "      if (itensAtualizados.some(item => !Number.isFinite(item.preco) || item.preco < 0 || !Number.isFinite(item.margem_percentual))) {\n        toast.error('A sugestão gerou preços ou margens inválidos. Revise os custos e percentuais antes de tentar novamente.');\n        return;\n      }\n";
+    if (source.includes(reviewedAiPriceGuard)) {
+      assert.equal(source.split(reviewedAiPriceGuard).length, 2, 'Exact AI price validity guard');
+      source = source.replace(reviewedAiPriceGuard, '');
+    }
+    const reviewedMargin = 'const margem = custoBase > 0 ? ((novoPreco - custoBase) / custoBase * 100) : 0;';
+    const reviewedAiCalculation = 'const novoPreco = custoBase * (1 + markupSetor / 100);\n        ' + reviewedMargin;
+    if (source.includes(reviewedAiCalculation)) {
+      assert.equal(source.split(reviewedAiCalculation).length, 2, 'Exact AI price margin calculation');
+      source = source.replace(reviewedAiCalculation, reviewedAiCalculation.replace(reviewedMargin,
+        'const margem = ((novoPreco - custoBase) / custoBase * 100);'));
+    }
+    const sectorMarkupFallbacks = [
+      ['regraCalculo.markup_por_setor[item.setor_atividade_nome]', 'regraCalculo.valor'],
+      ['resultado.markup_por_setor[item.setor_atividade_nome]', 'resultado.markup_sugerido_geral'],
+    ];
+    for (const [sector, fallback] of sectorMarkupFallbacks) {
+      const reviewed = `${sector} ?? ${fallback};`;
+      if (!source.includes(reviewed)) continue;
+      assert.equal(source.split(reviewed).length, 2, 'Exact sector markup fallback');
+      source = source.replace(reviewed, () => `${sector} || ${fallback};`);
     }
     const added = /        produto_id: i\.produto_id,\r?\n/g;
     assert.equal([...source.matchAll(added)].length, 1); source = source.replace(added, '');
