@@ -502,6 +502,12 @@ export default function GerenciamentoAcessosCompleto() {
   // Conflitos de SoD detectados
   const [conflitosSOD, setConflitosSOD] = useState([]);
 
+  const invalidarConsultasPerfil = (perfilId) => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['perfis-acesso'] }),
+    queryClient.invalidateQueries({ queryKey: ['perfis-acesso-tab'] }),
+    queryClient.invalidateQueries({ queryKey: perfilId ? ['perfil-acesso', perfilId] : ['perfil-acesso'] }),
+  ]);
+
   // Mutations
   const salvarPerfilMutation = useMutation({
     mutationFn: async (data) => {
@@ -533,7 +539,7 @@ export default function GerenciamentoAcessosCompleto() {
       }
     },
     onSuccess: async (result, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['perfis-acesso', scopeKey] });
+      void invalidarConsultasPerfil(result.__auditRegistroId || result.id || variables?.id);
       queryClient.invalidateQueries({ queryKey: ['audit-config'] });
       await registrarAuditoriaAcesso({
         acao: result.__auditAction || (variables?.id ? "Edicao" : "Criacao"),
@@ -662,7 +668,7 @@ export default function GerenciamentoAcessosCompleto() {
       return { deleted, perfil, id };
     },
     onSuccess: async (result) => {
-      queryClient.invalidateQueries({ queryKey: ['perfis-acesso', scopeKey] });
+      void invalidarConsultasPerfil(result.id);
       await registrarAuditoriaAcesso({
         acao: "Exclusao",
         registro_id: result?.id,
