@@ -242,12 +242,25 @@ export default function HubAtendimento() {
     staleTime: 60000,
   });
 
+  const destinoEnvio = contextoValido && podeEditarAtendimento && conversaSelecionada
+    ? JSON.stringify([contextKey, conversaSelecionada.id, podeUsarAnexos])
+    : null;
+  const envioAtivo = useRef(null);
+  React.useLayoutEffect(() => {
+    envioAtivo.current = destinoEnvio;
+    return () => { envioAtivo.current = null; };
+  }, [destinoEnvio]);
+
   // Enviar mensagem do atendente
   const enviarMensagemMutation = useMutation({
     mutationFn: async (/** @type {{mensagem: string, arquivo?: File | null}} */ { mensagem, arquivo }) => {
       if (!conversaSelecionada) return;
       if (!contextoValido || !podeEditarAtendimento) {
         throw new Error('Selecione grupo/empresa e confirme permissão de atendimento antes de enviar mensagem.');
+      }
+
+      if (!destinoEnvio || envioAtivo.current !== destinoEnvio) {
+        throw new Error('Selecione uma conversa no contexto ativo antes de enviar.');
       }
 
       let arquivoUrl = null;
@@ -266,6 +279,10 @@ export default function HubAtendimento() {
         arquivoTipo = sanitizeAttachmentText(arquivo.type || 'application/octet-stream', 120);
         arquivoTamanho = Math.round(arquivo.size / 1024);
         arquivoNome = sanitizeAttachmentText(arquivo.name, 180);
+      }
+
+      if (envioAtivo.current !== destinoEnvio) {
+        throw new Error('A conversa ou a permissão mudou durante o envio.');
       }
 
       // Criar mensagem
@@ -320,11 +337,12 @@ export default function HubAtendimento() {
         tipo_atendimento: 'Humano'
       });
 
-      return novaMensagem;
+      return { destino: destinoEnvio };
     },
-    onSuccess: () => {
+    onSuccess: (resultado) => {
       queryClient.invalidateQueries({ queryKey: ['mensagens-conversa'] });
       queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] });
+      if (!resultado || envioAtivo.current !== resultado.destino) return;
       setMensagemAtendente("");
       setArquivoAnexo(null);
       if (fileInputRef.current) fileInputRef.current.value = "";

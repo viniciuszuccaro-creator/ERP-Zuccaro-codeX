@@ -10,7 +10,7 @@ import {QueryClient} from '@tanstack/react-query';
 const hashes={
   'src/components/chatbot/ChatbotWidget.jsx':'799369856b23b2243ffc25888ff5595b34ee4f90d129b8a1803cacd710bc44e7',
   'src/components/chatbot/ChatbotWidgetAvancado.jsx':'9db0674af24a161ea3dc9f3a5178ab6f7a917e54b03440b0889a9065fdd56dd5',
-  'src/pages/HubAtendimento.jsx':'05ae3e37e344a8679521a765ed72aaf505d5542c4cbade141b07577377c4387e',
+  'src/pages/HubAtendimento.jsx':'4a743601212de6c759281dc38dfaef818f3d5d815eca57bc22d79ed1b5694c16',
   'src/components/portal/ChatCliente.jsx':'f4e04036c7135376e86e928770a98a4c3d8e1c08195e9641c95bd71a8869ceaf',
   'src/components/portal/ChatVendedor.jsx':'160258c0126beb1a158c129c3fac569ccc041d76804ff92cb656bc572ce18b86',
   'src/components/comercial/BadgeOrigemPedido.jsx':'734d90c115c16fd8092355bee7fe92431e1ff4f382cdc5ec2f018c33b1c96547',
@@ -204,4 +204,22 @@ test('pedido no atendimento encaminha ao fluxo comercial', () => {
   const intent = engine.slice(engine.indexOf("case 'criar_pedido':"), engine.indexOf("case 'emitir_boleto':"));
   assert.match(intent, /Comercial 360.*Novo Orçamento/);
   assert.doesNotMatch(intent, /Pedido\.create/);
+});
+
+test('Hub rejeita gravar a mensagem quando o destino muda durante o upload', async () => {
+  const { ast, fn } = mutation('src/pages/HubAtendimento.jsx', 'enviarMensagemMutation');
+  const envioAtivo = { current: 'contexto-a' };
+  const dependencias = {
+    conversaSelecionada: { id: 'conversa-a' },
+    contextoValido: true, podeEditarAtendimento: true, podeUsarAnexos: true,
+    destinoEnvio: 'contexto-a', envioAtivo, MAX_ATTACHMENT_SIZE_BYTES: 1024,
+    sanitizeAttachmentText: (valor) => valor,
+    base44: { integrations: { Core: { UploadFile: async () => {
+      envioAtivo.current = 'contexto-b';
+      return { file_url: 'synthetic-attachment' };
+    } } } },
+    createInContext: () => assert.fail('Não deve gravar no contexto alterado'),
+  };
+  const enviar = new Function(...Object.keys(dependencias), `return (${fn.getText(ast)})`)(...Object.values(dependencias));
+  await assert.rejects(enviar({ mensagem: 'teste', arquivo: { size: 1, name: 'teste.txt' } }), /mudou durante o envio/);
 });
