@@ -5,6 +5,7 @@
 
 import { base44 } from '@/api/base44Client';
 import { normalizeIdentifier, recordMatchesEmpresaScope } from '@/components/lib/contextoMultiempresaPolicy';
+import { inspectIntegrationConfig, readOwnedIntegrationRecord } from './integrationConfigurationPolicy';
 
 /**
  * Verifica configuração do gateway
@@ -19,18 +20,19 @@ async function verificarConfiguracao(empresaId, groupId) {
   const chave = `integracoes_${scopedEmpresaId}`;
   const registros = await base44.entities.ConfiguracaoSistema.filter({ chave, categoria: 'Integracoes', empresa_id: scopedEmpresaId, group_id: scopedGroupId }, undefined, 1);
 
-  if (!registros || registros.length === 0) {
+  const cfg = readOwnedIntegrationRecord(registros, scopedEmpresaId, scopedGroupId);
+  if (!cfg) {
     return { configurado: false, erro: 'Configuração de integrações não encontrada' };
   }
 
-  const cfg = registros[0];
   const integracao = cfg.integracao_boletos || {};
+  const estado = inspectIntegrationConfig(integracao, 'integracao_boletos');
 
-  if (!integracao.ativo) {
+  if (!estado.ativo) {
     return { configurado: false, erro: 'Integração não está ativa', config: cfg };
   }
 
-  if (!integracao.api_key) {
+  if (!estado.configurado) {
     return { configurado: false, erro: 'API Key não configurada', config: cfg };
   }
 

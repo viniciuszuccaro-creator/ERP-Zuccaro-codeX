@@ -5,6 +5,7 @@
 
 import { base44 } from '@/api/base44Client';
 import { normalizeIdentifier, recordMatchesEmpresaScope } from '@/components/lib/contextoMultiempresaPolicy';
+import { inspectIntegrationConfig, readOwnedIntegrationRecord } from './integrationConfigurationPolicy';
 
 /**
  * Verifica configuração do WhatsApp
@@ -19,18 +20,19 @@ async function verificarConfiguracao(empresaId, groupId) {
   const chave = `integracoes_${scopedEmpresaId}`;
   const registros = await base44.entities.ConfiguracaoSistema.filter({ chave, categoria: 'Integracoes', empresa_id: scopedEmpresaId, group_id: scopedGroupId }, undefined, 1);
   
-  if (!registros || registros.length === 0) {
+  const cfg = readOwnedIntegrationRecord(registros, scopedEmpresaId, scopedGroupId);
+  if (!cfg) {
     return { configurado: false, erro: 'Configuração WhatsApp não encontrada' };
   }
-  
-  const cfg = registros[0];
+
   const whatsapp = cfg.integracao_whatsapp || {};
+  const estado = inspectIntegrationConfig(whatsapp, 'integracao_whatsapp');
   
-  if (!whatsapp.ativo) {
+  if (!estado.ativo) {
     return { configurado: false, erro: 'WhatsApp não está ativo', config: cfg };
   }
   
-  if (!whatsapp.api_key || !whatsapp.instance_id) {
+  if (!estado.configurado) {
     return { configurado: false, erro: 'API Key ou Instance não configurados', config: cfg };
   }
   
