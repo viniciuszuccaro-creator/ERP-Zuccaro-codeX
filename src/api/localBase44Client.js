@@ -2003,9 +2003,10 @@ const isLegacyGroupId = (value, validGroupIds = []) => {
 
 const normalizeSnapshotRecord = (entityName, raw, topology) => {
   const canonicalGroupId = topology.groupId;
-  const empresaIds = topology.empresaIds || [];
   const validGroupIds = topology.groupIds?.length ? topology.groupIds : [canonicalGroupId];
   const record = { ...raw };
+
+  if (entityName === 'User') return stripSegredosMigracao(record);
 
   if (entityName === 'GrupoEmpresarial') {
     record.group_id = record.id || canonicalGroupId;
@@ -2028,34 +2029,6 @@ const normalizeSnapshotRecord = (entityName, raw, topology) => {
     record.group_id = canonicalGroupId;
     record.grupo_id = canonicalGroupId;
     record.nome = record.nome || record.nome_perfil;
-  }
-
-  if (entityName === 'User') {
-    record.group_id = canonicalGroupId;
-    record.grupo_id = canonicalGroupId;
-    record.grupo_atual_id = canonicalGroupId;
-    record.grupo_padrao_id = canonicalGroupId;
-    record.contexto_atual = record.contexto_atual || 'grupo';
-    record.pode_operar_em_grupo = record.pode_operar_em_grupo ?? true;
-    record.pode_ver_todas_empresas = record.pode_ver_todas_empresas ?? true;
-    const atuais = Array.isArray(record.empresas_vinculadas) ? record.empresas_vinculadas : [];
-    record.empresas_vinculadas = uniqueByString([
-      ...atuais.map((v) => (typeof v === 'string' ? v : v?.empresa_id || v?.id)),
-      ...empresaIds,
-    ]).map((empresa_id) => ({
-      ...(atuais.find((v) => v?.empresa_id === empresa_id) || {}),
-      empresa_id,
-      ativo: true,
-    }));
-    record.grupos_vinculados = [{
-      grupo_id: canonicalGroupId,
-      ativo: true,
-      nivel_acesso: record.role === 'admin' ? 'Administrador' : 'Operacional',
-    }];
-    if (!record.empresa_atual_id && empresaIds[0]) record.empresa_atual_id = empresaIds[0];
-    if (!record.empresa_padrao_id && empresaIds[0]) record.empresa_padrao_id = empresaIds[0];
-    // Piloto so por designacao explicita (GestaoUsuarios) — nao auto-marcar admin.
-    return stripSegredosMigracao(record);
   }
 
   if (entityName === 'Colaborador') return stripSegredosMigracao(record);
@@ -2152,7 +2125,7 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
       return topology.empresaId;
     }
   })();
-  const currentUser = normalizeLocalUser({
+  const currentUser = normalizeLocalUser(isMasterLocalUser(currentStoredUser) ? {
     ...currentStoredUser,
     contexto_atual: preserveContexto,
     grupo_atual_id: topology.groupId,
@@ -2167,14 +2140,16 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
       ...(currentStoredUser?.grupos_vinculados || []),
       ...topology.groupIds.map((grupo_id) => ({ grupo_id, ativo: true, nivel_acesso: 'Administrador' })),
     ],
-  });
+  } : currentStoredUser);
   db.User = [currentUser, ...getEntityStore(db, 'User').filter((u) => u.id !== currentUser.id)];
   saveDb(ensureLocalTopology(db));
 
   safeStorage.setItem(USER_KEY, JSON.stringify(currentUser));
-  safeStorage.setItem('contexto_atual', preserveContexto);
-  if (preserveEmpresaId) safeStorage.setItem('empresa_atual_id', preserveEmpresaId);
-  safeStorage.setItem('group_atual_id', topology.groupId);
+  safeStorage.setItem('contexto_atual', currentUser.contexto_atual);
+  if (currentUser.empresa_atual_id) safeStorage.setItem('empresa_atual_id', currentUser.empresa_atual_id);
+  else safeStorage.removeItem('empresa_atual_id');
+  if (currentUser.grupo_atual_id) safeStorage.setItem('group_atual_id', currentUser.grupo_atual_id);
+  else safeStorage.removeItem('group_atual_id');
   safeStorage.setItem(importKey, snapshotId);
 
   try {

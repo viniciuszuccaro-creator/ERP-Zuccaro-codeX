@@ -484,3 +484,18 @@ test('normalização da conta comum preserva vínculos inativos sem herdar defau
   assert.deepEqual(result.grupos_vinculados.map(({ grupo_id, ativo }) => [grupo_id, ativo]), [['g2', false]]);
   assert.equal(normalize({ id: 'master' }).pode_ver_todas_empresas, true);
 });
+
+test('carga local preserva o escopo explícito e os vínculos inativos de usuários importados', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeSnapshotRecord =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  assert.ok(start >= 0 && end > start);
+  const normalize = new Function('stripSegredosMigracao', source.slice(start, end) + '\nreturn normalizeSnapshotRecord;')(
+    ({ senha_hash: _secret, ...record }) => record,
+  );
+  const user = { id: 'fixture', group_id: 'g2', empresas_vinculadas: [{ empresa_id: 'e2', ativo: false }] };
+  const topology = { groupId: 'g1', groupIds: ['g1', 'g2'], empresaIds: ['e1', 'e2'] };
+  assert.deepEqual(normalize('User', { ...user, senha_hash: 'omitido' }, topology), user);
+  assert.deepEqual(normalize('User', { id: 'sem-escopo' }, topology), { id: 'sem-escopo' });
+  assert.match(source, /normalizeLocalUser\(isMasterLocalUser\(currentStoredUser\) \? /);
+});
