@@ -42,12 +42,12 @@ const sanitizePromptText = (value, max = 1200) => String(value ?? '')
  * ✅ Análise de risco de churn
  */
 export default function IAConversacional({ conversa, mensagens = [], clienteId }) {
-  const { contextoCanonico, contextoValido: contextoAtivo, createInContext } = useContextoVisual();
-  const { hasPermission, user } = usePermissions();
+  const { contextoCanonico, contextoValido: contextoAtivo, isLoading: carregandoContexto, createInContext } = useContextoVisual();
+  const { hasPermission, user, isLoading: carregandoPermissoes } = usePermissions();
   const { groupId, empresaId: empresaAtivaId } = contextoCanonico;
   const empresaId = conversa?.empresa_id || empresaAtivaId;
   const grupoConversaId = conversa?.group_id || conversa?.grupo_id;
-  const contextoValido = Boolean(contextoAtivo && user?.id &&
+  const contextoValido = Boolean(contextoAtivo && !carregandoContexto && !carregandoPermissoes && user?.id &&
     (!empresaAtivaId || empresaAtivaId === empresaId) &&
     (!grupoConversaId || grupoConversaId === groupId));
   const canUseIA = hasPermission('CRM', 'Atendimento', 'visualizar') ||
@@ -60,8 +60,8 @@ export default function IAConversacional({ conversa, mensagens = [], clienteId }
   // Buscar análise da IA
   const { data: analise, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ['ia-analise-conversa', user?.id, groupId, empresaId, empresaAtivaId, conversa?.id, revisaoMensagens],
-    queryFn: async () => {
-      if (!podeAnalisar) return null;
+    queryFn: async ({ signal }) => {
+      if (!podeAnalisar || signal.aborted) return null;
 
       const ultimasMensagens = mensagensDaConversa.map(m => ({
         remetente: sanitizePromptText(m.tipo_remetente, 80),
@@ -136,8 +136,10 @@ Forneça:
           },
           group_id: groupId,
           empresa_id: empresaId,
+          signal,
         });
 
+        if (signal.aborted) return null;
         const analiseValidada = validarAnaliseAtendimentoIA(resultado);
         await createInContext('AuditLog', {
           ...(groupId ? { group_id: groupId, grupo_id: groupId } : {}),
@@ -159,7 +161,6 @@ Forneça:
 
         return analiseValidada;
       } catch (err) {
-        console.warn('Analise IA indisponivel; nenhuma analise foi fabricada.');
         throw err;
       }
     },
