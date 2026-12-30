@@ -116,7 +116,7 @@ test('Chrome real: fluxo de orçamento mostra mestres oficiais e bloqueia víncu
   };
   const stubs = {
     '@/api/base44Client': 'export const base44 = { functions: { invoke: async () => ({ data: { allowed: true } }) } };',
-    '@/api/erpHttpSession': 'export const readErpHttpSession = () => window.__scope;',
+    '@/api/erpHttpSession': 'export const HTTP_CONTEXT_CHANGED = "erp-http-context-changed"; export const readErpHttpSession = () => window.__scope;',
     '@/components/lib/usePermissions': 'export default () => ({ hasPermissionKey: () => true });',
     '@/components/lib/exportacaoPDF': 'export const gerarPDFOrcamento = () => true;',
     './ValidadorEstoquePedido': 'export default () => null; export const conversionStockOkFromAvailability = () => true;',

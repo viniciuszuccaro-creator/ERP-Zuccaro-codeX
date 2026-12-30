@@ -540,19 +540,21 @@ const normalizeLocalUser = (user = {}) => {
     pode_operar_em_grupo: user.pode_operar_em_grupo ?? master,
     pode_ver_todas_empresas: user.pode_ver_todas_empresas ?? master,
     empresas_vinculadas: linkedEmpresaIds.map((empresaId) => {
-      const vinculo = existingEmpresas.find((item) => typeof item !== 'string' && (item?.empresa_id || item?.id) === empresaId);
+      const match = existingEmpresas.find((item) => typeof item !== 'string' && (item?.empresa_id || item?.id) === empresaId);
+      const vinculo = typeof match === 'object' ? match : undefined;
       return {
         ...vinculo,
         empresa_id: empresaId,
         ativo: vinculo?.ativo !== false,
-        nivel_acesso: (typeof vinculo !== 'string' && vinculo?.nivel_acesso)
+        nivel_acesso: vinculo?.nivel_acesso
           || (master ? 'Administrador' : 'Operacional'),
       };
     }),
     grupos_vinculados: linkedGroupIds.map((gid) => {
-      const vinculo = existingGrupos.find((item) => (
+      const match = existingGrupos.find((item) => (
         typeof item !== 'string' && (item?.grupo_id === gid || item?.group_id === gid || item?.id === gid)
       ));
+      const vinculo = typeof match === 'object' ? match : undefined;
       return {
         ...vinculo,
         grupo_id: gid,

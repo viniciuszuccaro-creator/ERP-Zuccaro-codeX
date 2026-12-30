@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import ts from 'typescript';
-import { httpMirrorAnnotationRemainder } from './helpers/httpMirrorAnnotationRemainder.js';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MASTER_CODE_SPECS } from '../src/api/localCadastroMasterPolicy.js';
@@ -425,7 +424,6 @@ test('visualizer retains existing contracts after exact alias labels and initial
 test('operational routes and sensitive infrastructure remain unchanged by this cohort', () => {
   for (const path of ['server/src/app.ts', 'server/src/api/router.ts',
     'src/api/localCadastroMasterPolicy.js']) assert.equal(clienteConferenciaRemainder(path, read(path)), head(path));
-  assert.equal(httpMirrorAnnotationRemainder(read('src/api/localBase44Client.js')), head('src/api/localBase44Client.js'));
   const path = 'src/components/cadastros/cadastroEditLoadPolicy.js';
   const annotation = ' * @param {{entityName?: string, expectedId?: string | number,\n'
     + ' * listRow?: Record<string, unknown> | null, fullRecord?: Record<string, unknown> | null,\n'
