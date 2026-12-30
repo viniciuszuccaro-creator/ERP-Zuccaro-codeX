@@ -75,13 +75,17 @@ test('sort hook retains defaults, old/new storage aliases, functional setters an
 test('sorted lists isolate cache by company, actor and HTTP session with identical filters', async () => {
   let captured;
   let requests = 0;
+  let finishRequest;
   let company = 'empresa-a';
   let session = { token: 'session-a', actorId: 'actor-a', groupId: 'grupo', empresaId: company };
   const mod = load(sorted, {
     '@tanstack/react-query': { useQuery: options => { captured = options; } },
     '@/api/base44Client': {
       isHttpBackendMode: true,
-      base44: { functions: { invoke: async () => { requests++; return { data: [] }; } } },
+      base44: { functions: { invoke: () => {
+        requests++;
+        return new Promise(resolve => { finishRequest = resolve; });
+      } } },
     },
     '@/api/erpHttpSession': { readErpHttpSession: () => session },
     '@/api/httpApiClient': { central360SessionKey: token => `key-${token}` },
@@ -119,8 +123,14 @@ test('sorted lists isolate cache by company, actor and HTTP session with identic
   assert.notDeepEqual(captured.queryKey, actorKey);
   await assert.rejects(first.queryFn({ signal: new AbortController().signal }), /CONTEXT_CHANGED/);
   assert.equal(requests, 0);
-  await captured.queryFn({ signal: new AbortController().signal });
+  const pending = captured.queryFn({ signal: new AbortController().signal });
   assert.equal(requests, 1);
+  session = { ...session, token: 'session-c' };
+  finishRequest({ data: [{ id: 'stale-row' }] });
+  await assert.rejects(pending, /CONTEXT_CHANGED/);
+  assert.equal(captured.retry(0, new Error('CONTEXT_CHANGED')), false);
+  assert.equal(captured.retry(0, { response: { status: 403 } }), false);
+  assert.equal(captured.retry(0, { status: 503 }), true);
 });
 test('PDF option contract keeps escaping and blocked-popup behavior without printing or real documents',()=>{
   let html='',popup=null;

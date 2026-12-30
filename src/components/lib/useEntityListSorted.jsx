@@ -102,6 +102,13 @@ export default function useEntityListSorted(entityName, criterios = {}, options 
   return useQuery({
     queryKey,
     queryFn: async ({ signal }) => {
+      const assertCurrentScope = () => {
+        const current = readErpHttpSession();
+        if (signal.aborted || (isHttpBackendMode && (
+          current?.token !== session?.token || current?.actorId !== actorId ||
+          current?.groupId !== groupId || (current?.empresaId || null) !== empresaId
+        ))) throw new Error('CONTEXT_CHANGED');
+      };
       const filtro = filtroFinal;
 
       const effLimit = Math.max(1, Math.min((typeof limit === 'number' && limit > 0) ? limit : pageSize, 500));
@@ -131,11 +138,7 @@ export default function useEntityListSorted(entityName, criterios = {}, options 
         let attempt = 0;
         while (true) {
           try {
-            const current = readErpHttpSession();
-            if (signal.aborted || (isHttpBackendMode && (
-              current?.token !== session?.token || current?.actorId !== actorId ||
-              current?.groupId !== groupId || (current?.empresaId || null) !== empresaId
-            ))) throw new Error('CONTEXT_CHANGED');
+            assertCurrentScope();
             const res = await base44.functions.invoke("entityListSorted", {
               entityName,
               filter: filtro,
@@ -147,6 +150,7 @@ export default function useEntityListSorted(entityName, criterios = {}, options 
               skip: effSkip,
               __headers: { 'Accept-Encoding': 'gzip' },
             });
+            assertCurrentScope();
             const out = Array.isArray(res?.data) ? res.data : [];
             __elsLastCallAt.set(entityName, Date.now());
             __elsStrikeCount.set(entityName, 0);
@@ -181,7 +185,11 @@ export default function useEntityListSorted(entityName, criterios = {}, options 
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     refetchOnReconnect: false,
-    retry: 3,
+    retry: (failureCount, error) => {
+      const transportError = /** @type {Error & { status?: number, response?: { status?: number } }} */ (error);
+      const status = transportError?.response?.status || transportError?.status;
+      return failureCount < 3 && error?.message !== 'CONTEXT_CHANGED' && status !== 401 && status !== 403;
+    },
     retryDelay: (attempt) => Math.min(800 * Math.pow(2, attempt), 6000),
     enabled: enabledFlag && Boolean(actorId) && (!isHttpBackendMode || Boolean(
       session?.token && session.groupId === groupId && (session.empresaId || null) === empresaId
