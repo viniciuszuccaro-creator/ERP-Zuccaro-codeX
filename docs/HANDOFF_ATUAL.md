@@ -9,6 +9,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 **Destino único para homologação:** `D:\ERP-Zuccaro-Homologacao-Local` no Windows. Encaminhe todas as novas entregas de teste para esse projeto. A VPS fica reservada ao ERP final. Qualquer publicação nela requer o OK explícito do proprietário para o SHA e o pacote que passaram pela homologação local.
 
+**Canal oficial de repasses e recibos:** [#1146](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146). A #601 permanece como referência histórica.
+
 | Frente | Última evidência revisada | Próxima entrega |
 | --- | --- | --- |
 | Homologação local | O proprietário confirmou a mudança para o Windows. A composição `4e1b58964` passou nos cinco grupos de CI. [Execução](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/52649145926) | No Windows, conferir a revisão efetivamente em execução e registrar cada atualização com SHA, resultado dos testes e possibilidade de retorno. Validar login e leitura em duas sessões de empresas distintas. |
