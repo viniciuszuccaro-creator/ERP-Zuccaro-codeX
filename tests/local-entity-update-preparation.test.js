@@ -130,3 +130,21 @@ test('aplica preparadores na ordem piloto, backup e referencia legada', () => {
     legacy: true,
   });
 });
+
+test('edição local de usuário exige escopo de grupo para mudar o acesso global', () => {
+  const before = { id: 'user', escopo_acesso: 'empresa', acesso_grupo: false };
+  const company = createDependencies({ getCurrentContext: () => ({ contexto: 'empresa', groupId: 'g1' }) });
+  for (const patch of [
+    { nivel_acesso_contexto: 'grupo_empresa' },
+    { escopo_acesso: 'grupo' },
+    { acesso_grupo: true },
+    { propagacao_grupo_empresas: true },
+  ]) {
+    assert.throws(() => run('User', company, patch, before), /contexto do grupo/);
+  }
+  assert.deepEqual(run('User', company, { cargo: 'Compras', nivel_acesso_contexto: 'empresa' }, before).payload,
+    { cargo: 'Compras', nivel_acesso_contexto: 'empresa' });
+
+  const group = createDependencies({ getCurrentContext: () => ({ contexto: 'grupo', groupId: 'g1' }) });
+  assert.equal(run('User', group, { acesso_grupo: true }, before).payload.acesso_grupo, true);
+});

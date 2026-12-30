@@ -8,7 +8,7 @@
  *   assertLegacyFieldAllowed: (entityName: string, data: LocalRecord) => void,
  *   assertSupplierFieldsAllowed: (entityName: string, data: LocalRecord) => void,
  *   stampRecordContext: (entityName: string, data: LocalRecord) => LocalRecord,
- *   getCurrentContext: () => { groupId?: unknown },
+ *   getCurrentContext: () => { groupId?: unknown, contexto?: string },
  *   getStore: (db: LocalRecord, entityName: string) => LocalRecord[],
  *   normalizeFornecedorCadastro: (record: LocalRecord) => LocalRecord,
  *   assertFornecedorScope: (options: { record: LocalRecord, before: LocalRecord, currentGroupId?: unknown, companies: LocalRecord[] }) => unknown,
@@ -60,6 +60,19 @@ export const prepareLocalEntityUpdate = ({
   }
   dependencies.assertLegacyFieldAllowed(entityName, data);
   dependencies.assertSupplierFieldsAllowed(entityName, data);
+
+  if (entityName === 'User' && dependencies.getCurrentContext().contexto !== 'grupo') {
+    const existingAccessType = before.nivel_acesso_contexto || before.escopo_acesso || 'empresa';
+    const changesAccessType = ['nivel_acesso_contexto', 'escopo_acesso'].some(field => (
+      Object.hasOwn(data, field) && data[field] !== (before[field] || existingAccessType)
+    ));
+    const changesGroupAccess = ['acesso_grupo', 'propagacao_grupo_empresas'].some(field => (
+      Object.hasOwn(data, field) && data[field] !== (before[field] ?? false)
+    ));
+    if (changesAccessType || changesGroupAccess) {
+      throw new Error('Altere o tipo de acesso no contexto do grupo.');
+    }
+  }
 
   let payload = dependencies.stampRecordContext(entityName, data);
   if (entityName === 'Fornecedor') {
