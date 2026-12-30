@@ -498,26 +498,26 @@ const buildMasterLocalPermissions = (permissoes = {}) => ({
 });
 
 const normalizeLocalUser = (user = {}) => {
+  const master = isMasterLocalUser(user);
   const groupId = 'local_grupo_cpa';
   const empresaIds = ['local_empresa_3z', 'local_empresa_cpa'];
-  const existingEmpresas = /** @type {Array<string | { empresa_id?: string, id?: string, nivel_acesso?: string }>} */ (
+  const existingEmpresas = /** @type {Array<string | { empresa_id?: string, id?: string, nivel_acesso?: string, ativo?: boolean }>} */ (
     Array.isArray(user.empresas_vinculadas) ? user.empresas_vinculadas : []
   );
-  const existingGrupos = /** @type {Array<string | { grupo_id?: string, group_id?: string, id?: string, nivel_acesso?: string }>} */ (
+  const existingGrupos = /** @type {Array<string | { grupo_id?: string, group_id?: string, id?: string, nivel_acesso?: string, ativo?: boolean }>} */ (
     Array.isArray(user.grupos_vinculados) ? user.grupos_vinculados : []
   );
   const linkedEmpresaIds = uniqueByString([
-    ...empresaIds,
+    ...(master ? empresaIds : []),
     ...existingEmpresas.map((v) => (typeof v === 'string' ? v : v?.empresa_id || v?.id)),
   ]);
   const linkedGroupIds = uniqueByString([
-    groupId,
+    ...(master ? [groupId] : []),
     ...existingGrupos.map((v) => (typeof v === 'string' ? v : v?.grupo_id || v?.group_id || v?.id)),
   ]);
-  const master = isMasterLocalUser(user);
 
   return {
-    ...localApiUser,
+    ...(master ? localApiUser : {}),
     ...user,
     id: master ? localApiUser.id : user.id,
     email: master ? (user.email || localApiUser.email) : user.email,
@@ -531,29 +531,31 @@ const normalizeLocalUser = (user = {}) => {
     perfil_acesso_id: master ? 'local_perfil_admin' : (user.perfil_acesso_id || null),
     mestre_local: master ? true : Boolean(user.mestre_local),
     contexto_atual: user.contexto_atual || 'empresa',
-    empresa_atual_id: user.contexto_atual === 'grupo' ? null : (user.empresa_atual_id || empresaIds[0]),
-    empresa_padrao_id: user.empresa_padrao_id || empresaIds[0],
-    grupo_atual_id: user.grupo_atual_id || groupId,
-    grupo_padrao_id: user.grupo_padrao_id || groupId,
-    pode_operar_em_grupo: user.pode_operar_em_grupo ?? true,
-    pode_ver_todas_empresas: user.pode_ver_todas_empresas ?? true,
+    empresa_atual_id: user.contexto_atual === 'grupo' ? null : (user.empresa_atual_id || user.empresa_id || (master ? empresaIds[0] : null)),
+    empresa_padrao_id: user.empresa_padrao_id || user.empresa_id || (master ? empresaIds[0] : null),
+    grupo_atual_id: user.grupo_atual_id || user.group_id || user.grupo_id || (master ? groupId : null),
+    grupo_padrao_id: user.grupo_padrao_id || user.group_id || user.grupo_id || (master ? groupId : null),
+    pode_operar_em_grupo: user.pode_operar_em_grupo ?? master,
+    pode_ver_todas_empresas: user.pode_ver_todas_empresas ?? master,
     empresas_vinculadas: linkedEmpresaIds.map((empresaId) => {
-      const vinculo = existingEmpresas.find((item) => typeof item !== 'string' && item?.empresa_id === empresaId);
+      const vinculo = existingEmpresas.find((item) => typeof item !== 'string' && (item?.empresa_id || item?.id) === empresaId);
       return {
+        ...vinculo,
         empresa_id: empresaId,
-        ativo: true,
+        ativo: vinculo?.ativo !== false,
         nivel_acesso: (typeof vinculo !== 'string' && vinculo?.nivel_acesso)
           || (master ? 'Administrador' : 'Operacional'),
       };
     }),
     grupos_vinculados: linkedGroupIds.map((gid) => {
       const vinculo = existingGrupos.find((item) => (
-        typeof item !== 'string' && (item?.grupo_id === gid || item?.group_id === gid)
+        typeof item !== 'string' && (item?.grupo_id === gid || item?.group_id === gid || item?.id === gid)
       ));
       return {
+        ...vinculo,
         grupo_id: gid,
-        ativo: true,
-        nivel_acesso: (typeof vinculo !== 'string' && vinculo?.nivel_acesso) || 'Administrador',
+        ativo: vinculo?.ativo !== false,
+        nivel_acesso: vinculo?.nivel_acesso || (master ? 'Administrador' : 'Operacional'),
       };
     }),
   };

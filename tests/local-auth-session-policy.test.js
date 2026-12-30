@@ -460,3 +460,27 @@ test('contexto local de grupo ignora a empresa anterior e seu valor padrão', as
   assert.equal(getCompany(), 'anterior');
   assert.match(source, /patch.contexto_atual === 'grupo'\) safeStorage.removeItem\('empresa_atual_id'\)/);
 });
+
+test('normalização da conta comum preserva vínculos inativos sem herdar defaults administrativos', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeLocalUser =');
+  const end = source.indexOf('const ensureLocalTopology', start);
+  assert.ok(start >= 0 && end > start);
+  const normalize = new Function('isMasterLocalUser', 'localApiUser', 'uniqueByString',
+    source.slice(start, end) + '\nreturn normalizeLocalUser;')(
+    user => user.id === 'master', { id: 'master', _app_role: 'admin' },
+    values => Array.from(new Set(values.filter(Boolean))),
+  );
+  const result = normalize({
+    id: 'fixture', group_id: 'g', empresa_id: 'e',
+    empresas_vinculadas: [{ id: 'e2', ativo: false }],
+    grupos_vinculados: [{ id: 'g2', ativo: false }],
+  });
+  assert.equal(result._app_role, undefined);
+  assert.equal(result.pode_ver_todas_empresas, false);
+  assert.equal(result.pode_operar_em_grupo, false);
+  assert.equal(result.grupo_atual_id, 'g');
+  assert.deepEqual(result.empresas_vinculadas.map(({ empresa_id, ativo }) => [empresa_id, ativo]), [['e2', false]]);
+  assert.deepEqual(result.grupos_vinculados.map(({ grupo_id, ativo }) => [grupo_id, ativo]), [['g2', false]]);
+  assert.equal(normalize({ id: 'master' }).pode_ver_todas_empresas, true);
+});
