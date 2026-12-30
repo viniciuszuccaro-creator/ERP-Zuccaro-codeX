@@ -211,7 +211,7 @@ test('OrcamentosTab ABERTO: Imprimir/Enviar/Fechar/Mais sem fingir sucesso', () 
   assert.match(src, /data-action="central360-desmembrar"/);
   assert.match(src, /mapOrcamentoRowToCreateDraft/);
   assert.match(src, /revalidateOrcamentoDraftAgainstMasters/);
-  assert.match(src, /Desmembrar orçamento ainda não está disponível/);
+  assert.match(src, /data-action="central360-desmembrar"\s+disabled\s*>\s*Desmembrar orçamento indisponível/);
   assert.doesNotMatch(src, /desmembrar com sucesso|Desmembramento concluído/i);
 });
 

@@ -807,9 +807,6 @@ const convertToPedido = async () => {
       endAction(ticket);
     }
   };
-  const desmembrarOrcamentoCentral = () => {
-    toast.message('Desmembrar orçamento ainda não está disponível neste contrato HTTP — ação não executada (sem fingir sucesso).');
-  };
   const incluirItensAnterioresCentral = async () => {
     if (proposalMode) {
       toast.message('Proposta visual: inclusão de itens anteriores desabilitada.');
@@ -1251,9 +1248,9 @@ const convertToPedido = async () => {
             </DropdownMenuItem>
             <DropdownMenuItem
               data-action="central360-desmembrar"
-              onSelect={desmembrarOrcamentoCentral}
+              disabled
             >
-              Desmembrar (não suportado)
+              Desmembrar orçamento indisponível
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
