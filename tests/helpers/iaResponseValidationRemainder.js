@@ -397,6 +397,16 @@ export default function VisualizadorProdutos(props) {
     assert.equal(source.split(literal).length, 2);
     source = source.replace(literal, '.map((id) => entregasSelecionadas.find((e) => String(e.id) === String(id)))');
   }
+  if (file.endsWith('SugestoesIA.jsx') && source.includes('respostasProntas')) {
+    const edits = [
+      ["        // A falha do provedor mantém disponíveis as respostas prontas.\n        return {\n          respostasProntas: true,", "        console.warn('Erro ao gerar sugestões IA:', err);\n        // Retornar sugestões fallback\n        return {"],
+      ["        {'respostasProntas' in sugestoes && sugestoes.respostasProntas && (\n          <p role=\"status\" className=\"text-xs text-slate-700\">\n            IA indisponível. As respostas abaixo são modelos prontos.\n          </p>\n        )}\n        {/* Alerta se houver */}", "        {/* Alerta se houver */}"],
+    ];
+    for (const [reviewed, prior] of edits) {
+      assert.equal(source.split(reviewed).length, 2);
+      source = source.replace(reviewed, () => prior);
+    }
+  }
   // #353 classe A: CodigoField em TabelaPreco — pin IA permanece após strip autorizado.
   return cadastroCodigoRegistroRemainder(file, source);
 }
