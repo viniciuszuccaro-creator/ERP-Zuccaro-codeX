@@ -231,3 +231,19 @@ test('edição local de usuário mantém a empresa de origem e o contexto de ses
   assert.deepEqual(initialRecord, { cargo: 'Compras' });
   assert.deepEqual({ ...before, ...initialRecord }, { ...before, cargo: 'Compras' });
 });
+
+test('edição administrativa comum preserva identidade e permissões reservadas do usuário local', () => {
+  const before = {
+    id: 'r1', email: 'fixture@example.test', role: 'user', group_id: 'g1', empresa_id: 'e1',
+    grupos_vinculados: [], pode_operar_em_grupo: false, pode_ver_todas_empresas: false,
+  };
+  const deps = createDependencies({
+    getCurrentContext: () => ({ contexto: 'grupo', groupId: 'g1' }),
+  });
+  const { initialRecord } = run('User', deps, {
+    id: 'substituto', email: 'outro@example.test', role: 'admin', _app_role: 'admin', mestre_local: true,
+    grupos_vinculados: [{ grupo_id: 'g2' }], pode_operar_em_grupo: true, pode_ver_todas_empresas: true,
+    cargo: 'Compras',
+  }, before);
+  assert.deepEqual(initialRecord, { cargo: 'Compras' });
+});
