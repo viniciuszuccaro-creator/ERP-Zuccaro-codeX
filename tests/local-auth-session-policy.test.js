@@ -499,3 +499,16 @@ test('carga local preserva o escopo explícito e os vínculos inativos de usuár
   assert.deepEqual(normalize('User', { id: 'sem-escopo' }, topology), { id: 'sem-escopo' });
   assert.match(source, /normalizeLocalUser\(isMasterLocalUser\(currentStoredUser\) \? /);
 });
+
+test('normalização da carga mantém cada perfil no grupo declarado na origem', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeSnapshotRecord =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  const normalize = new Function(source.slice(start, end) + '\nreturn normalizeSnapshotRecord;')();
+  const topology = { groupId: 'g1', groupIds: ['g1', 'g2'] };
+  const profile = { id: 'fixture', nome_perfil: 'Comercial', grupo_id: 'g2', ativo: false };
+  assert.deepEqual(normalize('PerfilAcesso', profile, topology), { ...profile, nome: 'Comercial' });
+  const legacy = { id: 'legado', nome: 'Legado', group_id: 'grupo_001' };
+  assert.deepEqual(normalize('PerfilAcesso', legacy, topology), legacy);
+  assert.deepEqual(normalize('PerfilAcesso', { id: 'sem-grupo' }, topology), { id: 'sem-grupo', nome: undefined });
+});

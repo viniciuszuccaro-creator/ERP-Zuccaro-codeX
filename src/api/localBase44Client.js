@@ -639,28 +639,15 @@ const ensureLocalTopology = (db) => {
   }
 
   db.PerfilAcesso = (db.PerfilAcesso || []).map((item) => {
-    const hasScope = Boolean(item.group_id || item.grupo_id || item.empresa_id || item.empresa_atual_id);
-    const legacyGroup = item.group_id === 'grupo_001' || item.grupo_id === 'grupo_001';
-    const isLocalAdminProfile = String(item.id) === 'local_perfil_admin';
-    const permissoes = isLocalAdminProfile
-      ? buildMasterLocalPermissions(item.permissoes)
-      : item.permissoes;
-    if (hasScope && !legacyGroup) {
-      return {
-        ...item,
-        nome: item.nome || item.nome_perfil || (isLocalAdminProfile ? 'Administrador Local' : item.nome),
-        grupo_id: item.grupo_id || item.group_id || canonicalGroupId,
-        permissoes,
-        ativo: isLocalAdminProfile ? true : item.ativo,
-      };
-    }
+    const nome = item.nome || item.nome_perfil;
+    if (String(item.id) !== 'local_perfil_admin') return { ...item, nome };
     return {
       ...item,
-      nome: item.nome || item.nome_perfil || (isLocalAdminProfile ? 'Administrador Local' : item.nome),
+      nome: nome || 'Administrador Local',
       group_id: canonicalGroupId,
       grupo_id: canonicalGroupId,
-      permissoes,
-      ativo: isLocalAdminProfile ? true : item.ativo,
+      permissoes: buildMasterLocalPermissions(item.permissoes),
+      ativo: true,
     };
   });
 
@@ -2007,6 +1994,7 @@ const normalizeSnapshotRecord = (entityName, raw, topology) => {
   const record = { ...raw };
 
   if (entityName === 'User') return stripSegredosMigracao(record);
+  if (entityName === 'PerfilAcesso') return { ...record, nome: record.nome || record.nome_perfil };
 
   if (entityName === 'GrupoEmpresarial') {
     record.group_id = record.id || canonicalGroupId;
@@ -2023,12 +2011,6 @@ const normalizeSnapshotRecord = (entityName, raw, topology) => {
     record.group_id = canonicalGroupId;
     record.grupo_id = canonicalGroupId;
     record.grupo_empresarial_id = canonicalGroupId;
-  }
-
-  if (entityName === 'PerfilAcesso') {
-    record.group_id = canonicalGroupId;
-    record.grupo_id = canonicalGroupId;
-    record.nome = record.nome || record.nome_perfil;
   }
 
   if (entityName === 'Colaborador') return stripSegredosMigracao(record);
