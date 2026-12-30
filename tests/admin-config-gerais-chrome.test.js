@@ -61,6 +61,8 @@ test('ParametrosGeraisPanel e ToggleConfigGlobal renderizam em Chrome real', asy
   assert.match(dom, /Segurança &amp; RBAC/);
   const unsetSwitch = dom.match(/<button[^>]*id="switch-sem-valor"[^>]*>/)?.[0];
   assert.match(unsetSwitch ?? '', /aria-checked="false"/);
+  const managedSwitch = dom.match(/<button[^>]*aria-label="Controle de acesso granular \(RBAC\)"[^>]*>/)?.[0];
+  assert.match(managedSwitch ?? '', /\sdisabled(?:=""|[\s>])/);
   const scopedSwitch = dom.match(/<button[^>]*aria-label="Toggle Isolado Chrome"[^>]*>/)?.[0];
   assert.match(scopedSwitch ?? '', /\sdisabled(?:=""|[\s>])/);
 });

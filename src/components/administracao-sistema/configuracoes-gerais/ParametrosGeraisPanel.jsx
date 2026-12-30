@@ -65,15 +65,15 @@ export default function ParametrosGeraisPanel() {
   const gId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const queryKey = ['toggle-parametros', contexto || 'empresa', eId ?? 'sem', gId ?? 'sem', user?.id ?? 'anon'];
   const { saving, handleToggle, getToggleValue, syncWithQueryData } = useToggleConfig(eId, gId, queryKey);
-  const { data: configs = [], isFetching } = useQuery({
+  const hasScope = Boolean(user?.id && (eId || gId));
+  const { data: configs, isFetching } = useQuery({
     queryKey,
     queryFn: () => loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 200, includeGlobal: true }),
-    enabled: Boolean(eId || gId),
+    enabled: hasScope,
     staleTime: 30000,
     refetchOnMount: true,
     retry: 3,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
-    placeholderData: (prev) => prev,
   });
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function ParametrosGeraisPanel() {
   }, [configs, syncWithQueryData]);
 
   const podeEditar = !permissionsLoading && (canEdit("Administracao", "Configuracoes") || canEdit("Sistema", null));
-  const toggleProps = { saving, isFetching, onToggle: handleToggle, getToggleValue, configs, disabled: !podeEditar };
+  const toggleProps = { saving, isFetching, onToggle: handleToggle, getToggleValue, configs, disabled: !podeEditar || !hasScope || !configs };
 
   return (
     <div className="w-full h-full overflow-auto">
