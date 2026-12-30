@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import ts from 'typescript';
-import { QueryClient } from '@tanstack/react-query';
+import { MutationObserver, QueryClient } from '@tanstack/react-query';
 import { financialUiBoundaryHunks, financialUiBoundaryRemainder } from './helpers/financialUiBoundaryRemainder.js';
 import {consolidation80Hunks} from './helpers/consolidation80Remainder.js';
 
@@ -184,6 +184,9 @@ test('simulation rechecks ownership and status before writes and stops subsequen
     { current: { ...title, empresa_id: 'company-b' }, error: /fora do contexto/ },
     { current: { ...title, status: 'Recebido' }, error: /já mudou/ },
     { date: '2027-02-30', error: /forma, o valor e a data/ },
+    { existing: [{ id: 'previous-simulation' }], error: /Já existe pagamento simulado/ },
+    { existing: null, error: /verificar simulações anteriores/ },
+    { rotateBeforeWrite: true, error: /sessão ou empresa mudou/ },
     { rotateDuringWrite: true, error: /sessão ou empresa mudou/ },
   ];
   for (const scenario of cases) {
@@ -197,11 +200,52 @@ test('simulation rechecks ownership and status before writes and stops subsequen
       getInContext: async () => scenario.current ?? title,
       setProcessando() {},
       base44: { entities: {
-        PagamentoOmnichannel: { create: async () => { effects.push('pagamento'); operacaoAtual.current += 1; return { id: 'payment' }; } },
+        PagamentoOmnichannel: {
+          filter: async (criteria, order, limit) => {
+            assert.deepEqual(criteria, {
+              group_id: 'group-a', empresa_id: 'company-a',
+              conta_receber_id: title.id, origem_pagamento: 'Simulação Manual',
+            });
+            assert.equal(order, '-created_date');
+            assert.equal(limit, 1);
+            if (scenario.rotateBeforeWrite) operacaoAtual.current += 1;
+            return scenario.existing === undefined ? [] : scenario.existing;
+          },
+          create: async () => { effects.push('pagamento'); operacaoAtual.current += 1; return { id: 'payment' }; },
+        },
         ContaReceber: { update: async () => effects.push('baixa') },
       } },
     });
     await assert.rejects(run(0), scenario.error);
     assert.deepEqual(effects, scenario.rotateDuringWrite ? ['pagamento'] : []);
+  }
+});
+
+test('simulation scope serializes attempts for the same title in one query client', async () => {
+  const { ast, node } = variable(prefix + 'SimularPagamentoModal.jsx', 'simularPagamentoMutation');
+  const scopeExpression = node.initializer.arguments[0].properties.find(
+    (property) => property.name?.getText(ast) === 'scope',
+  ).initializer.getText(ast);
+  const resolveScope = (id) => bindExpression(scopeExpression, {
+    groupId: 'g', empresaId: 'e', contaReceber: { id },
+  });
+  const client = new QueryClient();
+  let release;
+  const hold = new Promise((resolve) => { release = resolve; });
+  const events = [];
+  const first = new MutationObserver(client, { scope: resolveScope('title'), mutationFn: async () => { events.push('first'); await hold; } });
+  const next = new MutationObserver(client, { scope: resolveScope('title'), mutationFn: async () => { events.push('next'); } });
+  const other = new MutationObserver(client, { scope: resolveScope('other'), mutationFn: async () => { events.push('other'); } });
+  try {
+    const a = first.mutate();
+    const b = next.mutate();
+    await other.mutate();
+    assert.deepEqual(events, ['first', 'other']);
+    release();
+    await Promise.all([a, b]);
+    assert.deepEqual(events, ['first', 'other', 'next']);
+  } finally {
+    release();
+    client.clear();
   }
 });

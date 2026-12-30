@@ -107,6 +107,14 @@ const reviewedPresentation = {
   ],
   "SimularPagamentoModal": [
     [
+        "  const simularPagamentoMutation = useMutation({\n    scope: { id: JSON.stringify([\"simular-pagamento\", groupId, empresaId, contaReceber?.id]) },\n    mutationFn: async (/** @type {number} */ versao) => {",
+        "  const simularPagamentoMutation = useMutation({\n    mutationFn: async (/** @type {number} */ versao) => {"
+    ],
+    [
+        "\n      const simulacoesExistentes = await base44.entities.PagamentoOmnichannel.filter({\n        group_id: groupId,\n        empresa_id: empresaId,\n        conta_receber_id: tituloAtual.id,\n        origem_pagamento: \"Simulação Manual\",\n      }, \"-created_date\", 1);\n      verificarOperacao();\n      if (!Array.isArray(simulacoesExistentes)) {\n        throw new Error(\"Não foi possível verificar simulações anteriores.\");\n      }\n      if (simulacoesExistentes.length > 0) {\n        throw new Error(\"Já existe pagamento simulado para este título. Confira os registros antes de repetir.\");\n      }\n\n      // 1. Criar Pagamento Omnichannel",
+        "\n      // 1. Criar Pagamento Omnichannel"
+    ],
+    [
         "import React, { useCallback, useState } from \"react\";\nimport { useMutation, useQueryClient } from \"@tanstack/react-query\";",
         "import React, { useState } from \"react\";\nimport { useMutation, useQueryClient } from \"@tanstack/react-query\";"
     ],

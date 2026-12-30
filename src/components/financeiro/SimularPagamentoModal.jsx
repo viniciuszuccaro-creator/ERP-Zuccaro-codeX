@@ -62,6 +62,7 @@ function SimulacaoNoContexto({ isOpen, onClose, contaReceber, contexto, user }) 
   );
 
   const simularPagamentoMutation = useMutation({
+    scope: { id: JSON.stringify(["simular-pagamento", groupId, empresaId, contaReceber?.id]) },
     mutationFn: async (/** @type {number} */ versao) => {
       const verificarOperacao = () => {
         if (versao !== operacaoAtual.current) throw new Error("A sessão ou empresa mudou durante a simulação.");
@@ -82,6 +83,20 @@ function SimulacaoNoContexto({ isOpen, onClose, contaReceber, contexto, user }) 
       if (tituloAtual?.id !== contaReceber.id || !pertenceAEmpresa(tituloAtual, groupId, empresaId)
         || tituloAtual.status_cobranca !== "gerada_simulada" || !["Pendente", "Atrasado"].includes(tituloAtual.status)) {
         throw new Error("O título já mudou ou está fora do contexto ativo.");
+      }
+
+      const simulacoesExistentes = await base44.entities.PagamentoOmnichannel.filter({
+        group_id: groupId,
+        empresa_id: empresaId,
+        conta_receber_id: tituloAtual.id,
+        origem_pagamento: "Simulação Manual",
+      }, "-created_date", 1);
+      verificarOperacao();
+      if (!Array.isArray(simulacoesExistentes)) {
+        throw new Error("Não foi possível verificar simulações anteriores.");
+      }
+      if (simulacoesExistentes.length > 0) {
+        throw new Error("Já existe pagamento simulado para este título. Confira os registros antes de repetir.");
       }
 
       // 1. Criar Pagamento Omnichannel
