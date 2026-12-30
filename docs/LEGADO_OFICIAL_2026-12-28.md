@@ -125,3 +125,11 @@ Os 2.368 produtos do legado coincidem por código com o ERP local. A situação 
 O dump após o lote 03 foi restaurado integralmente em banco temporário. A conferência recuperou os 829 fornecedores, os 808 ativos e os 19 cadastros importados no escopo do grupo. A auditoria dos três lotes também conferiu, com 19 criações e 31 reenvios.
 
 A homologação remota segue disponível até o aceite local. A planilha, os extratos, os dumps e os manifestos com dados ficam na área privada de trabalho.
+
+### Piloto Cliente–Empresa e Central 360
+
+A conciliação de notas com situação Emitida no backup oficial, código e documento do cliente ativo e CNPJ da empresa no destino identificou 1.697 pares candidatos em duas empresas. O piloto local gravou um vínculo por empresa pelo serviço de ClienteEmpresa, com origem MIGRACAO e habilitação comercial desativada. A repetição reutilizou os vínculos e a base registrou dois eventos de auditoria de criação.
+
+A Central 360 respondeu HTTP 200 na empresa vinculada e HTTP 404 para o mesmo cliente na outra empresa. A consulta de Locais no grupo retornou HTTP 200 para ambos os pilotos, com um local no primeiro e zero no segundo. A consulta em empresa retornou HTTP 403 por inelegibilidade operacional. Sem sessão, Locais respondeu HTTP 401.
+
+O backup local após o segundo piloto teve SHA-256 conferido e restauração completa em banco temporário, removido depois da conferência. A restauração recuperou os dois vínculos, dois eventos de auditoria associados, 18.697 clientes e 829 fornecedores. Os recibos ficam na área privada da homologação em D:. O aceite funcional do operador continua sendo a condição para retirada da VPS TESTE.
