@@ -1,4 +1,5 @@
-﻿import React, { useState } from 'react';
+import { encodeCsvCell } from "@/components/lib/encodeCsvCell";
+import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import ERPDataTable from '@/components/ui/erp/DataTable';
@@ -207,11 +208,6 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
     }
 
     const headers = ['pedido', 'cliente', 'empresa', 'status', 'cidade', 'estado', 'transportadora', 'data_previsao', 'data_saida', 'data_entrega'];
-    const escapeCsv = (value) => {
-      const text = String(value ?? '');
-      const safeText = /^[\t\r\n]|^\s*[=+@-]/u.test(text) ? "'" + text : text;
-      return '"' + safeText.replace(/"/g, '""') + '"';
-    };
     const rows = selecionadas.map(e => [
       e.numero_pedido || '',
       e.cliente_nome || '',
@@ -224,7 +220,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
       e.data_saida || '',
       e.data_entrega || '',
     ]);
-    const csv = [headers, ...rows].map(row => row.map(escapeCsv).join(';')).join('\n');
+    const csv = [headers, ...rows].map(row => row.map(encodeCsvCell).join(';')).join('\n');
     const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
