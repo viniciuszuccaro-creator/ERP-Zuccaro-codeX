@@ -202,6 +202,7 @@ export default function CentralVendas360Shell({
   }, [authorizedEmpresas, empresaAtual]);
 
   const situacoesId = useId();
+  const clientePanelId = useId();
   const situacao = situacaoById(proposalMode ? CENTRAL_VENDAS360_DEFAULT_SITUACAO : situacaoId);
   const canViewDocument = situacao.kind === 'orcamento'
     ? canUseOrcamentoAction(hasPermission, 'visualizar')
@@ -669,12 +670,15 @@ export default function CentralVendas360Shell({
           type="button"
           variant="outline"
           size="sm"
-          className="border-sky-200"
+          className="min-h-11 min-w-11 border-sky-200"
           onClick={() => setClientePanelOpen((v) => !v)}
           data-action="central360-toggle-cliente360"
+          aria-label="Painel Cliente 360°"
+          aria-expanded={clientePanelOpen}
+          aria-controls={clientePanelOpen ? clientePanelId : undefined}
           title={clientePanelOpen ? 'Recolher Cliente360' : 'Expandir Cliente360'}
         >
-          {clientePanelOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
+          {clientePanelOpen ? <PanelRightClose className="w-4 h-4" aria-hidden /> : <PanelRightOpen className="w-4 h-4" aria-hidden />}
           <span className="ml-1 hidden sm:inline">Cliente360</span>
         </Button>
       </header>
@@ -882,7 +886,7 @@ export default function CentralVendas360Shell({
             <>
               <ResizableHandle withHandle className="bg-sky-50" />
               <ResizablePanel defaultSize={28} minSize={18} maxSize={42}>
-                <aside className="h-full overflow-auto border-l border-sky-100 bg-white" data-block="central360-cliente-panel">
+                <aside id={clientePanelId} aria-label="Cliente 360°" className="h-full overflow-auto border-l border-sky-100 bg-white" data-block="central360-cliente-panel">
                   <div className="px-3 py-2 border-b border-sky-100 flex items-center justify-between bg-sky-50">
                     <h3 className="text-sm font-semibold text-sky-950">Cliente 360°</h3>
                     <ChevronRight className="w-4 h-4 text-sky-600" aria-hidden />

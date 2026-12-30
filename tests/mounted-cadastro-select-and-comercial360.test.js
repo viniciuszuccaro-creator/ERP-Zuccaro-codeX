@@ -371,6 +371,18 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
               && painel?.getAttribute('aria-labelledby') === aba.id && aba.tabIndex === 0 && abaAberto.tabIndex === -1;
           }, 'Produção selecionada e focada pelo teclado');
 
+          const painelToggle = rootEl.querySelector('[data-action="central360-toggle-cliente360"]');
+          const painelId = painelToggle.getAttribute('aria-controls');
+          if (painelToggle.getAttribute('aria-expanded') !== 'true' || !document.getElementById(painelId)) {
+            throw new Error('Painel Cliente 360 expandido sem associação acessível');
+          }
+          painelToggle.click();
+          await wait(() => painelToggle.getAttribute('aria-expanded') === 'false'
+            && !document.getElementById(painelId), 'painel recolhido');
+          painelToggle.click();
+          await wait(() => painelToggle.getAttribute('aria-expanded') === 'true'
+            && Boolean(document.getElementById(painelId)), 'painel expandido novamente');
+
           // Aguardar linha do pedido renderizar e clicar nela
           await wait(() => (rootEl.textContent || '').includes('PED-2026-501'), 'pedido 501 listado');
           const rows = Array.from(rootEl.querySelectorAll('tbody tr'));
