@@ -11,7 +11,7 @@ const utils='src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 const central='src/components/sistema/CentralPerfisAcesso.jsx';
 for(const [file,hash] of [
   [utils,'a167d9fb89ecd5867d8a36f5499efbd46d97c96a2f63f1255ebabcc03eeef4c0'],
-  [central,'3ba964ac34bac2014dda7ecf16e44d0cfd2fb83328da23c297ac36d9660e3761'],
+  [central,'0ad76eeba940a6c4371357623449a32201eb618253c7df98a126c2ce1e7b4b48'],
 ])test(`${file}: executable runtime matches the reviewed revision`,()=>{
   const emitted=ts.transpileModule(producerPresentationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
@@ -103,4 +103,20 @@ test('actual profile save propagates failed writes and audit errors without clai
   await assert.rejects(bind(write.bindings)({}),/synthetic write failure/);assert.equal(write.audits.length,0);
   const audit=deps({auditarPerfil:async()=>{throw new Error('synthetic audit failure');}});
   await assert.rejects(bind(audit.bindings)({}),/synthetic audit failure/);assert.equal(audit.writes.length,1);
+});
+
+test('profile center uses scoped parent lists and requires explicit read and edit permissions', () => {
+ const source = fs.readFileSync(central, 'utf8');
+ const panel = fs.readFileSync('src/components/administracao-sistema/gestao-acessos/GestaoAcessosIndex.jsx', 'utf8');
+ assert.match(panel, /<CentralPerfisAcesso key=\{scopeKey\} perfis=\{perfis\} usuarios=\{usuariosNoEscopo\}/);
+ assert.doesNotMatch(source, /\.entities\.(?:User|PerfilAcesso)\.list|\bisAdmin\(/);
+ const start = source.indexOf('  const podeVer =');
+ const end = source.indexOf('  const auditarPerfil', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function('contextoValido', 'hasPermission', 'perfisDoPainel', 'usuariosDoPainel',
+  source.slice(start, end) + '\nreturn [podeEditarPerfil, perfis, usuarios];');
+ assert.deepEqual(build(true, () => false, ['profile'], ['user']), [false, [], []]);
+ assert.deepEqual(build(true, (_module, _section, action) => action === 'visualizar', ['profile'], ['user']),
+  [false, ['profile'], ['user']]);
+ assert.deepEqual(build(true, () => true, ['profile'], ['user']), [true, ['profile'], ['user']]);
 });

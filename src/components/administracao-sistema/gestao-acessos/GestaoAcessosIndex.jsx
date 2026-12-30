@@ -87,7 +87,7 @@ export default function GestaoAcessosIndex() {
   const { data: perfis = [] } = useQuery({
     queryKey: ['perfis-acesso', scopeKey],
     queryFn: () => filterInContext('PerfilAcesso', {}, '-updated_date', 500),
-    enabled: podeVer && contextoValido,
+    enabled: !carregandoPermissoes && podeVer && contextoValido,
   });
   const { data: usuarios = [] } = useQuery({
     queryKey: ['usuarios', scopeKey],
@@ -127,12 +127,12 @@ export default function GestaoAcessosIndex() {
       }
       return filtrados;
     },
-    enabled: podeVer && contextoValido,
+    enabled: !carregandoPermissoes && podeVer && contextoValido,
   });
   const { data: empresas = [] } = useQuery({
     queryKey: ['empresas-ga', scopeKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
-    enabled: podeVer && contextoValido,
+    enabled: !carregandoPermissoes && podeVer && contextoValido,
   });
 
   if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto de acesso…</p>;
@@ -241,7 +241,7 @@ export default function GestaoAcessosIndex() {
 
         <TabsContent value="perfis" className="mt-3 w-full flex-1 min-h-0 overflow-auto">
           <div className="w-full h-full overflow-x-auto">
-            <CentralPerfisAcesso />
+            <CentralPerfisAcesso key={scopeKey} perfis={perfis} usuarios={usuariosNoEscopo} />
           </div>
         </TabsContent>
 
