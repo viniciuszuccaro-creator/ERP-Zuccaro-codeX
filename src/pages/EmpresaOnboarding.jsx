@@ -36,16 +36,19 @@ export default function EmpresaOnboarding() {
       });
       const res = await base44.entities.Empresa.create(payload);
 
-      if (res?.id) {
-        await base44.auth.updateMe({
-          ultima_empresa_id: res.id,
-        });
-
-        toast.success('Empresa criada com sucesso!');
-        setTimeout(() => navigate('/'), 500);
+      if (!res?.id) {
+        throw new Error('Cadastro sem identificador confirmado');
       }
-    } catch (err) {
-      toast.error(`Erro ao criar empresa: ${err.message}`);
+
+      try {
+        await base44.auth.updateMe({ ultima_empresa_id: res.id });
+        toast.success('Empresa criada com sucesso!');
+      } catch {
+        toast.warning('Empresa criada. Selecione a empresa no seletor para continuar.');
+      }
+      navigate('/', { replace: true });
+    } catch {
+      toast.error('Não foi possível confirmar o cadastro. Confira em Empresas e Grupos antes de tentar novamente.');
     } finally {
       setLoading(false);
     }
