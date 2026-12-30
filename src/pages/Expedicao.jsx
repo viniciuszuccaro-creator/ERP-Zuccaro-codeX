@@ -22,7 +22,6 @@ import { Button } from "@/components/ui/button";
 import HeaderExpedicaoCompacto from "@/components/expedicao/expedicao-launchpad/HeaderExpedicaoCompacto";
 import KPIsExpedicao from "@/components/expedicao/expedicao-launchpad/KPIsExpedicao";
 import ModulosGridExpedicao from "@/components/expedicao/expedicao-launchpad/ModulosGridExpedicao";
-import { useRealtimeEntregas } from '@/components/lib/useRealtimeData';
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import NotificadorAutomaticoEntrega from "../components/logistica/NotificadorAutomaticoEntrega";
 import ComprovanteEntregaDigital from "../components/logistica/ComprovanteEntregaDigital";
@@ -57,11 +56,14 @@ export default function Expedicao() {
   const { user } = useUser();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { estaNoGrupo, empresaAtual, empresasDoGrupo, filtrarPorContexto, getFiltroContexto, grupoAtual } = useContextoVisual();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId || empresaId);
-  const contextKey = estaNoGrupo ? `grupo:${groupId || 'sem-grupo'}` : `empresa:${empresaId || 'sem-empresa'}`;
+  const {
+    estaNoGrupo, empresaAtual, empresasDoGrupo, filtrarPorContexto, getFiltroContexto,
+    contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto,
+  } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextoValido = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
+  const podeConsultar = canSeeExpedicao && !loadingPermissions && contextoValido;
+  const contextKey = JSON.stringify([groupId, empresaId, scopeType, user?.id]);
 
   const [searchParams] = useSearchParams();
   const pedidoId = searchParams.get("pedido_id");
@@ -79,18 +81,19 @@ export default function Expedicao() {
     (!linkEmpresaId || linkEmpresaId === empresaId) &&
     session?.groupId === groupId && session?.empresaId === empresaId && session?.token
   );
+  const podeConsultarPedido = Boolean(pedidoId && podeConsultar && canViewEntrega && pedidoNoContexto);
   const entregaPedidoQuery = useInfiniteQuery({
     queryKey: ["entregas", user?.id, groupId, empresaId, "por-pedido", pedidoId, central360SessionKey(session?.token)],
     initialPageParam: 0,
     queryFn: ({ signal, pageParam }) => createHttpApiClient({ getScope: () => session || {} })
       .expedicao.listEntregas({ pedidoId, limit: 50, offset: pageParam, signal }),
     getNextPageParam: (page) => page.meta?.hasMore ? page.meta.offset + page.data.length : undefined,
-    enabled: Boolean(pedidoId && !loadingPermissions && canViewEntrega && pedidoNoContexto),
+    enabled: podeConsultarPedido,
   });
 
   const erroEntregasDoPedido = entregaPedidoQuery.error;
   const acessoEntregasRestrito = isHttpApiError(erroEntregasDoPedido) && erroEntregasDoPedido.status === 403;
-  const entregasDoPedido = entregaPedidoQuery.data?.pages.flatMap((page) => page.data) || [];
+  const entregasDoPedido = podeConsultarPedido ? (entregaPedidoQuery.data?.pages.flatMap((page) => page.data) || []) : [];
 
   const [comprovanteModal, setComprovanteModal] = React.useState(null);
   const [entregaSelecionada, setEntregaSelecionada] = React.useState(null);
@@ -104,7 +107,7 @@ export default function Expedicao() {
     queryFn: () => filtrarPorContexto('Entrega', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 2,
-    enabled: canSeeExpedicao && contextoValido
+    enabled: podeConsultar
   });
 
   // Contagem auxiliar isolada — falha aqui não zera KPIs de status nem lista.
@@ -123,7 +126,7 @@ export default function Expedicao() {
     },
     staleTime: 60000,
     retry: 1,
-    enabled: canSeeExpedicao && contextoValido
+    enabled: podeConsultar
   });
 
   const { data: clientes } = useQuery({
@@ -131,7 +134,7 @@ export default function Expedicao() {
     queryFn: () => filtrarPorContexto('Cliente', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
-    enabled: canSeeExpedicao && contextoValido
+    enabled: podeConsultar
   });
 
   const { data: pedidos } = useQuery({
@@ -139,7 +142,7 @@ export default function Expedicao() {
     queryFn: () => filtrarPorContexto('Pedido', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
-    enabled: canSeeExpedicao && contextoValido
+    enabled: podeConsultar
   });
 
   // Romaneios/rotas: consumidores próprios nas janelas; falha isolada (sem default []).
@@ -148,7 +151,7 @@ export default function Expedicao() {
     queryFn: () => filtrarPorContexto('Romaneio', {}, '-created_date', 50),
     staleTime: 30000,
     retry: 1,
-    enabled: canSeeExpedicao && contextoValido
+    enabled: podeConsultar
   });
 
   useQuery({
@@ -156,15 +159,14 @@ export default function Expedicao() {
     queryFn: () => filtrarPorContexto('Rota', {}, '-created_date', 50),
     staleTime: 30000,
     retry: 1,
-    enabled: canSeeExpedicao && contextoValido
+    enabled: podeConsultar
   });
 
-  const entregasFiltradas = Array.isArray(entregas) ? entregas : [];
-  const clientesLista = Array.isArray(clientes) ? clientes : [];
-  const pedidosLista = Array.isArray(pedidos) ? pedidos : [];
+  const entregasFiltradas = podeConsultar && Array.isArray(entregas) ? entregas : [];
+  const clientesLista = podeConsultar && Array.isArray(clientes) ? clientes : [];
+  const pedidosLista = podeConsultar && Array.isArray(pedidos) ? pedidos : [];
   // Erro de listagem ≠ loading; loading não inventa zero confirmado.
   const kpisUnavailable = Boolean(isErrorEntregas);
-  useRealtimeEntregas(empresaAtual?.id);
 
   const statusCounts = kpisUnavailable
     ? {
@@ -199,7 +201,7 @@ export default function Expedicao() {
         unavailable: false,
       };
 
-  if (loadingPermissions) {
+  if (loadingPermissions || carregandoContexto) {
     return <div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div></div>;
   }
 
