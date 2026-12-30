@@ -1,5 +1,4 @@
 import React from "react";
-import { base44 } from "@/api/base44Client";
 import useCadastroRecordState from './useCadastroRecordState';
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -31,8 +30,8 @@ const sanitizeGeo = (geo = {}) => ({
 
 export default function CentroOperacaoForm({ centro, item, data, initialData, defaultValues, onSubmit, isSubmitting, windowMode = false }) {
   const dadosIniciais = item || data || initialData || defaultValues || centro;
-  const { canCreate, canEdit } = usePermissions();
-  const { empresaAtual, grupoAtual, contexto } = useContextoVisual();
+  const { canCreate, canEdit, user } = usePermissions();
+  const { empresaAtual, grupoAtual, contexto, contextoCanonico, contextoValido: contextoAutorizado, filterInContext } = useContextoVisual();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || dadosIniciais?.group_id || null;
   const contextoValido = Boolean(empresaAtual?.id || groupId || dadosIniciais?.empresa_id || dadosIniciais?.group_id);
   const podeCriar = canCreate("Cadastros", "CentroOperacao") || canCreate("Logistica", "CentroOperacao") || canCreate("Cadastros", null);
@@ -48,10 +47,11 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
     ...dadosIniciais
   }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null, contexto]));
 
+  const podeConsultarResponsaveis = contextoAutorizado && podeSalvar && Boolean(user?.id);
   const { data: colaboradores = [] } = useQuery({
-    queryKey: ['colaboradores-centro-operacao', groupId, empresaAtual?.id],
-    queryFn: () => base44.entities.Colaborador.list(),
-    enabled: contextoValido,
+    queryKey: ['colaboradores-centro-operacao', contextoCanonico?.scopeType, contextoCanonico?.groupId, contextoCanonico?.empresaId, user?.id],
+    queryFn: () => filterInContext('Colaborador', {}, 'nome_completo', 200),
+    enabled: podeConsultarResponsaveis,
   });
 
   const handleCEPFound = (endereco) => {
@@ -133,7 +133,7 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
         <Select value={formData.responsavel_id} onValueChange={(value) => { const colab = colaboradores.find(c => c.id === value); setFormData({ ...formData, responsavel_id: value, responsavel_nome: colab?.nome_completo }); }} disabled={!podeSalvar || !contextoValido}>
           <SelectTrigger data-permission="Cadastros.CentroOperacao.editar" data-action="selecionar-responsavel-centro-operacao" data-sensitive id="centrooperacao-responsavel"><SelectValue placeholder="Selecione o responsavel" /></SelectTrigger>
           <SelectContent>
-            {colaboradores.map(c => (<SelectItem key={c.id} value={c.id}>{c.nome_completo}</SelectItem>))}
+            {(podeConsultarResponsaveis ? colaboradores : []).map(c => (<SelectItem key={c.id} value={c.id}>{c.nome_completo}</SelectItem>))}
           </SelectContent>
         </Select>
       </div>
