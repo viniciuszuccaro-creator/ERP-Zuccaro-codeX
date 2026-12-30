@@ -512,3 +512,14 @@ test('normalização da carga mantém cada perfil no grupo declarado na origem',
   assert.deepEqual(normalize('PerfilAcesso', legacy, topology), legacy);
   assert.deepEqual(normalize('PerfilAcesso', { id: 'sem-grupo' }, topology), { id: 'sem-grupo', nome: undefined });
 });
+
+test('empresas importadas mantêm o grupo informado sem herdar o grupo principal', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeSnapshotRecord =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  const normalize = new Function(source.slice(start, end) + '\nreturn normalizeSnapshotRecord;')();
+  const topology = { groupId: 'g1', groupIds: ['g1', 'g2'] };
+  const company = { id: 'e2', group_id: 'g2', grupo_id: 'g2' };
+  assert.deepEqual(normalize('Empresa', company, topology), company);
+  assert.deepEqual(normalize('Empresa', { id: 'sem-grupo' }, topology), { id: 'sem-grupo' });
+});

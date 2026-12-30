@@ -1994,6 +1994,7 @@ const normalizeSnapshotRecord = (entityName, raw, topology) => {
   const record = { ...raw };
 
   if (entityName === 'User') return stripSegredosMigracao(record);
+  if (entityName === 'Empresa') return record;
   if (entityName === 'PerfilAcesso') return { ...record, nome: record.nome || record.nome_perfil };
 
   if (entityName === 'GrupoEmpresarial') {
@@ -2006,12 +2007,6 @@ const normalizeSnapshotRecord = (entityName, raw, topology) => {
   if (canonicalGroupId && isLegacyGroupId(record.group_id, validGroupIds)) record.group_id = canonicalGroupId;
   if (canonicalGroupId && isLegacyGroupId(record.grupo_id, validGroupIds)) record.grupo_id = canonicalGroupId;
   if (canonicalGroupId && isLegacyGroupId(record.grupo_empresarial_id, validGroupIds)) record.grupo_empresarial_id = canonicalGroupId;
-
-  if (entityName === 'Empresa') {
-    record.group_id = canonicalGroupId;
-    record.grupo_id = canonicalGroupId;
-    record.grupo_empresarial_id = canonicalGroupId;
-  }
 
   if (entityName === 'Colaborador') return stripSegredosMigracao(record);
 
