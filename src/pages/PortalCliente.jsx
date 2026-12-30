@@ -199,7 +199,7 @@ export default function PortalCliente({ clienteId: propClienteId, adminMode = fa
             <UploadProjetos />
           </TabsContent>
           <TabsContent value="chat" className="mt-0 w-full">
-            <ChatVendedor />
+            <ChatVendedor clienteId={cliente.id} />
           </TabsContent>
           <TabsContent value="chamados" className="mt-0 w-full">
             <ChamadosCliente

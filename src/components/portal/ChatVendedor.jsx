@@ -57,7 +57,7 @@ export default function ChatVendedor({ clienteId }) {
     mutationFn: async (/** @type {string} */ mensagemTexto) => {
       if (!isPortalClienteIdentificado(clienteId)) throw new Error('Cliente do portal não identificado.');
       // 1. Criar interação de chat
-      const interacao = await base44.entities.ChatbotInteracao.create({
+      await base44.entities.ChatbotInteracao.create({
         cliente_id: clienteId,
         cliente_nome: cliente?.nome,
         canal: 'Portal',
@@ -72,24 +72,34 @@ export default function ChatVendedor({ clienteId }) {
         }
       });
 
-      // 2. Notificar vendedor responsável
-      if (cliente?.vendedor_responsavel_id) {
-        await base44.entities.Notificacao.create({
-          usuario_id: cliente.vendedor_responsavel_id,
-          tipo: 'chat_cliente',
-          titulo: `💬 Nova mensagem de ${cliente.nome}`,
-          mensagem: mensagemTexto.substring(0, 100),
-          link: `/chatbot?cliente_id=${clienteId}`,
-          prioridade: 'alta'
-        });
+      const podeNotificar = cliente?.id === clienteId
+        && [cliente.vendedor_responsavel_id, cliente.group_id, cliente.empresa_id]
+          .every(value => typeof value === 'string' && value.trim());
+      let vendedorNotificado = false;
+      if (podeNotificar) {
+        try {
+          const receipt = await base44.entities.Notificacao.create({
+            usuario_id: cliente.vendedor_responsavel_id,
+            group_id: cliente.group_id,
+            empresa_id: cliente.empresa_id,
+            tipo: 'chat_cliente',
+            titulo: `💬 Nova mensagem de ${cliente.nome}`,
+            mensagem: mensagemTexto.substring(0, 100),
+            link_acao: '/HubAtendimento',
+            prioridade: 'alta',
+          });
+          vendedorNotificado = Boolean(receipt?.id);
+        } catch {
+          vendedorNotificado = false;
+        }
       }
 
-      return interacao;
+      return { vendedorNotificado };
     },
-    onSuccess: () => {
+    onSuccess: (resultado) => {
       queryClient.invalidateQueries({ queryKey: ['chat-cliente', clienteId] });
       setMensagem('');
-      toast.success('Mensagem enviada! Vendedor será notificado.');
+      toast.success(resultado?.vendedorNotificado ? 'Mensagem enviada e notificação registrada.' : 'Mensagem enviada.');
     }
   });
 

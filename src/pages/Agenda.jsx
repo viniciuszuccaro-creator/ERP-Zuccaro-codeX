@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, Suspense } from "react";
+import React, { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -143,13 +143,20 @@ function AgendaContextual({ contexto, user }) {
     queryFn: () => filterInContext('Pedido', {}, '-data_pedido'),
   });
 
+  const lembretesEnviados = useRef(new Set());
+  const { groupId, scopeType, empresaId } = contextoCanonico;
+
   // Verificar lembretes pendentes e criar notificações
   useEffect(() => {
+    let cancelado = false;
     const verificarLembretes = async () => {
       const agora = new Date();
 
       for (const evento of eventos) {
+        if (cancelado) return;
         if (!evento.lembrete || evento.status === 'Concluído' || evento.status === 'Cancelado') continue;
+        if (!user.email || evento.responsavel_id !== user.id || evento.group_id !== groupId
+          || (scopeType === 'empresa' && evento.empresa_id !== empresaId)) continue;
 
         const dataEvento = new Date(evento.data_inicio);
         const tempoLembrete = evento.tempo_lembrete || 30;
@@ -158,19 +165,30 @@ function AgendaContextual({ contexto, user }) {
         // Se o lembrete deve ser enviado agora (com margem de 5 minutos)
         // This margin helps ensure the reminder is caught even if the interval check isn't perfectly aligned
         if (agora >= dataLembrete && agora <= new Date(dataLembrete.getTime() + 5 * 60000)) {
-          // Criar notificação (simulada via base44.entities.Notificacao)
-          await base44.entities.Notificacao.create({
-            titulo: `🔔 Lembrete: ${evento.titulo}`,
-            mensagem: `Seu evento "${evento.titulo}" começa em ${tempoLembrete} minutos.\n\nData: ${dataEvento.toLocaleString('pt-BR')}\n${evento.local ? `Local: ${evento.local}` : ''}`,
-            tipo: evento.prioridade === 'Urgente' ? 'urgente' : 'aviso',
-            categoria: 'Geral',
-            prioridade: evento.prioridade,
-            destinatario_email: user?.email, // Assuming responsible user is the recipient
-            link_acao: window.location.href, // Link back to the agenda page
-            entidade_relacionada: 'Evento',
-            registro_id: evento.id
-          });
+          const chave = JSON.stringify([evento.id, evento.data_inicio, tempoLembrete]);
+          if (lembretesEnviados.current.has(chave)) continue;
+          lembretesEnviados.current.add(chave);
+          try {
+            await base44.entities.Notificacao.create({
+              titulo: `🔔 Lembrete: ${evento.titulo}`,
+              mensagem: `Seu evento "${evento.titulo}" começa em ${tempoLembrete} minutos.\n\nData: ${dataEvento.toLocaleString('pt-BR')}\n${evento.local ? `Local: ${evento.local}` : ''}`,
+              tipo: evento.prioridade === 'Urgente' ? 'urgente' : 'aviso',
+              categoria: 'Geral',
+              prioridade: evento.prioridade,
+              destinatario_email: user?.email, // Assuming responsible user is the recipient
+              link_acao: window.location.href, // Link back to the agenda page
+              entidade_relacionada: 'Evento',
+              registro_id: evento.id,
+              group_id: evento.group_id,
+              empresa_id: evento.empresa_id ?? null,
+            });
+          } catch (error) {
+            lembretesEnviados.current.delete(chave);
+            console.warn('[Agenda] Falha ao gravar lembrete', error);
+            continue;
+          }
 
+          if (cancelado) return;
           toast({
             title: `🔔 ${evento.titulo}`,
             description: `Começa em ${tempoLembrete} minutos`,
@@ -182,25 +200,29 @@ function AgendaContextual({ contexto, user }) {
     const interval = setInterval(verificarLembretes, 60000); // Verifica a cada 1 minuto
     verificarLembretes(); // Verifica imediatamente ao carregar
 
-    return () => clearInterval(interval); // Limpa o intervalo ao desmontar o componente
-  }, [eventos, user, toast]); // Dependências para re-executar o efeito
+    return () => {
+      cancelado = true;
+      clearInterval(interval);
+    };
+  }, [eventos, user, toast, groupId, scopeType, empresaId]);
 
   const createEventoMutation = useMutation({
     mutationFn: async (/** @type {typeof eventoForm} */ data) => {
       const dataInicio = `${data.data_inicio}T${data.hora_inicio || '00:00'}:00`;
       const dataFim = `${data.data_fim}T${data.hora_fim || '23:59'}:00`;
 
-      const evento = await base44.entities.Evento.create(carimbarContexto({
+      const payloadEvento = carimbarContexto({
         ...data,
         data_inicio: dataInicio,
         data_fim: dataFim,
         responsavel: user?.full_name || 'Usuário',
         responsavel_id: user?.id
-      }));
+      });
+      const evento = await base44.entities.Evento.create(payloadEvento);
 
       // Criar notificação de novo evento para o criador, se configurado
       // ou se houver participantes (presumindo que o criador quer ser notificado sobre o evento que envolve outros)
-      if ((data.participantes && data.participantes.length > 0) || data.notificar_email || data.notificar_whatsapp) {
+      if (user?.email && ((data.participantes && data.participantes.length > 0) || data.notificar_email || data.notificar_whatsapp)) {
         await base44.entities.Notificacao.create({
           titulo: `📅 Novo Evento: ${data.titulo}`,
           // Assuming the message is for the creator
@@ -210,7 +232,9 @@ function AgendaContextual({ contexto, user }) {
           destinatario_email: user?.email,
           link_acao: window.location.href,
           entidade_relacionada: 'Evento',
-          registro_id: evento.id
+          registro_id: evento.id,
+          group_id: payloadEvento.group_id,
+          empresa_id: payloadEvento.empresa_id ?? null,
         });
         // In a real system, `notificar_email` and `notificar_whatsapp` flags
         // would trigger specific actions to send actual messages via a backend service.
