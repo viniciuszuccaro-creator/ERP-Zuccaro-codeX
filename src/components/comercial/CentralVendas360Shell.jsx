@@ -262,10 +262,9 @@ export default function CentralVendas360Shell({
     aba.focus();
     aba.click();
   };
-  const contextoLabel = empresaAtual?.nome_fantasia
-    || empresaAtual?.razao_social
-    || grupoAtual?.nome
-    || (contexto === 'grupo' ? 'Grupo' : 'Empresa');
+  const contextoLabel = scopeType === 'grupo'
+    ? (grupoAtual?.nome_do_grupo || grupoAtual?.nome || 'Grupo')
+    : (empresaAtual?.nome_fantasia || empresaAtual?.razao_social || empresaAtual?.nome || 'Empresa');
 
   const onSelectDocument = useCallback((row, meta = {}) => {
     if (!canViewDocumentRef.current) return;

@@ -113,6 +113,17 @@ test('Shell real oculta selecao carregada sem permissao da entidade ativa', asyn
   }
 });
 
+test('cabeçalho usa o nome oficial do escopo ativo da Central', () => {
+  const source = read('src/components/comercial/CentralVendas360Shell.jsx');
+  const expression = source.match(/const contextoLabel = ([^;]+);/)[1];
+  const label = new Function('scopeType', 'empresaAtual', 'grupoAtual', `return (${expression});`);
+  const grupo = { nome_do_grupo: 'Grupo canônico', nome: 'Nome legado' };
+  const empresa = { razao_social: 'Razão social da empresa' };
+  assert.equal(label('grupo', empresa, grupo), 'Grupo canônico');
+  assert.equal(label('empresa', empresa, grupo), 'Razão social da empresa');
+  assert.equal(label('empresa', null, grupo), 'Empresa');
+});
+
 test('contrato visual v6: 12 colunas na ordem aprovada', () => {
   assert.equal(CENTRAL_VENDAS360_COLUMNS.length, 12);
   assert.deepEqual(CENTRAL_VENDAS360_COLUMNS.map((c) => c.label), [
