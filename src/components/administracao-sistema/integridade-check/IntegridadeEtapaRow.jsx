@@ -27,7 +27,7 @@ export function ProgressBar({ value, color = "bg-blue-500" }) {
   );
 }
 
-export default function IntegridadeEtapaRow({ metaId, result, loading, onRun, expanded, onToggle }) {
+export default function IntegridadeEtapaRow({ metaId, result, loading, runDisabled, onRun, expanded, onToggle }) {
   const meta = ETAPAS_META.find(m => m.id === metaId);
   const IconComp = ICON_MAP[meta.icon];
   const items = result?.items || [];
@@ -68,7 +68,7 @@ export default function IntegridadeEtapaRow({ metaId, result, loading, onRun, ex
           {score !== null && <StatusIcon ok={status} />}
           <button
             onClick={e => { e.stopPropagation(); onRun(); }}
-            disabled={loading}
+            disabled={runDisabled}
             title="Verificar esta etapa"
             className="text-[11px] text-blue-600 hover:text-blue-800 font-bold disabled:opacity-40 px-1"
           >
@@ -93,7 +93,7 @@ export default function IntegridadeEtapaRow({ metaId, result, loading, onRun, ex
             </div>
           )) : (
             <p className="text-[11px] text-slate-400 text-center py-3 italic">
-              {loading ? "Verificando…" : "Clique em ↻ para verificar esta etapa."}
+              {loading ? "Verificando…" : result?.unavailable ? "Não foi possível verificar esta etapa." : "Clique em ↻ para verificar esta etapa."}
             </p>
           )}
         </div>

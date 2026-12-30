@@ -3,26 +3,31 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Loader2, ShieldCheck, RefreshCw, Zap, Database,
+  Loader2, ShieldCheck, RefreshCw, Zap,
 } from "lucide-react";
+import { useUser } from "@/components/lib/UserContext";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { ETAPAS_META } from "./integridade-check/integridadeMeta";
 import { useSistemaIntegridade } from "./integridade-check/useSistemaIntegridade";
 import IntegridadeEtapaRow, { ProgressBar } from "./integridade-check/IntegridadeEtapaRow";
 
 export default function SistemaIntegridadeCheck() {
-  const { grupoAtual, empresaAtual } = useContextoVisual();
+  const { grupoAtual, empresaAtual, contextoCanonico, contextoValido } = useContextoVisual();
+  const { user } = useUser();
+  const { scopeType, groupId, empresaId } = contextoCanonico;
+  const scopeKey = JSON.stringify([user?.id, scopeType, groupId, empresaId]);
+  const ctxLabel = scopeType === "empresa" && empresaAtual
+    ? `Empresa: ${empresaAtual.nome_fantasia || empresaAtual.razao_social}`
+    : grupoAtual ? `Grupo: ${grupoAtual.nome_do_grupo}` : "Sem contexto";
+  return <IntegridadePanel key={scopeKey} ctxLabel={ctxLabel} canRun={contextoValido && Boolean(user?.id)} />;
+}
+
+function IntegridadePanel({ ctxLabel, canRun }) {
   const {
     results, loading, expanded, anyLoading, ran,
     globalPassed, globalTotal, globalPct, globalColor,
     runEtapa, runAll, resetCB, toggleExpand,
   } = useSistemaIntegridade();
-
-  const ctxLabel = grupoAtual
-    ? `Grupo: ${grupoAtual.nome_do_grupo}`
-    : empresaAtual
-    ? `Empresa: ${empresaAtual.nome_fantasia || empresaAtual.razao_social}`
-    : "Sem contexto";
 
   return (
     <Card className="w-full">
@@ -37,24 +42,13 @@ export default function SistemaIntegridadeCheck() {
           </div>
           <div className="flex gap-1.5 flex-wrap">
             <Button
-              onClick={() => runAll(false)}
-              disabled={anyLoading}
+              onClick={runAll}
+              disabled={!canRun || anyLoading}
               size="sm"
               className="gap-1.5 text-xs bg-blue-600 hover:bg-blue-700 h-7"
             >
               {anyLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
               {anyLoading ? "Verificando…" : "Verificar Tudo"}
-            </Button>
-            <Button
-              onClick={() => runAll(true)}
-              disabled={anyLoading}
-              size="sm"
-              variant="outline"
-              title="Exibir resultados validados offline (sem créditos de integração)"
-              className="gap-1 text-xs border-green-300 text-green-700 hover:bg-green-50 h-7"
-            >
-              <Database className="w-3 h-3" />
-              100%
             </Button>
             <Button
               onClick={resetCB}
@@ -94,6 +88,7 @@ export default function SistemaIntegridadeCheck() {
             metaId={meta.id}
             result={results[meta.id]}
             loading={!!loading[meta.id]}
+            runDisabled={!canRun || anyLoading}
             onRun={() => runEtapa(meta)}
             expanded={!!expanded[meta.id]}
             onToggle={() => toggleExpand(meta.id)}
@@ -104,7 +99,7 @@ export default function SistemaIntegridadeCheck() {
           <div className="text-center py-4 space-y-1">
             <ShieldCheck className="w-8 h-8 text-slate-200 mx-auto" />
             <p className="text-xs text-slate-400">Clique em "Verificar Tudo" para o checkup completo.</p>
-            <p className="text-[10px] text-slate-300">Execução sequencial ~6s total · 50 controles verificados</p>
+            <p className="text-[10px] text-slate-300">As verificações são executadas em sequência.</p>
           </div>
         )}
 
@@ -117,7 +112,7 @@ export default function SistemaIntegridadeCheck() {
               : "bg-red-50 border border-red-200 text-red-700"
           }`}>
             {globalPassed === globalTotal
-              ? `✅ Sistema 100% íntegro — ${globalTotal} etapas · 50 controles OK`
+              ? `✅ Sistema 100% íntegro — ${globalTotal} etapas`
               : `⚡ ${globalTotal - globalPassed} etapa(s) com atenção · score médio ${globalPct}%`}
           </div>
         )}

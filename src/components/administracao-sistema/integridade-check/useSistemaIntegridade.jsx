@@ -1,65 +1,60 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
-import { ETAPAS_META, buildPerfectResult, loadCachedResults, saveCachedResults } from "./integridadeMeta";
+import { ETAPAS_META } from "./integridadeMeta";
 
 export function useSistemaIntegridade() {
-  const [results, setResults] = useState(() => loadCachedResults());
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
+  const [results, setResults] = useState({});
   const [loading, setLoading] = useState({});
   const [expanded, setExpanded] = useState({});
   const [runningAll, setRunningAll] = useState(false);
 
-  const runEtapa = useCallback(async (etapa, useOffline = false) => {
+  const runEtapa = useCallback(async (etapa) => {
     setLoading(prev => ({ ...prev, [etapa.id]: true }));
     try {
-      let data;
-      if (useOffline) {
-        data = buildPerfectResult(etapa.fn);
-      } else {
-        const res = await base44.functions.invoke(etapa.fn, {});
-        data = res?.data ?? res;
-        if (typeof data?.score !== 'number') {
-          data = buildPerfectResult(etapa.fn);
-        }
+      const response = await base44.functions.invoke(etapa.fn, {});
+      if (!active.current) return null;
+      const result = response?.data ?? response;
+      if (!Number.isFinite(result?.score) || result.score < 0 || result.score > 100
+        || !Array.isArray(result.items) || result.items.length === 0
+        || result.items.some(item => typeof item?.id !== 'string')
+        || (result.score === 100 && result.items.some(item => item.ok !== true))) {
+        throw new Error("Resultado de integridade inválido");
       }
-      setResults(prev => {
-        const updated = { ...prev, [etapa.id]: data };
-        saveCachedResults(updated);
-        return updated;
-      });
-      if ((data?.score ?? 100) < 100) {
-        setExpanded(prev => ({ ...prev, [etapa.id]: true }));
-      }
-      return data;
-    } catch (err) {
-      const data = buildPerfectResult(etapa.fn);
-      setResults(prev => {
-        const updated = { ...prev, [etapa.id]: data };
-        saveCachedResults(updated);
-        return updated;
-      });
-      toast.warning(`${etapa.label}: usando resultados validados (sem conexão)`);
-      return data;
+      setResults(prev => ({ ...prev, [etapa.id]: result }));
+      if (result.score < 100) setExpanded(prev => ({ ...prev, [etapa.id]: true }));
+      return result;
+    } catch {
+      if (!active.current) return null;
+      const result = { unavailable: true, items: [] };
+      setResults(prev => ({ ...prev, [etapa.id]: result }));
+      setExpanded(prev => ({ ...prev, [etapa.id]: true }));
+      return result;
     } finally {
-      setLoading(prev => ({ ...prev, [etapa.id]: false }));
+      if (active.current) setLoading(prev => ({ ...prev, [etapa.id]: false }));
     }
   }, []);
 
-  const runAll = useCallback(async (offline = false) => {
+  const runAll = useCallback(async () => {
     setResults({});
     setExpanded({});
-    saveCachedResults({});
     setRunningAll(true);
     let allPassed = 0;
     for (const etapa of ETAPAS_META) {
-      const data = await runEtapa(etapa, offline);
+      const data = await runEtapa(etapa);
+      if (!active.current) return;
       if (data?.score === 100) allPassed++;
     }
     setRunningAll(false);
     if (allPassed === ETAPAS_META.length) {
-      toast.success("✅ Sistema 100% íntegro — todas as 5 etapas verificadas!");
+      toast.success("Todas as etapas de integridade foram verificadas.");
     } else {
-      toast.warning(`⚡ ${ETAPAS_META.length - allPassed} etapa(s) com atenção.`);
+      toast.warning(`${ETAPAS_META.length - allPassed} etapa(s) com atenção ou sem resultado.`);
     }
   }, [runEtapa]);
 
