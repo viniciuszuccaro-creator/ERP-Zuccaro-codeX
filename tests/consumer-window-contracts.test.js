@@ -199,7 +199,7 @@ function componentHarness(file,context={},before=false,permission=()=>false,quer
   '@/components/lib/useToggleConfig':{loadScopedConfiguracaoSistema:noop,useToggleConfig:()=>({saving:false,handleToggle:noop,getToggleValue:()=>false})},
   'lucide-react':stubModule,'@/components/sistema/ToggleRow':'SyntheticToggle','@/components/ProtectedAction':stubModule,
   '../EstagiosRecebimentoWidget':'SyntheticEstagios','@/components/ui/erp/DataTable':'SyntheticTable'};
- for(const module of ['card','badge','tabs','table','button','input','label','alert','checkbox'])dependencies['@/components/ui/'+module]=stubModule;
+ for(const module of ['card','badge','tabs','table','button','input','label','alert','checkbox','scroll-area'])dependencies['@/components/ui/'+module]=stubModule;
  const source=before?consumerWindowRemainder(file,read(file)):read(file);
  return {component:load(file,dependencies,{localStorage:{getItem:()=>null}},source).default,queries};
 }
@@ -395,4 +395,19 @@ test('embedded ConfigCenter omits the second IAConfig list and keeps IA toggles 
  assert.deepEqual(view.queries.map(q => q.enabled), [true, false]);
  assert.doesNotMatch(rendered, /Lista já exibida no painel/);
  assert.match(rendered, /"chave":"cc_ia_preditiva_vendas"[^}]*"disabled":true/);
+});
+
+test('profile history scopes cached audit details and hides them when permission is denied', () => {
+ const file = 'src/components/sistema/HistoricoAlteracoesPerfil.jsx';
+ const context = {
+  contextoValido: true,
+  contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'empresa' },
+ };
+ const cache = () => [{ id: 'audit', descricao: 'Detalhe de auditoria em cache' }];
+ const denied = componentHarness(file, context, false, () => false, cache);
+ assert.doesNotMatch(JSON.stringify(normalized(denied.component({ perfilId: 'p' }))), /Detalhe de auditoria em cache/);
+ assert.equal(denied.queries[0].enabled, false);
+ const allowed = componentHarness(file, context, false, () => true, cache);
+ assert.match(JSON.stringify(normalized(allowed.component({ perfilId: 'p' }))), /Detalhe de auditoria em cache/);
+ assert.deepEqual(allowed.queries[0].queryKey, ['auditoria-perfil', 'p', 'synthetic-user', 'g', 'e', 'empresa']);
 });
