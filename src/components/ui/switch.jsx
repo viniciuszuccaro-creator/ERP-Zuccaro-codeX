@@ -21,9 +21,7 @@ const Switch = React.forwardRef(({ className, checked, onCheckedChange, onClick,
   const handleClick = (event) => {
     if (disabled) return;
     onClick?.(event);
-    if (!event.defaultPrevented && onCheckedChange) {
-      onCheckedChange(!isChecked);
-    }
+    if (!event.defaultPrevented) onCheckedChange?.(!isChecked);
   };
 
   return (

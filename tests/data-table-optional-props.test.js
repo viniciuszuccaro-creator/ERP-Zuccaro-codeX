@@ -35,6 +35,12 @@ test('defaults opcionais mantem entradas e corpo de DataTable', () => {
     ["                                <DropdownMenuTrigger asChild>\n                                  <Button variant=\"ghost\" size=\"icon\" className=\"h-7 w-7 rounded-sm\" aria-label=\"Mais opções\">\n                                    <MoreVertical className=\"w-4 h-4\"  aria-hidden />\n                                  </Button>\n", "                                <DropdownMenuTrigger asChild>\n                                  <Button variant=\"ghost\" size=\"icon\" className=\"h-7 w-7 rounded-sm\">\n                                    <MoreVertical className=\"w-4 h-4\" />\n                                  </Button>\n"],
     ["              onChange={(e) => audited.onPageSizeChange && audited.onPageSizeChange(Number(e.target.value))}\n             aria-label=\"Registros por página da tabela\">\n              {[10, 20, 50, 100].map((n) => (\n", "              onChange={(e) => audited.onPageSizeChange && audited.onPageSizeChange(Number(e.target.value))}\n            >\n              {[10, 20, 50, 100].map((n) => (\n"],
   ];
+  presentationHunks.push(
+    ["  const allowedColumns = columns.filter(c => {\n    try {\n      return !c.permission || hasPermissionKey(c.permission) === true;\n    } catch (error) {\n      console.error('[DataTable] Falha ao validar permissao da coluna', error);\n      return false;\n    }\n  });\n  const visibleColumns = allowedColumns.filter(c => !hiddenColumns.has(c.key));", "  const visibleColumns = useMemo(() =>\n    columns.filter(c => {\n      if (hiddenColumns.has(c.key)) return false;\n      if (c.permission) {\n        try {\n          if (!hasPermissionKey(c.permission)) return false;\n        } catch (error) {\n          console.error('[DataTable] Falha ao validar permissao da coluna', error);\n          return false;\n        }\n      }\n      return true;\n    })\n  , [columns, hiddenColumns]);"],
+    ["{allowedColumns.map((c) => (", "{columns.map((c) => ("],
+    ["<DropdownMenuItem key={it.key} onSelect={() => it.action()}>{it.label}</DropdownMenuItem>", "<button key={it.key} className=\"w-full text-left px-2 py-1.5 text-sm hover:bg-accent\" onClick={it.action}>{it.label}</button>"],
+    ["onSelect={() => it.action()}>\n                            {it.label}", "onClick={it.action}>\n                            {it.label}"],
+  );
   let normalizedBody = after.body.replace(/\r\n/g, '\n');
   for (const [current, historical] of presentationHunks) {
     assert.equal(normalizedBody.split(current).length, 2, 'reviewed DataTable presentation change');
@@ -193,4 +199,24 @@ test('contrato real de selectedIds aceita ambos produtores e rejeita IDs e recip
     assert.equal(errors.length, 1, JSON.stringify(errors));
     assert.ok([2322, 2739, 2740].includes(errors[0].code), JSON.stringify(errors));
   }
+});
+
+test('colunas restritas saem da tabela e do menu de configuração após mudança de acesso', () => {
+  const source = readFileSync(path, 'utf8');
+  const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  let filterExpression;
+  function visit(node) {
+    if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'allowedColumns') {
+      filterExpression = node.initializer.getText(ast);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+  assert.ok(filterExpression);
+  const filter = new Function('columns', 'hasPermissionKey', `return ${filterExpression};`);
+  const columns = [{ key: 'nome' }, { key: 'valor', permission: 'Financeiro.visualizar' }];
+  assert.deepEqual(filter(columns, () => true), columns);
+  assert.deepEqual(filter(columns, () => false), [columns[0]]);
+  assert.match(source, /visibleColumns = allowedColumns\.filter/);
+  assert.match(source, /allowedColumns\.map\(\(c\) => \(\s*<DropdownMenuCheckboxItem/);
 });
