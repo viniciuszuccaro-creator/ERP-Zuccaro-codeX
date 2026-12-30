@@ -66,5 +66,9 @@ test('AuthLayout, EmpresaOnboarding e OAuthConsent renderizam em Chrome real', a
   });
   assert.match(dom, /AuthLayout Teste/);
   assert.match(dom, /Bem-vindo ao ERP Zuccaro/);
+  assert.match(dom, /<label for="razao_social"/);
+  assert.match(dom, /<label for="cnpj"/);
+  assert.match(dom, /<button[^>]*disabled[^>]*>Próximo<\/button>/);
+  assert.match(dom, /href="\/Documentacao"/);
   assert.match(dom, /This authorization link is invalid or has expired/);
 });
