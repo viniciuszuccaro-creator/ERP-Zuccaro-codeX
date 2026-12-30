@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import useCadastroRecordState from './useCadastroRecordState';
 import useCadastroFormScopeGuard from './hooks/useCadastroFormScopeGuard';
@@ -71,6 +71,18 @@ export default function TabelaFiscalForm({
   const [abaAtiva, setAbaAtiva] = useState("configuracao");
   const [validandoIA, setValidandoIA] = useState(false);
   const [sugestaoIA, setSugestaoIA] = useState(null);
+  const revisaoConsultaIA = useRef(0);
+  const chaveConsultaIA = JSON.stringify([
+    tabela?.id, tabela?.updated_at ?? tabela?.updated_date,
+    contextoCanonico?.groupId, contextoCanonico?.empresaId, contextoValido,
+    formData.regime_tributario, formData.cenario_operacao, formData.ncm,
+    formData.cfop, formData.destino_operacao, formData.tipo_cliente,
+  ]);
+  useLayoutEffect(() => {
+    setSugestaoIA(null);
+    setValidandoIA(false);
+    return () => { revisaoConsultaIA.current += 1; };
+  }, [chaveConsultaIA]);
 
   const handleValidarIA = async () => {
     if (!contextoValido || !isCurrent()) return;
@@ -78,6 +90,8 @@ export default function TabelaFiscalForm({
       toast.error("Sem permissão para validar tabela fiscal com IA.");
       return;
     }
+    const revisao = ++revisaoConsultaIA.current;
+    setSugestaoIA(null);
     setValidandoIA(true);
     try {
       const resultado = await base44.integrations.Core.InvokeLLM({
@@ -117,13 +131,13 @@ Seja preciso e cite a legislação aplicável.`,
         }
       });
 
-      if (!isCurrent()) return;
+      if (!isCurrent() || revisaoConsultaIA.current !== revisao) return;
       setSugestaoIA(resultado);
       toast.success("✨ IA analisou a configuração fiscal");
     } catch (error) {
-      if (isCurrent()) toast.error("Erro na validação IA: " + error.message);
+      if (isCurrent() && revisaoConsultaIA.current === revisao) toast.error("Erro na validação IA: " + error.message);
     } finally {
-      setValidandoIA(false);
+      if (revisaoConsultaIA.current === revisao) setValidandoIA(false);
     }
   };
 
