@@ -53,7 +53,7 @@ export default function SugestoesIA({ conversa, mensagens = [] }) {
 
   const { data: sugestoes, isLoading, refetch } = useQuery({
     queryKey: ['sugestoes-ia', conversa?.id, mensagemRecente?.id, mensagemRecente?.updated_at || mensagemRecente?.data_envio, mensagens.length, contextKey],
-    queryFn: async ({ signal } = {}) => {
+    queryFn: async (/** @type {{signal?: AbortSignal}} */ { signal } = {}) => {
       if (!conversa || mensagens.length < 1 || !contextoValido || !canUseIA) return null;
 
       // Pegar últimas mensagens para contexto
