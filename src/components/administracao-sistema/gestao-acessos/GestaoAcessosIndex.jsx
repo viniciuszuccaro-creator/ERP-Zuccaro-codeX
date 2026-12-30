@@ -102,16 +102,28 @@ export default function GestaoAcessosIndex() {
     });
   };
 
+  const podeConsultar = !carregandoPermissoes && podeVer && contextoValido;
+  const consultarLista = async (entidade, ordem) => {
+    if (!podeConsultar) throw new Error('Consulta de acesso indisponível neste contexto.');
+    const registros = await filterInContext(entidade, {}, ordem, 500);
+    if (!Array.isArray(registros) || registros.some((registro) =>
+      !registro || typeof registro !== 'object' || Array.isArray(registro)
+    )) {
+      throw new Error('A consulta de acesso retornou dados inválidos.');
+    }
+    return registros;
+  };
+
   // Hooks SEMPRE antes de qualquer return condicional
   const consultaPerfis = useQuery({
     queryKey: ['perfis-acesso', scopeKey],
-    queryFn: () => filterInContext('PerfilAcesso', {}, '-updated_date', 500),
-    enabled: !carregandoPermissoes && podeVer && contextoValido,
+    queryFn: () => consultarLista('PerfilAcesso', '-updated_date'),
+    enabled: podeConsultar,
   });
   const consultaUsuarios = useQuery({
     queryKey: ['usuarios', scopeKey],
     queryFn: async () => {
-      const rows = await filterInContext('User', {}, 'full_name', 500);
+      const rows = await consultarLista('User', 'full_name');
       const empresasGrupoIds = empresasDoGrupo.map((empresa) => empresa.id);
       let usuariosSemMarcadorEscopo = 0;
       const filtrados = rows.filter((u) => {
@@ -146,12 +158,12 @@ export default function GestaoAcessosIndex() {
       }
       return filtrados;
     },
-    enabled: !carregandoPermissoes && podeVer && contextoValido,
+    enabled: podeConsultar,
   });
   const consultaEmpresas = useQuery({
     queryKey: ['empresas-ga', scopeKey],
-    queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
-    enabled: !carregandoPermissoes && podeVer && contextoValido,
+    queryFn: () => consultarLista('Empresa', 'nome_fantasia'),
+    enabled: podeConsultar,
   });
 
   if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto de acesso…</p>;

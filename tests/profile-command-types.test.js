@@ -225,3 +225,35 @@ test('seleção de aba mantém o estado, o fragmento e outros parâmetros da rot
     { replace: true, state, preventScrollReset: true },
   ]]);
 });
+
+test('Gestão de Acessos validates all panel lists before rendering and guards direct refetches', async () => {
+ const file = 'src/components/administracao-sistema/gestao-acessos/GestaoAcessosIndex.jsx';
+ const source = fs.readFileSync(file, 'utf8');
+ const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+ const declarations = {};
+ function visit(node) {
+  if (ts.isVariableDeclaration(node)) declarations[node.name.getText(ast)] = node.initializer?.getText(ast);
+  ts.forEachChild(node, visit);
+ }
+ visit(ast);
+ const createReader = new Function('podeConsultar', 'filterInContext', `return (${declarations.consultarLista});`);
+ const names = ['consultaPerfis', 'consultaUsuarios', 'consultaEmpresas'];
+ names.forEach(name => assert.match(declarations[name], /consultarLista\(/));
+
+ let called = 0;
+ const denied = createReader(false, async () => { called += 1; });
+ await assert.rejects(denied('User', 'full_name'), /indisponível/);
+ assert.equal(called, 0);
+
+ for (const response of [{ data: [] }, null, [null], ['invalid'], [[]]]) {
+  const read = createReader(true, async () => response);
+  await assert.rejects(read('PerfilAcesso', '-updated_date'), /dados inválidos/);
+ }
+ const records = [{ id: 'company-test' }];
+ const read = createReader(true, async (...args) => {
+  assert.deepEqual(args, ['Empresa', {}, 'nome_fantasia', 500]);
+  return records;
+ });
+ assert.equal(await read('Empresa', 'nome_fantasia'), records);
+ assert.deepEqual(await createReader(true, async () => [])('User', 'full_name'), []);
+});
