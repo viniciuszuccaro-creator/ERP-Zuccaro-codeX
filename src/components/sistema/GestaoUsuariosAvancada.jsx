@@ -70,18 +70,17 @@ export default function GestaoUsuariosAvancada({
   const resolveEmpresasVinculadas = ({ escopoAcesso, empresasSelecionadas, empresasPermitidas, acessoEmpresas }) => {
     if (!acessoEmpresas) return [];
 
-    const empresasFiltradas = empresasSelecionadas.filter((id) => empresasPermitidas.has(id));
-    if (empresasFiltradas.length) return empresasFiltradas;
+    if (empresasSelecionadas.some((id) => !empresasPermitidas.has(id))) {
+      throw new Error("Revise as empresas vinculadas: há uma empresa indisponível no contexto atual.");
+    }
+    if (empresasSelecionadas.length) return empresasSelecionadas;
 
-    if (contexto === "grupo" && escopoAcesso === "grupo_empresa") {
-      return [...empresasPermitidas];
+    if (contexto !== "grupo" && empresaAtual?.id && empresasPermitidas.has(empresaAtual.id)
+      && (escopoAcesso === "empresa" || escopoAcesso === "setores")) {
+      return [empresaAtual.id];
     }
 
-    if (contexto !== "grupo" && empresaAtual?.id && (escopoAcesso === "empresa" || escopoAcesso === "setores" || escopoAcesso === "grupo_empresa")) {
-      return empresasPermitidas.has(empresaAtual.id) ? [empresaAtual.id] : [];
-    }
-
-    return [];
+    throw new Error("Selecione explicitamente as empresas que o usuário poderá acessar.");
   };
   /** @param {Partial<UserRecord> & Record<string, unknown>} data */
   const auditSnapshot = (data = {}) => ({

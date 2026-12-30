@@ -145,3 +145,19 @@ test('advanced user editor rejects assigning an inactive or missing profile', as
  await assert.doesNotReject(validate({ perfil_acesso_id: 'legacy' }));
  assert.match(source, /canEdit = false/);
 });
+
+test('advanced user editor requires explicit company links for group-level company access', () => {
+ const source = fs.readFileSync('src/components/sistema/GestaoUsuariosAvancada.jsx', 'utf8');
+ const start = source.indexOf('  const resolveEmpresasVinculadas =');
+ const end = source.indexOf('  /** @param {Partial<UserRecord>', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function('contexto', 'empresaAtual', source.slice(start, end) + '\nreturn resolveEmpresasVinculadas;');
+ const options = { escopoAcesso: 'grupo_empresa', empresasPermitidas: new Set(['a', 'b']), acessoEmpresas: true };
+ const group = build('grupo', null);
+ assert.throws(() => group({ ...options, empresasSelecionadas: [] }), /Selecione explicitamente/);
+ assert.throws(() => group({ ...options, empresasSelecionadas: ['a', 'outra'] }), /empresa indisponível/);
+ assert.deepEqual(group({ ...options, empresasSelecionadas: ['a'] }), ['a']);
+ assert.deepEqual(group({ ...options, empresasSelecionadas: [], acessoEmpresas: false }), []);
+ const company = build('empresa', { id: 'a' });
+ assert.deepEqual(company({ ...options, escopoAcesso: 'empresa', empresasSelecionadas: [] }), ['a']);
+});
