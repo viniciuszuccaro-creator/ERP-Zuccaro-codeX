@@ -603,3 +603,16 @@ test('carga parcial valida o registro final antes de substituir o cadastro salvo
   assert.equal(db.Produto[0].group_id, 'g2');
   assert.equal(db.Produto[0].nome, 'Atualizado');
 });
+
+test('carga local valida o campo de empresa específico do cadastro', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeSnapshotRecord =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  const normalize = new Function(source.slice(start, end) + '\nreturn normalizeSnapshotRecord;')();
+  const topology = { companiesById: new Map([['e1', { group_id: 'g1' }], ['e2', { group_id: 'g2' }]]) };
+  const supplier = { id: 'f', empresa_dona_id: 'e2' };
+  assert.deepEqual(normalize('Fornecedor', supplier, topology, {}, 'empresa_dona_id'),
+    { ...supplier, group_id: 'g2' });
+  assert.equal(normalize('Fornecedor', { ...supplier, empresa_id: 'e1' }, topology, {}, 'empresa_dona_id'), null);
+  assert.equal(normalize('Fornecedor', { ...supplier, group_id: 'g1' }, topology, {}, 'empresa_dona_id'), null);
+});

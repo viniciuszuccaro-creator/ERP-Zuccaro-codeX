@@ -2005,7 +2005,7 @@ const buildSnapshotCompanyIndex = (storedCompanies, incomingCompanies) => {
   return byId;
 };
 
-const normalizeSnapshotRecord = (entityName, raw, topology, before = {}) => {
+const normalizeSnapshotRecord = (entityName, raw, topology, before = {}, companyField = 'empresa_id') => {
   const canonicalGroupId = topology.groupId;
   const record = { ...raw };
 
@@ -2024,14 +2024,18 @@ const normalizeSnapshotRecord = (entityName, raw, topology, before = {}) => {
   const declaredGroups = new Set([merged.group_id, merged.grupo_id, merged.grupo_empresarial_id]
     .filter(Boolean).map(String));
   if (declaredGroups.size > 1) return null;
-  if (merged.empresa_id) {
-    const company = topology.companiesById?.get(String(merged.empresa_id));
+  const companyIds = new Set([merged.empresa_id, merged[companyField]].filter(Boolean).map(String));
+  for (const companyId of companyIds) {
+    const company = topology.companiesById?.get(companyId);
     const companyGroups = new Set([company?.group_id, company?.grupo_id, company?.grupo_empresarial_id]
       .filter(Boolean).map(String));
     if (companyGroups.size > 1) return null;
     const [groupId] = companyGroups;
-    if (groupId && declaredGroups.size && !declaredGroups.has(groupId)) return null;
-    if (groupId && !declaredGroups.size) record.group_id = groupId;
+    if (groupId) declaredGroups.add(groupId);
+  }
+  if (declaredGroups.size > 1) return null;
+  if (!merged.group_id && !merged.grupo_id && !merged.grupo_empresarial_id && declaredGroups.size) {
+    [record.group_id] = declaredGroups;
   }
 
   if (entityName === 'Colaborador') return stripSegredosMigracao(record);
@@ -2096,7 +2100,7 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
       return;
     }
     summary[entityName] = mergeSnapshotRecords(db, entityName, rows, (row, before) => (
-      normalizeSnapshotRecord(entityName, row, snapshotTopology, before)
+      normalizeSnapshotRecord(entityName, row, snapshotTopology, before, ENTITY_CONTEXT_FIELD_BY_NAME[entityName])
     ));
   });
 
