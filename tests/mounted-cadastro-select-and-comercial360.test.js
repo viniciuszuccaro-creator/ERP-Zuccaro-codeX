@@ -358,9 +358,18 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
             pedidos: pedidosSinteticos,
           });
 
-          // Mudar situacao para PRODUCAO (pedidos)
-          await wait(() => Boolean(rootEl.querySelector('[data-action="central360-situacao-PRODUCAO"]')), 'situacao pedidos');
-          rootEl.querySelector('[data-action="central360-situacao-PRODUCAO"]').click();
+          // Mudar para Produção pelo teclado e confirmar foco, seleção e painel associado.
+          const seletorAbaInicial = '[data-action="central360-situacao-ORCAMENTOS_ABERTOS"]';
+          await wait(() => Boolean(rootEl.querySelector(seletorAbaInicial)), 'aba inicial');
+          const abaAberto = rootEl.querySelector(seletorAbaInicial);
+          abaAberto.focus();
+          abaAberto.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+          await wait(() => {
+            const aba = rootEl.querySelector('[data-action="central360-situacao-PRODUCAO"]');
+            const painel = rootEl.querySelector('[role="tabpanel"]');
+            return document.activeElement === aba && aba?.getAttribute('aria-selected') === 'true'
+              && painel?.getAttribute('aria-labelledby') === aba.id && aba.tabIndex === 0 && abaAberto.tabIndex === -1;
+          }, 'Produção selecionada e focada pelo teclado');
 
           // Aguardar linha do pedido renderizar e clicar nela
           await wait(() => (rootEl.textContent || '').includes('PED-2026-501'), 'pedido 501 listado');
