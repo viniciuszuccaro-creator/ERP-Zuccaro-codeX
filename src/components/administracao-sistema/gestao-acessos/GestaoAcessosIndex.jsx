@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { normalizeEmpresaIds, usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import usePermissions from "@/components/lib/usePermissions";
@@ -14,17 +15,24 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
+function resolveAccessTab(search) {
+  const params = new URLSearchParams(search);
+  if (params.get("tab")?.trim().toLowerCase() === "usuarios") return "usuarios";
+  const requested = params.get("acesso")?.trim().toLowerCase();
+  return ["perfis", "usuarios", "sod", "relatorios"].includes(requested) ? requested : "perfis";
+}
+
 export default function GestaoAcessosIndex() {
   const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
   const podeVer = hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
   const { filterInContext, createInContext, empresaAtual, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, empresasDoGrupo = [] } = useContextoVisual();
   const { user } = useUser();
-  const [tab, setTab] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("tab")?.trim().toLowerCase() === "usuarios") return "usuarios";
-    const requested = params.get("acesso")?.trim().toLowerCase();
-    return ["perfis", "usuarios", "sod", "relatorios"].includes(requested) ? requested : "perfis";
-  });
+  const { search } = useLocation();
+  const requestedTab = resolveAccessTab(search);
+  const [tab, setTab] = useState(requestedTab);
+  React.useLayoutEffect(() => {
+    setTab(requestedTab);
+  }, [search, requestedTab]);
   const { groupId, empresaId, scopeType: contexto } = contextoCanonico;
   const scopeKey = JSON.stringify([user?.id, contexto, groupId, empresaId]);
   const contextoValido = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
