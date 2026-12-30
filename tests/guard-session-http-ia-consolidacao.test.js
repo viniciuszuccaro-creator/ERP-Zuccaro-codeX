@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import ts from 'typescript';
+import { httpMirrorAnnotationRemainder } from './helpers/httpMirrorAnnotationRemainder.js';
 import {consolidation81Remainder, clienteConferenciaRemainder} from './helpers/consolidation81Remainder.js';
 import { createHttpApiClient, isHttpApiError, readHttpErrorBodyCode } from '../src/api/httpApiClient.js';
 import { validarSugestoesProdutosIA, validarRespostaFiscalIA } from '../src/components/lib/iaResponsePolicy.js';
@@ -34,6 +35,7 @@ test('remote Expedicao CRM and Central HTTP contracts retain emitted behavior', 
   for (const name of ['isHttpExpedicaoEnabled', 'isHttpExpedicaoMode']) {
     assert.equal(declaration(read(facade), name), declaration(head(facade), name));
   }
+  assert.equal(httpMirrorAnnotationRemainder(read('src/api/localBase44Client.js')), head('src/api/localBase44Client.js'));
 });
 
 test('existing Base44 facade statements and imports remain intact outside new IA entry', () => {
