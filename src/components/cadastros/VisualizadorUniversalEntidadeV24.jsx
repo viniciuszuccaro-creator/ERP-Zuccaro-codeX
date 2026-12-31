@@ -25,6 +25,7 @@ import {
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import useEntityCounts from "@/components/lib/useEntityCounts";
+import { formatarDataCadastro } from './formatarDataCadastro';
 import {
   assertCadastroFormScopeCurrent,
   buildCadastroScopeSwitchReset,
@@ -230,8 +231,8 @@ function fmtValue(value, col, extraColors) {
   }
   if (DATE_FIELDS.has(col.field) || col.type === "date") {
     try {
-      const d = new Date(value);
-      if (!isNaN(d.getTime())) return d.toLocaleDateString("pt-BR");
+      const data = formatarDataCadastro(value);
+      if (data) return data;
     } catch (error) {
       console.warn('[VisualizadorUniversalEntidade] Falha ao formatar data', error);
     }
