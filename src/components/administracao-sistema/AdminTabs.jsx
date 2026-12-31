@@ -10,10 +10,11 @@ import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import AdminStatusBar from "@/components/administracao-sistema/AdminStatusBar";
 import ConfiguracoesGeraisIndex from "@/components/administracao-sistema/configuracoes-gerais/ConfiguracoesGeraisIndex";
 import IntegracoesIndex, { getIntegrationTab } from "@/components/administracao-sistema/IntegracoesIndex";
-import AuditoriaLogsIndex from "@/components/administracao-sistema/auditoria-logs/AuditoriaLogsIndex";
+import AuditoriaLogsIndex, { getLegacyAuditTab } from "@/components/administracao-sistema/auditoria-logs/AuditoriaLogsIndex";
 import SegurancaGovernancaIndex from "@/components/administracao-sistema/seguranca-governanca/SegurancaGovernancaIndex";
 import IAOtimizacaoIndex from "@/components/administracao-sistema/IAOtimizacaoIndex";
 import GestaoAcessosIndex from "@/components/administracao-sistema/gestao-acessos/GestaoAcessosIndex";
+import { getSecurityPolicyTab } from "@/components/sistema/ConfiguracaoSeguranca";
 import AdminFerramentas from "@/components/administracao-sistema/AdminFerramentas";
 
 const TAB_DEFS = [
@@ -95,6 +96,17 @@ export default function AdminTabs({
       if (tab === "integracoes" && !getIntegrationTab(url.searchParams.get("integracao"))) {
         const requestedIntegration = getIntegrationTab(url.searchParams.get("tab"));
         if (requestedIntegration) url.searchParams.set("integracao", requestedIntegration);
+      }
+      if (tab === "auditoria") {
+        const legacyTab = getLegacyAuditTab(url.searchParams.get("tab"));
+        if (legacyTab) url.searchParams.set("auditoria", legacyTab);
+      }
+      if (tab === "seguranca") {
+        const policyTab = getSecurityPolicyTab(url.searchParams.get("tab"));
+        if (policyTab) {
+          url.searchParams.set("segTab", "politicas");
+          url.searchParams.set("politica", policyTab);
+        }
       }
       url.searchParams.set("tab", tab);
       window.history.replaceState(window.history.state, "", url.toString());

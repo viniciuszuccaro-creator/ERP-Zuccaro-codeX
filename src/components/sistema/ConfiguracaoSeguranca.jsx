@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
@@ -35,8 +36,23 @@ import { normalizeSecurityConfig, validateSecurityConfig } from './configuracao-
 /**
  * Configuração de Segurança e Sessões
  */
+export function getSecurityPolicyTab(value) {
+  const tab = value?.trim().toLowerCase();
+  return ['jwt', 'sessoes', 'mfa', 'senhas'].includes(tab) ? tab : null;
+}
+
 /** @param {ConfiguracaoSegurancaProps} props */
 export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const policyTab = getSecurityPolicyTab(searchParams.get("tab"))
+    || getSecurityPolicyTab(searchParams.get("politica")) || "jwt";
+  const handlePolicyTabChange = (next) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("tab", "seguranca");
+    params.set("segTab", "politicas");
+    params.set("politica", next);
+    setSearchParams(params, { replace: true });
+  };
   const [salvando, setSalvando] = useState(false);
   const queryClient = useQueryClient();
   const { empresaAtual, grupoAtual, createInContext, updateInContext } = useContextoVisual();
@@ -270,21 +286,21 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
         </AlertDescription>
       </Alert>
 
-      <Tabs defaultValue="jwt" className="w-full">
-        <TabsList className="grid w-full grid-cols-4" aria-label="Abas de configuração de segurança">
-          <TabsTrigger value="jwt" data-action="Seguranca.tab.jwt" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">
+      <Tabs value={policyTab} onValueChange={handlePolicyTabChange} className="w-full">
+        <TabsList className="grid w-full h-auto grid-cols-2 sm:grid-cols-4" aria-label="Abas de configuração de segurança">
+          <TabsTrigger className="min-h-11 sm:min-h-0" value="jwt" data-action="Seguranca.tab.jwt" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">
             <Key className="w-4 h-4 mr-2" />
             JWT
           </TabsTrigger>
-          <TabsTrigger value="sessoes" data-action="Seguranca.tab.sessoes" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">
+          <TabsTrigger className="min-h-11 sm:min-h-0" value="sessoes" data-action="Seguranca.tab.sessoes" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">
             <Clock className="w-4 h-4 mr-2" />
             Sessões
           </TabsTrigger>
-          <TabsTrigger value="mfa" data-action="Seguranca.tab.mfa" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">
+          <TabsTrigger className="min-h-11 sm:min-h-0" value="mfa" data-action="Seguranca.tab.mfa" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">
             <Smartphone className="w-4 h-4 mr-2" />
             MFA
           </TabsTrigger>
-          <TabsTrigger value="senhas" data-action="Seguranca.tab.senhas" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">
+          <TabsTrigger className="min-h-11 sm:min-h-0" value="senhas" data-action="Seguranca.tab.senhas" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">
             <Lock className="w-4 h-4 mr-2" />
             Senhas
           </TabsTrigger>
