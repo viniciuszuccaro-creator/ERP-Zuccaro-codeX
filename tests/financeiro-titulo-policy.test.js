@@ -6,8 +6,13 @@ import {
   assertTituloOnCreate,
   assertTituloOnDelete,
   assertTituloOnUpdate,
+  canaisCobrancaDisponiveis,
   findDuplicateTitulo,
   pertenceAEmpresa,
+  podeSimularBaixaReceber,
+  tituloAdmiteSimulacao,
+  resumirConfiguracoesCobranca,
+  tituloCobrancaNoEscopo,
   tituloIdempotencyKey,
   tituloSettlementPermissionActions,
 } from '../src/components/lib/financeiroTituloPolicy.js';
@@ -150,4 +155,53 @@ test('escopo de cobrança exige empresa exata e rejeita grupos contraditórios',
   assert.equal(pertenceAEmpresa(escopo, grupo, 'empresa-b'), false);
   assert.equal(pertenceAEmpresa({ group_id: grupo }, grupo, empresa), false);
   assert.equal(pertenceAEmpresa(escopo, grupo, null), false);
+});
+
+test('canais de cobrança respeitam os toggles e distinguem consulta pendente de ausência de configuração', () => {
+  const config = { habilitar_pix: false, habilitar_boleto: true };
+  assert.deepEqual(canaisCobrancaDisponiveis(config, false), { pix: false, boleto: false, link: true });
+  assert.deepEqual(canaisCobrancaDisponiveis(config, true), { pix: false, boleto: true, link: true });
+  assert.deepEqual(canaisCobrancaDisponiveis({ habilitar_pix: "false" }, true), { pix: false, boleto: false, link: true });
+  assert.deepEqual(canaisCobrancaDisponiveis(null, true), { pix: true, boleto: true, link: true });
+});
+
+test('tabela recebe apenas resumo das configurações autorizadas de cobrança', () => {
+  const rows = [
+    { empresa_id: 'a', group_id: 'g', ativo: true, api_key: 'sintético' },
+    { empresa_id: 'b', grupo_id: 'g', ativo: false, client_secret: 'sintético' },
+    { empresa_id: 'a', group_id: 'g', grupo_id: 'outro', ativo: true },
+    { empresa_id: 'c', group_id: 'outro', ativo: true },
+    { empresa_id: 'd', ativo: true },
+  ];
+  assert.deepEqual(resumirConfiguracoesCobranca(rows, 'g', 'a'), [{ empresa_id: 'a', ativo: true }]);
+  assert.deepEqual(resumirConfiguracoesCobranca(rows, 'g', null), [
+    { empresa_id: 'a', ativo: true }, { empresa_id: 'b', ativo: false },
+  ]);
+  assert.deepEqual(resumirConfiguracoesCobranca(rows, null, 'a'), []);
+});
+
+test('ação de cobrança usa o título da lista atual e rejeita outra empresa ou grupo', () => {
+  const a = { id: 'a', empresa_id: 'um', group_id: 'grupo' };
+  const b = { id: 'b', empresa_id: 'dois', group_id: 'grupo' };
+  const c = { id: 'c', empresa_id: 'um', group_id: 'grupo', grupo_id: 'outro' };
+  const rows = [a, b, c];
+  assert.equal(tituloCobrancaNoEscopo(rows, 'a', 'grupo', 'um'), a);
+  assert.equal(tituloCobrancaNoEscopo(rows, 'b', 'grupo', null), b);
+  assert.equal(tituloCobrancaNoEscopo(rows, 'b', 'grupo', 'um'), null);
+  assert.equal(tituloCobrancaNoEscopo(rows, 'c', 'grupo', 'um'), null);
+  assert.equal(tituloCobrancaNoEscopo(rows, 'ausente', 'grupo', 'um'), null);
+});
+
+test('simulação exige permissões de simular e baixar, e um título simulado sem recebimento', () => {
+  const permissao = (acoes) => (modulo, secao, acao) =>
+    modulo === 'Financeiro' && secao === 'ContaReceber' && acoes.includes(acao);
+  assert.equal(podeSimularBaixaReceber(permissao(['simular_pagamento'])), false);
+  assert.equal(podeSimularBaixaReceber(permissao(['baixar'])), false);
+  assert.equal(podeSimularBaixaReceber(permissao(['simular_pagamento', 'liquidar'])), true);
+  const titulo = { status_cobranca: 'gerada_simulada', status: 'Pendente', valor_recebido: 0 };
+  assert.equal(tituloAdmiteSimulacao(titulo), true);
+  assert.equal(tituloAdmiteSimulacao({ ...titulo, valor_recebido: 10 }), false);
+  assert.equal(tituloAdmiteSimulacao({ ...titulo, status: 'Recebido' }), false);
+  assert.equal(tituloAdmiteSimulacao({ ...titulo, status_cobranca: 'gerada' }), false);
+  assert.equal(tituloAdmiteSimulacao(null), false);
 });

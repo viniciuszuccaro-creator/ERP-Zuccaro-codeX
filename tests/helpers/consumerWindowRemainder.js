@@ -15,6 +15,26 @@ export const consumerWindowHunks = {
     ['/** @param {{configuracao?: {integracao_maps?: {api_key?: string, ativa?: boolean}}, windowMode?: boolean}} props */\nexport default function TesteGoogleMaps', 'export default function TesteGoogleMaps'],
   ],
   'src/components/financeiro/contas-receber/TabelaReceber.jsx': [
+    [
+        "  onSimularPagamento,\n  podeSimularPagamento = undefined,\n  onBaixar,",
+        "  onSimularPagamento,\n  onBaixar,"
+    ],
+    [
+        "                )}\n                {podeSimularPagamento?.(r) && (\n                  <Button data-permission=\"Financeiro.ContasReceber.simular_pagamento\" variant=\"ghost\" size=\"sm\" onClick={() => onSimularPagamento(r)} className=\"justify-start h-6 px-2 text-xs text-green-600\">",
+        "                )}\n                {r.status_cobranca === 'gerada_simulada' && (\n                  <Button data-permission=\"Financeiro.ContasReceber.simular_pagamento\" variant=\"ghost\" size=\"sm\" onClick={() => onSimularPagamento(r)} className=\"justify-start h-6 px-2 text-xs text-green-600\">"
+    ],
+    [
+        "                )}\n                {(r.url_boleto_pdf || r.boleto_url) && (\n                  <Button variant=\"ghost\" size=\"sm\" onClick={() => onVerBoleto(r)} className=\"justify-start h-6 px-2 text-xs\">",
+        "                )}\n                {r.boleto_url && (\n                  <Button variant=\"ghost\" size=\"sm\" onClick={() => onVerBoleto(r)} className=\"justify-start h-6 px-2 text-xs\">"
+    ],
+    [
+        "                )}\n                {(r.url_boleto_pdf || r.boleto_url || r.pix_copia_cola) && (\n                  <Button data-permission=\"Financeiro.ContasReceber.enviar_cobranca_whatsapp\" variant=\"ghost\" size=\"sm\" onClick={() => onEnviarWhatsApp(r)} className=\"justify-start h-6 px-2 text-xs\">",
+        "                )}\n                {(r.boleto_url || r.pix_copia_cola) && (\n                  <Button data-permission=\"Financeiro.ContasReceber.enviar_cobranca_whatsapp\" variant=\"ghost\" size=\"sm\" onClick={() => onEnviarWhatsApp(r)} className=\"justify-start h-6 px-2 text-xs\">"
+    ],
+    [
+        "    }\n  ], [empresas, statusColors, configsCobranca, contasSelecionadas, onVerBoleto, onCopiarPix, onEnviarWhatsApp, podeSimularPagamento, onSimularPagamento]);\n",
+        "    }\n  ], [empresas, statusColors, configsCobranca, contasSelecionadas]);\n"
+    ],
     ['  sortField = undefined,\n  sortDirection = undefined,\n  onSortChange = undefined', '  sortField,\n  sortDirection,\n  onSortChange'],
   ],
   'src/components/cadastros/openCadastroWindow.js': [

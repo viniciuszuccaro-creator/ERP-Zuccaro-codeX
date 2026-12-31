@@ -1,3 +1,4 @@
+import { recordMatchesGroupScope } from './contextoMultiempresaPolicy.js';
 import { isPendingManualReconciliation } from './migracaoErpPolicy.js';
 
 /**
@@ -266,4 +267,47 @@ export function pertenceAEmpresa(record, groupId, empresaId) {
     && (!record.group_id || record.group_id === groupId)
     && (!record.grupo_id || record.grupo_id === groupId)
     && (!record.grupo_empresarial_id || record.grupo_empresarial_id === groupId));
+}
+
+/**
+ * @param {{habilitar_pix?: unknown, habilitar_boleto?: unknown} | null | undefined} config
+ * @param {boolean} consultaConcluida
+ */
+export function canaisCobrancaDisponiveis(config, consultaConcluida) {
+  return {
+    pix: consultaConcluida && (config === null || config?.habilitar_pix === true),
+    boleto: consultaConcluida && (config === null || config?.habilitar_boleto === true),
+    link: true,
+  };
+}
+
+/** Retém somente os campos usados pelas ações da tabela de contas a receber. */
+export function resumirConfiguracoesCobranca(rows, groupId, empresaId) {
+  if (!groupId || !Array.isArray(rows)) return [];
+  return rows
+    .filter((row) => pertenceAEmpresa(row, groupId, empresaId || row?.empresa_id)
+      && (empresaId || recordMatchesGroupScope(row, groupId)))
+    .map((row) => ({ empresa_id: row.empresa_id, ativo: row.ativo === true }));
+}
+
+/** Seleciona o título atual antes de ler ou escrever artefatos de cobrança. */
+export function tituloCobrancaNoEscopo(titulos, id, groupId, empresaId) {
+  if (!groupId || typeof id !== 'string' || !id.trim()) return null;
+  const titulo = titulos.find((item) => item?.id === id);
+  if (!pertenceAEmpresa(titulo, groupId, empresaId || titulo?.empresa_id)) return null;
+  return empresaId || recordMatchesGroupScope(titulo, groupId) ? titulo : null;
+}
+
+/** @param {(modulo: string, secao: string, acao: string) => boolean} hasPermission */
+export function podeSimularBaixaReceber(hasPermission) {
+  const podeSimular = hasPermission("Financeiro", "ContaReceber", "simular_pagamento")
+    || hasPermission("Financeiro", "Contas a Receber", "simular_pagamento");
+  return podeSimular && ["baixar", "receber", "liquidar"]
+    .some((acao) => hasPermission("Financeiro", "ContaReceber", acao));
+}
+
+export function tituloAdmiteSimulacao(titulo) {
+  return Boolean(titulo?.status_cobranca === "gerada_simulada"
+    && ["Pendente", "Atrasado"].includes(titulo.status)
+    && Number(titulo.valor_recebido ?? 0) === 0);
 }

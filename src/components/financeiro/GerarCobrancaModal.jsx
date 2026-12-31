@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import useCobrancaOperationVersion from "./useCobrancaOperationVersion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -13,7 +13,7 @@ import GeradorLinkPagamento from "./GeradorLinkPagamento";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import usePermissions from "@/components/lib/usePermissions";
-import { pertenceAEmpresa } from "@/components/lib/financeiroTituloPolicy";
+import { canaisCobrancaDisponiveis, pertenceAEmpresa } from "@/components/lib/financeiroTituloPolicy";
 import { persistOperationalAudit } from "@/components/lib/uiAudit";
 
 const sanitizeText = (value) => String(value || "")
@@ -44,7 +44,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
 
 function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
   const queryClient = useQueryClient();
-  const [tipoCobranca, setTipoCobranca] = useState("pix");
+  const [tipoSelecionado, setTipoCobranca] = useState("pix");
   const [gerando, setGerando] = useState(false);
   const [cobrancaGerada, setCobrancaGerada] = useState(null);
   const [gatewayHintDismissed, setGatewayHintDismissed] = useState(false);
@@ -68,6 +68,26 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
       : !tituloNoEscopo
         ? "O título está fora da empresa selecionada."
         : "Seu perfil não tem permissão para gerar cobranças.";
+
+  const limparResultado = useCallback(() => {
+    setGerando(false);
+    setCobrancaGerada(null);
+  }, []);
+  const verificarOperacao = (/** @type {number} */ versao) => {
+    if (versao !== operacaoAtual.current) throw new Error("A sessão ou empresa mudou durante a geração.");
+  };
+
+  const copiarCobranca = async (/** @type {string} */ texto, /** @type {string} */ sucesso) => {
+    if (bloqueado || !texto) return;
+    const versao = operacaoAtual.current;
+    try {
+      await navigator.clipboard.writeText(texto);
+    } catch (error) {
+      if (versao === operacaoAtual.current) toast.error("Não foi possível copiar os dados da cobrança.");
+      return;
+    }
+    if (versao === operacaoAtual.current) toast.success(sucesso);
+  };
 
   const withContext = (payload = {}) => ({
     ...payload,
@@ -96,7 +116,8 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
       await auditCobranca(`bloqueado_${tipo}_sem_permissao`, false, { tipo, permissao: "Financeiro.ContaReceber.editar" });
       throw new Error("Seu perfil não permite gerar cobranças.");
     }
-    if (!valorTitulo || valorTitulo <= 0) {
+    if (!canais[tipo]) throw new Error("Este meio de cobrança está indisponível para a empresa ativa.");
+    if (!Number.isFinite(valorTitulo) || valorTitulo <= 0) {
       await auditCobranca(`bloqueado_${tipo}_valor_invalido`, false, { tipo, valor: valorTitulo });
       throw new Error("Título sem valor válido para cobrança.");
     }
@@ -135,6 +156,14 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
   });
 
   const config = configuracao.data;
+  const canais = canaisCobrancaDisponiveis(config, configuracao.isSuccess);
+  const tipoCobranca = configuracao.isPending || canais[tipoSelecionado]
+    ? tipoSelecionado
+    : canais.pix ? "pix" : canais.boleto ? "boleto" : "link";
+  const operacaoAtual = useCobrancaOperationVersion(
+    JSON.stringify([actorId, groupId, empresaId, contaReceber?.id, bloqueado, canais.pix, canais.boleto]),
+    limparResultado,
+  );
   const consultaConcluida = configuracao.isSuccess && gateways.isSuccess;
   const temGatewayCadastro = gateways.data === true;
   const temProvedorConfig = config?.temProvedor === true;
@@ -144,8 +173,10 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
   const tipoGatewayLabel = tipoCobranca === "boleto" ? "Boleto" : (tipoCobranca === "pix" ? "PIX" : "cobrança");
 
   const gerarBoletoMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (/** @type {number} */ versao) => {
+      verificarOperacao(versao);
       await validarAcaoSensivel("boleto");
+      verificarOperacao(versao);
       setGerando(true);
 
       const payload = withContext({
@@ -183,6 +214,7 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
         mensagem: "Boleto gerado em modo simulacao"
       }));
 
+      verificarOperacao(versao);
       await updateInContext("ContaReceber", contaReceber.id, withContext({
         forma_cobranca: "Boleto",
         id_cobranca_externa: retornoMock.id,
@@ -194,25 +226,30 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
         provedor_pagamento: sanitizeText(config?.provedor_cobranca || "Asaas")
       }));
 
+      verificarOperacao(versao);
       await auditCobranca("boleto_gerado", true, { tipo: "boleto", valor: valorTitulo, cobranca_id: retornoMock.id });
-      setGerando(false);
       return retornoMock;
     },
-    onSuccess: (data) => {
+    onSuccess: (data, versao) => {
       queryClient.invalidateQueries({ queryKey: ["contasReceber"] });
       queryClient.invalidateQueries({ queryKey: ["contas-receber"] });
+      if (versao !== operacaoAtual.current) return;
+      setGerando(false);
       setCobrancaGerada({ tipo: "boleto", dados: data });
       toast.success("Boleto gerado!");
     },
-    onError: (error) => {
+    onError: (error, versao) => {
+      if (versao !== operacaoAtual.current) return;
       setGerando(false);
       toast.error(error.message || "Erro ao gerar boleto");
     }
   });
 
   const gerarPixMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (/** @type {number} */ versao) => {
+      verificarOperacao(versao);
       await validarAcaoSensivel("pix");
+      verificarOperacao(versao);
       setGerando(true);
 
       const pixCopiaCola = sanitizeText(`00020126580014br.gov.bcb.pix0136${contaReceber.id}52040000530398654${valorTitulo.toFixed(2)}5802BR6009SAO PAULO`);
@@ -236,6 +273,7 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
         mensagem: "PIX gerado em modo simulacao"
       }));
 
+      verificarOperacao(versao);
       await updateInContext("ContaReceber", contaReceber.id, withContext({
         forma_cobranca: "PIX",
         id_cobranca_externa: retornoMock.id,
@@ -246,17 +284,20 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
         provedor_pagamento: sanitizeText(config?.provedor_cobranca || "Asaas")
       }));
 
+      verificarOperacao(versao);
       await auditCobranca("pix_gerado", true, { tipo: "pix", valor: valorTitulo, cobranca_id: retornoMock.id });
-      setGerando(false);
       return retornoMock;
     },
-    onSuccess: (data) => {
+    onSuccess: (data, versao) => {
       queryClient.invalidateQueries({ queryKey: ["contasReceber"] });
       queryClient.invalidateQueries({ queryKey: ["contas-receber"] });
+      if (versao !== operacaoAtual.current) return;
+      setGerando(false);
       setCobrancaGerada({ tipo: "pix", dados: data });
       toast.success("PIX gerado!");
     },
-    onError: (error) => {
+    onError: (error, versao) => {
+      if (versao !== operacaoAtual.current) return;
       setGerando(false);
       toast.error(error.message || "Erro ao gerar PIX");
     }
@@ -393,15 +434,15 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
           {!bloqueado && (!cobrancaGerada ? (
             <Tabs value={tipoCobranca} onValueChange={setTipoCobranca}>
               <TabsList className="grid grid-cols-3 w-full" aria-label="Abas de geração de cobrança">
-                <TabsTrigger value="pix" disabled={(!config?.habilitar_pix && Boolean(config)) || bloqueado}>
+                <TabsTrigger value="pix" disabled={!canais.pix || gerando}>
                   <QrCode className="w-4 h-4 mr-2" />
                   PIX
                 </TabsTrigger>
-                <TabsTrigger value="boleto" disabled={(!config?.habilitar_boleto && Boolean(config)) || bloqueado}>
+                <TabsTrigger value="boleto" disabled={!canais.boleto || gerando}>
                   <CreditCard className="w-4 h-4 mr-2" />
                   Boleto
                 </TabsTrigger>
-                <TabsTrigger value="link" disabled={bloqueado}>
+                <TabsTrigger value="link" disabled={gerando}>
                   <Link2 className="w-4 h-4 mr-2" />
                   Link
                 </TabsTrigger>
@@ -414,8 +455,8 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
                   </AlertDescription>
                 </Alert>
                 <Button
-                  onClick={() => gerarPixMutation.mutate()}
-                  disabled={gerando || bloqueado || !configuracao.isSuccess}
+                  onClick={() => gerarPixMutation.mutate(operacaoAtual.current)}
+                  disabled={gerando || bloqueado || !canais.pix}
                   className="w-full bg-green-600 hover:bg-green-700"
                   data-action="gerar-pix-cobranca"
                   data-permission="Financeiro.ContaReceber.editar"
@@ -434,8 +475,8 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
                   </AlertDescription>
                 </Alert>
                 <Button
-                  onClick={() => gerarBoletoMutation.mutate()}
-                  disabled={gerando || bloqueado || !configuracao.isSuccess}
+                  onClick={() => gerarBoletoMutation.mutate(operacaoAtual.current)}
+                  disabled={gerando || bloqueado || !canais.boleto}
                   className="w-full bg-orange-600 hover:bg-orange-700"
                   data-action="gerar-boleto-cobranca"
                   data-permission="Financeiro.ContaReceber.editar"
@@ -472,10 +513,7 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => {
-                            navigator.clipboard.writeText(cobrancaGerada.dados.payload);
-                            toast.success("PIX copiado!");
-                          }}
+                          onClick={() => copiarCobranca(cobrancaGerada.dados.payload, "PIX copiado!")}
                           title="Copiar PIX"
                         >
                           <Copy className="w-4 h-4" />
@@ -501,10 +539,7 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => {
-                            navigator.clipboard.writeText(sanitizeLinhaDigitavel(cobrancaGerada.dados.identificationField));
-                            toast.success("Linha digitavel copiada!");
-                          }}
+                          onClick={() => copiarCobranca(sanitizeLinhaDigitavel(cobrancaGerada.dados.identificationField), "Linha digitável copiada!")}
                           title="Copiar linha digitavel"
                         >
                           <Copy className="w-4 h-4" />

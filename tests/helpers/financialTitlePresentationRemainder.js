@@ -104,6 +104,50 @@ const reviewedFinancialUiHunks = {
   ],
   "src/components/financeiro/ContasReceberTab.jsx": [
     [
+        "import usePersistedSort from \"@/components/lib/usePersistedSort\";\nimport { podeSimularBaixaReceber, resumirConfiguracoesCobranca, tituloAdmiteSimulacao, tituloCobrancaNoEscopo } from \"@/components/lib/financeiroTituloPolicy\";\nimport { isSafeHttpUrl } from \"@/lib/utils\";",
+        "import usePersistedSort from \"@/components/lib/usePersistedSort\";\nimport { resumirConfiguracoesCobranca, tituloCobrancaNoEscopo } from \"@/components/lib/financeiroTituloPolicy\";\nimport { isSafeHttpUrl } from \"@/lib/utils\";"
+    ],
+    [
+        "    : null;\n  const podeSimularRecebimento = Boolean(empresaId && podeSimularBaixaReceber(hasPermission));\n  const obterTituloSimulavel = (id) => {\n    if (!podeSimularRecebimento) return null;\n    const titulo = obterTituloCobranca(id);\n    return tituloAdmiteSimulacao(titulo) ? titulo : null;\n  };\n  const notificarCobrancaIndisponivel = () => toast({ title: 'Cobrança indisponível no contexto atual.', variant: 'destructive' });",
+        "    : null;\n  const notificarCobrancaIndisponivel = () => toast({ title: 'Cobrança indisponível no contexto atual.', variant: 'destructive' });"
+    ],
+    [
+        "        onEnviarWhatsApp={(conta) => enviarWhatsAppMutation.mutate({ id: conta.id, versao: versaoCobranca.current })}\n        podeSimularPagamento={(conta) => Boolean(obterTituloSimulavel(conta?.id))}\n        onSimularPagamento={(conta) => {\n          const titulo = obterTituloSimulavel(conta?.id);\n          if (!titulo) { notificarCobrancaIndisponivel(); return; }\n          setContaParaSimulacao(titulo);\n          setSimularPagamentoDialogOpen(true);",
+        "        onEnviarWhatsApp={(conta) => enviarWhatsAppMutation.mutate({ id: conta.id, versao: versaoCobranca.current })}\n        onSimularPagamento={(conta) => {\n          setContaParaSimulacao(conta);\n          setSimularPagamentoDialogOpen(true);"
+    ],
+    [
+        "import React, { useState, useEffect, useRef, useCallback } from \"react\";\nimport { base44 } from \"@/api/base44Client\";",
+        "import React, { useState, useEffect, useRef } from \"react\";\nimport { base44 } from \"@/api/base44Client\";"
+    ],
+    [
+        "import { ImprimirBoleto } from \"@/components/lib/ImprimirBoleto\";\nimport useCobrancaOperationVersion from \"./useCobrancaOperationVersion\";\nimport GerarCobrancaModal from \"./GerarCobrancaModal\";",
+        "import { ImprimirBoleto } from \"@/components/lib/ImprimirBoleto\";\nimport GerarCobrancaModal from \"./GerarCobrancaModal\";"
+    ],
+    [
+        "import usePersistedSort from \"@/components/lib/usePersistedSort\";\nimport { resumirConfiguracoesCobranca, tituloCobrancaNoEscopo } from \"@/components/lib/financeiroTituloPolicy\";\nimport { isSafeHttpUrl } from \"@/lib/utils\";",
+        "import usePersistedSort from \"@/components/lib/usePersistedSort\";\nimport { resumirConfiguracoesCobranca } from \"@/components/lib/financeiroTituloPolicy\";\nimport { isSafeHttpUrl } from \"@/lib/utils\";"
+    ],
+    [
+        "\n  const podeSimularWhatsApp = hasPermission('Financeiro', 'ContaReceber', 'enviar_cobranca_whatsapp')\n    || hasPermission('Financeiro', 'Contas a Receber', 'enviar_cobranca_whatsapp');\n  const limparAcaoCobranca = useCallback(() => {}, []);\n  const versaoCobranca = useCobrancaOperationVersion(\n    JSON.stringify([authUser?.id, groupId, empresaId, permissionsLoading, podeVisualizarReceber, podeSimularWhatsApp]),\n    limparAcaoCobranca,\n  );\n  const obterTituloCobranca = (id) => !permissionsLoading && authUser?.id && podeVisualizarReceber\n    ? tituloCobrancaNoEscopo(contasList, id, groupId, empresaId)\n    : null;\n  const notificarCobrancaIndisponivel = () => toast({ title: 'Cobrança indisponível no contexto atual.', variant: 'destructive' });\n\n  const enviarWhatsAppMutation = useMutation({\n    mutationFn: async (/** @type {{id: string, versao: number}} */ { id, versao }) => {\n      const conta = obterTituloCobranca(id);\n      if (versao !== versaoCobranca.current || !empresaId || !conta || !podeSimularWhatsApp) {\n        throw new Error('Confira a empresa ativa e a permissão de simular o envio.');\n      }\n      await updateInContext('ContaReceber', conta.id, {\n        group_id: groupId,\n        empresa_id: empresaId,\n        data_envio_cobranca: new Date().toISOString()\n      });\n    },\n    onSuccess: (_, { versao }) => {\n      if (versao === versaoCobranca.current) toast({ title: 'Envio de WhatsApp simulado.' });\n    },\n    onError: (_, { versao }) => {\n      if (versao === versaoCobranca.current) notificarCobrancaIndisponivel();\n    },\n  });",
+        "\n  const enviarWhatsAppMutation = useMutation({\n    mutationFn: async (contaId) => {\n      const conta = contasList.find(c => c.id === contaId);\n      await updateInContext('ContaReceber', contaId, {\n        data_envio_cobranca: new Date().toISOString()\n      });\n      return { sucesso: true };\n    },\n    onSuccess: () => toast({ title: \"✅ WhatsApp enviado (simulação)!\" })\n  });"
+    ],
+    [
+        "        onVerBoleto={(conta) => {\n          const atual = obterTituloCobranca(conta?.id);\n          const url = [atual?.url_boleto_pdf, atual?.boleto_url].find((value) => isSafeUrl(value));\n          if (!url) { notificarCobrancaIndisponivel(); return; }\n          window.open(url, '_blank', 'noopener,noreferrer');\n        }}\n        onCopiarPix={async (conta) => {\n          const pix = obterTituloCobranca(conta?.id)?.pix_copia_cola;\n          if (typeof pix !== 'string' || !pix.trim()) { notificarCobrancaIndisponivel(); return; }\n          const versao = versaoCobranca.current;\n          try {\n            await navigator.clipboard.writeText(pix);\n          } catch (error) {\n            if (versao === versaoCobranca.current) toast({ title: 'Não foi possível copiar o PIX.', variant: 'destructive' });\n            return;\n          }\n          if (versao === versaoCobranca.current) toast({ title: 'PIX copiado!' });\n        }}\n        onEnviarWhatsApp={(conta) => enviarWhatsAppMutation.mutate({ id: conta.id, versao: versaoCobranca.current })}\n        onSimularPagamento={(conta) => {",
+        "        onVerBoleto={(conta) => {\n          if (!isSafeUrl(conta?.boleto_url)) { toast({ title: 'URL do boleto invalida ou insegura', variant: 'destructive' }); return; }\n          window.open(conta.boleto_url, '_blank', 'noopener,noreferrer');\n        }}\n        onCopiarPix={(conta) => {\n          navigator.clipboard.writeText(conta.pix_copia_cola);\n          toast({ title: \"📋 PIX copiado!\" });\n        }}\n        onEnviarWhatsApp={(conta) => enviarWhatsAppMutation.mutate(conta.id)}\n        onSimularPagamento={(conta) => {"
+    ],
+    [
+        "import useBackendPagination from \"@/components/lib/useBackendPagination\";\nimport usePersistedSort from \"@/components/lib/usePersistedSort\";\nimport { resumirConfiguracoesCobranca } from \"@/components/lib/financeiroTituloPolicy\";\nimport { isSafeHttpUrl } from \"@/lib/utils\";\nimport {",
+        "import useBackendPagination from \"@/components/lib/useBackendPagination\";\nimport usePersistedSort from \"@/components/lib/usePersistedSort\";\nimport { isSafeHttpUrl } from \"@/lib/utils\";\nimport {"
+    ],
+    [
+        "  deepLinkFocus = null,\n}) {\n  const { createInContext, updateInContext, filterInContext, empresaAtual, grupoAtual } = useContextoVisual();\n  const { user: authUser } = useUser();\n  const { hasPermission, isLoading: permissionsLoading } = usePermissions();",
+        "  deepLinkFocus = null,\n}) {\n  const { createInContext, updateInContext, empresaAtual, grupoAtual } = useContextoVisual();\n  const { user: authUser } = useUser();\n  const { hasPermission, isLoading: permissionsLoading } = usePermissions();"
+    ],
+    [
+        "\n  const { data: configsCobranca = [] } = useQuery({\n    queryKey: ['configs-cobranca', scopeKey, 'acoes-titulos', authUser?.id],\n    queryFn: async () => {\n      const filtro = empresaId ? { empresa_id: empresaId } : { group_id: groupId };\n      const rows = await filterInContext('ConfiguracaoCobrancaEmpresa', filtro, '-created_date');\n      return resumirConfiguracoesCobranca(rows, groupId, empresaId);\n    },\n    enabled: contextoValido && Boolean(groupId && authUser?.id) && !permissionsLoading && podeVisualizarReceber,\n  });\n",
+        "\n  const { data: configsCobranca = [] } = useQuery({\n    queryKey: ['configs-cobranca', scopeKey],\n    queryFn: () => base44.entities.ConfiguracaoCobrancaEmpresa.list(),\n    enabled: contextoValido,\n  });\n"
+    ],
+    [
       "  cancelFinanceiroQueriesOnScopeSwitch,\n  contaReceberMatchesDeepLinkSearch,\n  buildFinanceiroDeepLinkEmptyMessage,\n} from \"@/components/financeiro/financeiroLaunchpadAccess\";\n\nexport default function ContasReceberTab({\n  contas,\n  empresas = [],\n  windowMode = false,\n  initialSearchTerm = '',\n  deepLinkFocus = null,\n}) {\n  const { createInContext, updateInContext, empresaAtual, grupoAtual } = useContextoVisual();",
       "  cancelFinanceiroQueriesOnScopeSwitch,\n} from \"@/components/financeiro/financeiroLaunchpadAccess\";\n\nexport default function ContasReceberTab({ contas, empresas = [], windowMode = false }) {\n  const { createInContext, updateInContext, empresaAtual, grupoAtual } = useContextoVisual();",
     ],
