@@ -53,3 +53,11 @@ test('MASTER contacts require CAS; documents and public NULL replacement remain 
     ({ id: String(i), tipo: 'Telefone', valor: '0001' })) }).success, false);
   assert.equal(clienteUpdateSchema.safeParse({ documentos: [] }).success, false);
 });
+
+test('client patches preserve omitted email and allow explicit clearing', () => {
+  assert.deepEqual(clienteUpdateSchema.parse({ nome: 'Cliente' }), { nome: 'Cliente' });
+  assert.deepEqual(clienteUpdateSchema.parse({ email: null }), { email: null });
+  assert.deepEqual(clienteUpdateSchema.parse({ email: '' }), { email: null });
+  assert.deepEqual(clienteUpdateSchema.parse({ email: ' contato@example.test ' }), { email: 'contato@example.test' });
+  assert.equal(clienteUpdateSchema.safeParse({ email: 'invalid' }).success, false);
+});

@@ -57,6 +57,18 @@ const reviewedContactSchemaHunks = {
 };
 
 export function restoreReviewedContactSchemas(file, text) {
+  if (file === 'server/src/repositories/clienteTypes.ts' && text.includes('export const inscricaoEstadualSchema = ')) {
+    const declaration = 'export const inscricaoEstadualSchema = z.string().trim().max(40).optional().nullable();\n\n';
+    const field = 'inscricao_estadual: inscricaoEstadualSchema,';
+    assert.equal(text.split(declaration).length, 2);
+    assert.equal(text.split(field).length, 3);
+    text = text.replace(declaration, '')
+      .replaceAll(field, 'inscricao_estadual: z.string().trim().max(40).optional().nullable(),');
+  }
+  if (file === 'server/src/repositories/clienteTypes.ts') {
+    const revised = "email: z.string().trim().email().max(180).nullable().or(z.literal('')).transform((v) => (v === '' ? null : v)).optional(),";
+    text = text.replace(revised, "email: z.string().trim().email().max(180).optional().nullable().or(z.literal('')).transform((v) => (v === '' ? null : v)),");
+  }
   for (const [after, before] of reviewedContactSchemaHunks[file] ?? []) {
     if (!text.includes(after)) continue;
     assert.equal(text.split(after).length, 2, `${file}: exact contact schema hunk`);

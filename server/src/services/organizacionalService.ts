@@ -8,14 +8,14 @@ import type { TenantGuard } from '../db/tenantGuard.js';
 import { PostgresEmpresaRepository } from '../repositories/postgresEmpresaRepository.js';
 import { isValidCnpj } from '../db/documentoValidators.js';
 import { reserveEntityCodigo } from '../repositories/reserveEntityCodigo.js';
-import { clienteUpdateSchema } from '../repositories/clienteTypes.js';
+import { inscricaoEstadualSchema } from '../repositories/clienteTypes.js';
 
 type Kind = 'GrupoEmpresarial' | 'Empresa';
 const uuid = z.string().uuid();
 const text = z.string().trim().min(1).max(180).refine(v => !/[<>\u0000-\u001f]/.test(v));
 const nullableText = z.string().trim().max(1000).refine(v => !/[<>\u0000-\u0008]/.test(v)).nullable();
 const document = z.string().regex(/^\d{14}$/).refine(isValidCnpj);
-const ie = clienteUpdateSchema.innerType().shape.inscricao_estadual.refine(value => value == null || !/[<>\u0000-\u001f]/.test(value))
+const ie = inscricaoEstadualSchema.refine(value => value == null || !/[<>\u0000-\u001f]/.test(value))
   .transform(value => value === '' ? null : value);
 const regime = z.enum(['Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'MEI']).nullable();
 const fields = {
