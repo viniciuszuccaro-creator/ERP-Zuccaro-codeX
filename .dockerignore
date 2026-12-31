@@ -9,3 +9,12 @@ coverage
 server/node_modules
 server/dist
 backups/
+local-imports/
+**/.env
+**/.env.*
+**/*.p12
+**/*.pfx
+**/*.pem
+**/*.key
+**/*.dump
+**/*.bak

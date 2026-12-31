@@ -561,4 +561,9 @@ test('frontend build context excludes private deployment backups', () => {
   assert.ok(exclusion>=0,'backup dump and api.env.restore never enter COPY . .');
   assert.equal(patterns.slice(exclusion+1).some(line=>line.startsWith('!')),false,'no later inclusion exposes backups');
   assert.ok(patterns.includes('.env.*'),'private env files excluded');
+  for (const pattern of ['local-imports/', '**/.env', '**/.env.*', '**/*.p12', '**/*.pfx', '**/*.pem', '**/*.key', '**/*.dump', '**/*.bak']) {
+    assert.ok(patterns.includes(pattern), `missing private file exclusion: ${pattern}`);
+  }
+  const dockerfile = fs.readFileSync(path.join(ROOT, 'Dockerfile.frontend'), 'utf8');
+  assert.match(dockerfile, /^COPY package\.json package-lock\.json \.\/\r?\nRUN npm ci$/m);
 });
