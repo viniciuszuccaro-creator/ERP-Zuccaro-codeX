@@ -101,9 +101,14 @@ test('protected button closes on permission errors and only accepts explicit app
   const start = source.indexOf('  let isAllowed =');
   const end = source.indexOf('  const passProps =', start);
   assert.ok(start >= 0 && end > start);
-  const check = new Function('perm', 'hasPermissionKey', source.slice(start, end) + '\nreturn isAllowed;');
+  const evaluate = new Function('perm', 'hasPermissionKey', 'isLoading', source.slice(start, end) + '\nreturn isAllowed;');
+  const check = (permission, hasPermissionKey, isLoading = false) =>
+    evaluate(permission, hasPermissionKey, isLoading);
 
   assert.equal(check('Sistema.Controle de Acesso.editar', () => true), true);
+  assert.equal(check('Sistema.Controle de Acesso.editar', () => {
+    assert.fail('O botão deve aguardar o carregamento das permissões');
+  }, true), false);
   assert.equal(check('Sistema.Controle de Acesso.editar', () => false), false);
   assert.equal(check('Sistema.Controle de Acesso.editar', () => undefined), false);
   assert.equal(check('Sistema.Controle de Acesso.editar', () => { throw Error('Permissões indisponíveis'); }), false);

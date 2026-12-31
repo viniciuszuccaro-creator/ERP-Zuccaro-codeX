@@ -12,22 +12,33 @@ const SelectValue = SelectPrimitive.Value
 const NULL_SELECT_VALUE = "__erp_select_null__"
 const EMPTY_SELECT_VALUE = "__erp_select_empty__"
 
-/** @type {React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & React.RefAttributes<React.ElementRef<typeof SelectPrimitive.Trigger>>>} */
-const SelectTrigger = React.forwardRef(({ className, children, ...props }, ref) => (
-  <SelectPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
-      className
-    )}
-    {...props}
-  >
-    {children}
-    <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-4 opacity-50" aria-hidden />
-    </SelectPrimitive.Icon>
-  </SelectPrimitive.Trigger>
-))
+/** @type {React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & { 'data-permission'?: string } & React.RefAttributes<React.ElementRef<typeof SelectPrimitive.Trigger>>>} */
+const SelectTrigger = React.forwardRef(({
+  className, children, disabled, 'data-permission': permission, ...props
+}, ref) => {
+  const { hasPermissionKey, isLoading } = usePermissions();
+  const permissionPending = Boolean(permission && isLoading);
+  const permissionDenied = Boolean(permission && !permissionPending && !hasPermissionKey(permission));
+
+  return (
+    <SelectPrimitive.Trigger
+      {...props}
+      ref={ref}
+      disabled={disabled || permissionPending || permissionDenied}
+      aria-busy={permissionPending || props['aria-busy']}
+      title={permissionDenied ? 'Acesso negado' : props.title}
+      className={cn(
+        "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+        className
+      )}
+    >
+      {children}
+      <SelectPrimitive.Icon asChild>
+        <ChevronDown className="h-4 w-4 opacity-50" aria-hidden />
+      </SelectPrimitive.Icon>
+    </SelectPrimitive.Trigger>
+  );
+});
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName
 
 /** @type {React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollUpButton> & React.RefAttributes<React.ElementRef<typeof SelectPrimitive.ScrollUpButton>>>} */
@@ -185,11 +196,11 @@ function withAuditRoot(props) {
  * }} props
  */
 const AuditedSelect = (props) => {
-  const { hasPermissionKey } = usePermissions();
+  const { hasPermissionKey, isLoading } = usePermissions();
   const perm = props?.['data-permission'];
   const p = { ...props };
   if ('data-permission' in p) delete p['data-permission'];
-  const allowed = perm ? hasPermissionKey(perm) : true;
+  const allowed = perm ? !isLoading && hasPermissionKey(perm) : true;
         if (perm && !allowed) return <span className="inline-flex h-10 items-center rounded-md border border-dashed px-3 text-xs text-slate-400 select-none">Acesso negado</span>;
         return <_Root {...withAuditRoot(p)} />
 };
