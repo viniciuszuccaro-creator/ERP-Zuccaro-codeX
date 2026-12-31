@@ -11,6 +11,7 @@ const Toaster = ({
     (<Sonner
       theme={theme}
       className="toaster group"
+      style={{ zIndex: 9999999999 }}
       closeButtonAriaLabel="Fechar notificação"
       toastOptions={{
         classNames: {
