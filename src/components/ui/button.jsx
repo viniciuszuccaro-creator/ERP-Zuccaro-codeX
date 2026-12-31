@@ -56,11 +56,11 @@ const buttonVariants = cva(
 const Button = React.forwardRef(({ className, variant, size, asChild = false, ...props }, ref) => {
   const Comp = asChild ? Slot : "button";
   const pendingClick = React.useRef(false);
-  const { hasPermissionKey } = usePermissions();
+  const { hasPermissionKey, isLoading } = usePermissions();
   const perm = props?.['data-permission'];
   let isAllowed = true;
   if (perm) {
-    try { isAllowed = hasPermissionKey(perm) === true; } catch { isAllowed = false; }
+    try { isAllowed = !isLoading && hasPermissionKey(perm) === true; } catch { isAllowed = false; }
   }
   const passProps = {
     ...props,
@@ -82,9 +82,10 @@ const Button = React.forwardRef(({ className, variant, size, asChild = false, ..
             <button
               className={cn(buttonVariants({ variant: "outline", size }), "pointer-events-none opacity-50 cursor-not-allowed")}
               aria-disabled="true"
+              aria-busy={isLoading || undefined}
               type="button"
             >
-              Acesso negado
+              {isLoading ? "Verificando permissão" : "Acesso negado"}
             </button>
           </TooltipTrigger>
           <TooltipContent>Acesso negado • ação auditada</TooltipContent>

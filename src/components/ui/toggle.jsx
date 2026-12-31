@@ -28,21 +28,22 @@ const toggleVariants = cva(
 )
 
 const Toggle = React.forwardRef(({ className, variant, size, ...props }, ref) => {
-  const { hasPermissionKey } = usePermissions();
+  const { hasPermissionKey, isLoading } = usePermissions();
   const cleanProps = { ...props };
   const perm = cleanProps?.['data-permission'];
 
   if ('data-permission' in cleanProps) delete cleanProps['data-permission'];
 
   if (perm) {
-    const allowed = hasPermissionKey(perm);
+    const allowed = !isLoading && hasPermissionKey(perm);
     if (!allowed) {
       return (
         <span
           className={cn(toggleVariants({ variant: "outline", size }), "border-dashed text-slate-400 select-none")}
           aria-disabled="true"
+          aria-busy={isLoading || undefined}
         >
-          Acesso negado
+          {isLoading ? "Verificando permissão" : "Acesso negado"}
         </span>
       );
     }
