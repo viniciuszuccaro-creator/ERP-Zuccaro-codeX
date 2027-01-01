@@ -67,17 +67,17 @@ function ConciliacaoNoContexto({ scopeKey, contexto, user, hasPermission, canRea
 
   const empresas = empresaAtual ? [empresaAtual] : empresasDoGrupo;
   const criterios = empresaSelecionada ? { empresa_id: empresaSelecionada } : {};
-  const { data: extratos = [] } = useQuery({
+  const { data: extratos = [], isError: erroExtratos } = useQuery({
     queryKey: ['extratos-bancarios', ...scopeKey, empresaSelecionada],
     queryFn: () => filterInContext('ExtratoBancario', criterios, '-data_movimento'),
   });
 
-  const { data: conciliacoes = [] } = useQuery({
+  const { data: conciliacoes = [], isError: erroConciliacoes } = useQuery({
     queryKey: ['conciliacoes-bancarias', ...scopeKey, empresaSelecionada],
     queryFn: () => filterInContext('ConciliacaoBancaria', criterios, '-created_date'),
   });
 
-  const { data: movimentos = [] } = useQuery({
+  const { data: movimentos = [], isError: erroMovimentos } = useQuery({
     queryKey: ['caixa-movimentos', ...scopeKey, empresaSelecionada],
     queryFn: () => filterInContext('CaixaMovimento', criterios, '-data_movimento'),
     enabled: canReadMovements,
@@ -91,6 +91,7 @@ function ConciliacaoNoContexto({ scopeKey, contexto, user, hasPermission, canRea
   const extratosConciliados = extratos.filter(e => e.conciliado);
   const extratosComDivergencia = conciliacoes.filter(c => c.tem_divergencia && c.status !== 'resolvido');
 
+  const falhaConsulta = erroExtratos || erroConciliacoes || erroMovimentos;
   const content = (
     <div className="space-y-1.5">
       <HeaderConciliacaoCompacto />
@@ -102,11 +103,12 @@ function ConciliacaoNoContexto({ scopeKey, contexto, user, hasPermission, canRea
         canReverseLink={canReadMovements && hasPermission('Financeiro','conciliacao','estornar')}
         canAnalyze={canReadMovements && hasPermission('IA','financeiro_conciliacao','visualizar')}
         onClose={()=>setSourceOpen(false)} />}
-      <KPIsConciliacao 
+      {falhaConsulta && <p role="alert">Resumo bancário indisponível. Abra a fonte bancária para consultar os vínculos.</p>}
+      {!falhaConsulta && <KPIsConciliacao
         extratosPendentes={extratosPendentes.length}
         extratosConciliados={extratosConciliados.length}
         divergencias={extratosComDivergencia.length}
-      />
+      />}
 
       <Card className="border-0 shadow-sm min-h-[80px] max-h-[80px]">
         <CardContent className="p-3">
@@ -137,7 +139,7 @@ function ConciliacaoNoContexto({ scopeKey, contexto, user, hasPermission, canRea
         </CardContent>
       </Card>
 
-      <Tabs value={tabAtiva} onValueChange={setTabAtiva} className="flex-1 flex flex-col min-h-0">
+      {!falhaConsulta && <Tabs value={tabAtiva} onValueChange={setTabAtiva} className="flex-1 flex flex-col min-h-0">
         <TabsList className="grid grid-cols-4 w-full bg-white border shadow-sm" aria-label="Abas de conciliação bancária">
           <TabsTrigger value="pendentes" className="text-xs data-[state=active]:bg-blue-600 data-[state=active]:text-white">
             Pendentes ({extratosPendentes.length})
@@ -299,10 +301,10 @@ function ConciliacaoNoContexto({ scopeKey, contexto, user, hasPermission, canRea
         <TabsContent value="ia" className="mt-2 flex-1 overflow-auto">
           <ConciliacaoAutomaticaIA empresaId={empresaSelecionada} />
         </TabsContent>
-      </Tabs>
+      </Tabs>}
 
       {/* Modal de Conciliação Manual */}
-      {movimentoParaConciliar && (
+      {!falhaConsulta && movimentoParaConciliar && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <Card className="w-full max-w-3xl">
             <CardHeader className="bg-blue-50">

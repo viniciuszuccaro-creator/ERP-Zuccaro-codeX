@@ -1,4 +1,5 @@
 import { createClient } from '@base44/sdk';
+import { bankEntityReadSection } from '../../base44/functions/_lib/security/entityReadPolicy/bankEntityReadPolicy.js';
 import { appParams } from '@/lib/app-params';
 import { localBase44, localApiUser as localOnlyUser } from './localBase44Client.js';
 import {
@@ -10,6 +11,7 @@ import { HTTP_CONTEXT_CHANGED } from './erpHttpSession.js';
 import { runLocalEntityReadFunction, notifyEntityApiAccess } from './localEntityReadApi.js';
 import {
   countEntitiesTouchesHttpPilot,
+  listCountEntityNames,
   runHttpPilotAwareCountEntities,
 } from './httpPilotCountBridge.js';
 import {
@@ -230,8 +232,11 @@ function createHttpHybridClient() {
               },
             });
           }
+          if (bankEntityReadSection(entityName)) throw unavailableBankRead();
         }
         if (name === 'countEntities') {
+          if (listCountEntityNames(payload).some(entity => bankEntityReadSection(entity) &&
+            (!pilotSet.has(entity) || !http.entities?.[entity]))) throw unavailableBankRead();
           // Batch (useEntityCounts) e single: piloto HTTP; senao store local.
           // Sem isso o badge "Clientes: 0" diverge da lista HTTP (n>0).
           if (countEntitiesTouchesHttpPilot(payload, pilotSet, http.entities)) {
@@ -263,6 +268,13 @@ function createHttpHybridClient() {
     _http: http,
     _backend: 'http',
   };
+}
+
+function unavailableBankRead() {
+  return Object.assign(new Error('A consulta bancária requer a API financeira.'), {
+    code: 'BANK_ENTITY_HTTP_READ_UNAVAILABLE',
+    status: 503,
+  });
 }
 
 function resolveBase44Client() {

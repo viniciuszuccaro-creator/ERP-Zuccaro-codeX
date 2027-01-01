@@ -81,11 +81,15 @@ test('fachada Base44 real em HTTP encaminha entityGuard somente ao BFF, sem fall
   let localCalls = 0; let backendCalls = 0;
   const facade = await loadRealHook('../src/api/base44Client.js', {
     '@base44/sdk': {}, '@/lib/app-params': { appParams: {} },
+    '../../base44/functions/_lib/security/entityReadPolicy/bankEntityReadPolicy.js': {
+      bankEntityReadSection: name => name === 'CaixaMovimento' ? 'Caixa' : undefined,
+    },
     './localBase44Client.js': { localApiUser: {}, localBase44: { entities: {}, auth: {}, functions: { invoke: async () => { localCalls++; return 'legacy'; } } } },
     './localAuthSessionPolicy.js': { assertInteractiveAuthAllowed: () => ({ allowed: true }) },
     './localEntityReadApi.js': { runLocalEntityReadFunction: async () => ({ data: [] }) },
     './httpPilotCountBridge.js': {
       countEntitiesTouchesHttpPilot: () => false,
+      listCountEntityNames: payload => payload.entities || [],
       runHttpPilotAwareCountEntities: async () => ({ data: { counts: {} } }),
     },
     './httpApiClient.js': { createHttpApiClient: () => ({ entities: {}, entityGuard: async payload => { backendCalls++; assert.equal(payload.module, 'Comercial'); throw new Error('Bearer rejected'); } }) },
@@ -100,6 +104,14 @@ test('fachada Base44 real em HTTP encaminha entityGuard somente ao BFF, sem fall
   });
   await assert.rejects(facade.base44.functions.invoke('entityGuard', { module: 'Comercial' }), /Bearer rejected/);
   assert.equal(backendCalls, 1); assert.equal(localCalls, 0);
+  for (const name of ['entityListSorted', 'getEntityRecord']) {
+    await assert.rejects(facade.base44.functions.invoke(name, { entityName: 'CaixaMovimento' }),
+      { status: 503, code: 'BANK_ENTITY_HTTP_READ_UNAVAILABLE' });
+  }
+  await assert.rejects(facade.base44.functions.invoke('countEntities', { entities: ['CaixaMovimento'] }),
+    { status: 503, code: 'BANK_ENTITY_HTTP_READ_UNAVAILABLE' });
+  assert.equal(localCalls, 0);
+
   assert.equal(await facade.base44.functions.invoke('legacyFlow', {}), 'legacy');
   assert.equal(localCalls, 1);
 });

@@ -61,13 +61,13 @@ export default function ConciliacaoBancariaTab() {
 
 
 
-  const { data: conciliacoes = [], isLoading } = useQuery({
+  const { data: conciliacoes = [], isLoading, isError: erroConciliacoes } = useQuery({
     queryKey: ["conciliacao-bancaria", contextKey],
     queryFn: () => filterInContext('ConciliacaoBancaria', {}, '-data_conciliacao', 100),
     enabled: contextoValido && podeLerFonte,
   });
 
-  const { data: contas = [] } = useQuery({
+  const { data: contas = [], isError: erroContas } = useQuery({
     queryKey: ["conta-bancaria-empresa", contextKey],
     queryFn: () => filterInContext('ContaBancariaEmpresa', {}, 'banco', 100),
     enabled: contextoValido && podeLerFonte,
@@ -84,6 +84,9 @@ export default function ConciliacaoBancariaTab() {
 
   return (
     <div className="space-y-6">
+      {(erroConciliacoes || erroContas) && (
+        <p role="alert">Resumo bancário indisponível. Consulte os vínculos pela fonte bancária.</p>
+      )}
       <Card>
         <CardHeader>
           <CardTitle>Nova Conciliação Bancária</CardTitle>
@@ -216,7 +219,7 @@ export default function ConciliacaoBancariaTab() {
                 </tr>
               </thead>
               <tbody>
-                {conciliacoes.length === 0 ? (
+                {!erroConciliacoes && conciliacoes.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="text-center p-6 text-slate-500" role="status" aria-live="polite">
                       Nenhuma conciliação encontrada

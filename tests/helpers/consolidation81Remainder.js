@@ -69,7 +69,21 @@ export const consolidation81Hunks={
     ]
   }
 };
+const bankHttpReadHunks81 = {
+  "src/api/base44Client.js": [
+    ["import { createClient } from '@base44/sdk';\nimport { bankEntityReadSection } from '../../base44/functions/_lib/security/entityReadPolicy/bankEntityReadPolicy.js';\nimport { appParams } from '@/lib/app-params';\nimport { localBase44, localApiUser as localOnlyUser } from './localBase44Client.js';\n", "import { createClient } from '@base44/sdk';\nimport { appParams } from '@/lib/app-params';\nimport { localBase44, localApiUser as localOnlyUser } from './localBase44Client.js';\n"],
+    ["import {\n  countEntitiesTouchesHttpPilot,\n  listCountEntityNames,\n  runHttpPilotAwareCountEntities,\n} from './httpPilotCountBridge.js';\n", "import {\n  countEntitiesTouchesHttpPilot,\n  runHttpPilotAwareCountEntities,\n} from './httpPilotCountBridge.js';\n"],
+    ["            });\n          }\n          if (bankEntityReadSection(entityName)) throw unavailableBankRead();\n        }\n        if (name === 'countEntities') {\n          if (listCountEntityNames(payload).some(entity => bankEntityReadSection(entity) &&\n            (!pilotSet.has(entity) || !http.entities?.[entity]))) throw unavailableBankRead();\n          // Batch (useEntityCounts) e single: piloto HTTP; senao store local.\n          // Sem isso o badge \"Clientes: 0\" diverge da lista HTTP (n>0).\n", "            });\n          }\n        }\n        if (name === 'countEntities') {\n          // Batch (useEntityCounts) e single: piloto HTTP; senao store local.\n          // Sem isso o badge \"Clientes: 0\" diverge da lista HTTP (n>0).\n"],
+    ["    _backend: 'http',\n  };\n}\n\nfunction unavailableBankRead() {\n  return Object.assign(new Error('A consulta bancária requer a API financeira.'), {\n    code: 'BANK_ENTITY_HTTP_READ_UNAVAILABLE',\n    status: 503,\n  });\n}\n\n", "    _backend: 'http',\n  };\n}\n\n"],
+  ],
+};
+
 export function consolidation81Remainder(file,text,verify=true){
+  for (const [current, previous] of bankHttpReadHunks81[file] || []) {
+    text = text.replace(/\r\n/g, '\n');
+    assert.equal(text.split(current).length, 2, 'exact HTTP bank read hunk');
+    text = text.replace(current, () => previous);
+  }
  if (file === 'src/api/localEntityReadApi.js') {
    const hunks = [
      [' *   scopeEvents?: boolean,\n', ''],
