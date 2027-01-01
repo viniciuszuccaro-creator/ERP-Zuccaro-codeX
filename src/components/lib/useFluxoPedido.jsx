@@ -228,13 +228,16 @@ async function reservarEstoqueItemAprovacao(item, pedido, empresaId) {
     return movimentosExistentes.find((mov) => String(mov.tipo_movimento || '').toLowerCase() === 'reserva') || { skipped: true, produto_id: item.produto_id };
   }
 
-  const estoqueAtual = Number(produto.estoque_atual || 0);
-  const reservadoAtual = Number(produto.estoque_reservado || 0);
+  const estoqueAtual = Number(produto.estoque_atual ?? 0);
+  const reservadoAtual = Number(produto.estoque_reservado ?? 0);
   const disponivel = estoqueAtual - reservadoAtual;
-  const qtd = Number(item.quantidade || 0);
+  const qtd = Number(item.quantidade ?? 0);
 
-  if (qtd <= 0) {
+  if (!Number.isFinite(qtd) || qtd <= 0) {
     throw new Error('Quantidade invalida para reserva');
+  }
+  if (!Number.isFinite(estoqueAtual) || !Number.isFinite(reservadoAtual) || estoqueAtual < 0 || reservadoAtual < 0) {
+    throw new Error('Saldo de estoque invalido para reserva');
   }
   if (disponivel < qtd) {
     throw new Error(`Estoque insuficiente para reserva. Disponivel: ${disponivel} ${item.unidade || ''}`);

@@ -131,3 +131,79 @@ return executarFechamentoCompleto;`)(
   assert.deepEqual(writers, []);
   assert.deepEqual(errors, ['Reserva de estoque incompleta; pedido nao marcado como pronto para faturar.']);
 });
+
+test('reserva rejeita quantidade ou saldo inválido antes de movimentar estoque', async () => {
+  const fluxo = await readFile(new URL('../src/components/lib/useFluxoPedido.jsx', import.meta.url), 'utf8');
+  const start = fluxo.indexOf('async function reservarEstoqueItemAprovacao(');
+  const end = fluxo.indexOf('\nasync function ', start + 1);
+  const writes = [];
+  const scoped = new Function('normalizarContextoOperacao', 'filterScoped', 'pedidoJaTemReservaEstoque', 'getUsuarioAtual', 'createScoped',
+    `${fluxo.slice(start, end)}\nreturn reservarEstoqueItemAprovacao;`);
+  for (const [quantity, stock, message] of [
+    ['inválida', { estoque_atual: 10, estoque_reservado: 0 }, /Quantidade invalida/],
+    [Infinity, { estoque_atual: 10, estoque_reservado: 0 }, /Quantidade invalida/],
+    [1, { estoque_atual: 'inválido', estoque_reservado: 0 }, /Saldo de estoque invalido/],
+    [1, { estoque_atual: 0, estoque_reservado: -1 }, /Saldo de estoque invalido/],
+  ]) {
+    const reserve = scoped(
+      () => ({ groupId: 'grupo-teste', empresaId: 'empresa-teste' }),
+      async (entity) => entity === 'Produto' ? [stock] : [],
+      () => false,
+      async () => ({}),
+      async (entity) => { writes.push(entity); },
+    );
+    await assert.rejects(reserve({ produto_id: 'produto-teste', quantidade: quantity }, { id: 'pedido-teste' }, 'empresa-teste'), message);
+  }
+  assert.deepEqual(writes, []);
+});
+
+test('retomada de fechamento aproveita a reserva parcial e gera os efeitos posteriores uma vez', async () => {
+  const fluxo = await readFile(new URL('../src/components/lib/useFluxoPedido.jsx', import.meta.url), 'utf8');
+  const reserveStart = fluxo.indexOf('async function reservarEstoqueItemAprovacao(');
+  const reserveEnd = fluxo.indexOf('\nasync function ', reserveStart + 1);
+  const closeStart = fluxo.indexOf('export async function executarFechamentoCompleto(');
+  const closeEnd = fluxo.indexOf('export async function validarEstoqueCompleto(', closeStart);
+  const scope = { groupId: 'grupo-teste', empresaId: 'empresa-teste' };
+  const products = new Map([
+    ['disponivel', { id: 'disponivel', estoque_atual: 1, estoque_reservado: 0 }],
+    ['repor', { id: 'repor', estoque_atual: 0, estoque_reservado: 0 }],
+  ]);
+  const records = [];
+  const run = new Function('normalizarContextoOperacao', 'filterScoped', 'pedidoJaTemReservaEstoque',
+    'getUsuarioAtual', 'createScoped', 'updateScoped', 'auditar',
+    `${fluxo.slice(reserveStart, reserveEnd)}\n${fluxo.slice(closeStart, closeEnd).replace('export ', '')}\nreturn executarFechamentoCompleto;`)(
+    () => scope,
+    async (entity, filter) => entity === 'Produto'
+      ? [products.get(filter.id)]
+      : records.filter(record => record.entity === entity && Object.entries(filter).every(([key, value]) => record[key] === value)),
+    pedidoJaTemReservaEstoque,
+    async () => ({ id: 'ator-teste' }),
+    async (entity, data) => {
+      const row = { entity, id: `registro-${records.length + 1}`, ...data };
+      records.push(row);
+      return row;
+    },
+    async (entity, id, data) => {
+      if (entity === 'Produto') Object.assign(products.get(id), data);
+      return { before: {}, updated: data };
+    },
+    async () => {},
+  );
+  const order = {
+    id: 'pedido-teste',
+    numero_pedido: 'P-1',
+    valor_total: 20,
+    itens_revenda: [{ produto_id: 'disponivel', quantidade: 1 }, { produto_id: 'repor', quantidade: 1 }],
+  };
+
+  const interrupted = await run(order, scope.empresaId);
+  assert.equal(interrupted.estoque.sucesso, false);
+  assert.deepEqual(records.map(row => row.entity), ['MovimentacaoEstoque']);
+  products.get('repor').estoque_atual = 1;
+
+  const completed = await run(order, scope.empresaId);
+  assert.equal(completed.status.sucesso, true);
+  assert.deepEqual(records.map(row => row.entity), ['MovimentacaoEstoque', 'MovimentacaoEstoque', 'ContaReceber', 'Entrega']);
+  assert.deepEqual(records.filter(row => row.entity === 'MovimentacaoEstoque').map(row => row.produto_id), ['disponivel', 'repor']);
+  assert.deepEqual([...products.values()].map(row => row.estoque_reservado), [1, 1]);
+});
