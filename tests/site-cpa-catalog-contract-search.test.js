@@ -21,6 +21,7 @@ test('catálogo aplica busca pública e limite do site antes da paginação', as
   const list = (data) => resolveSiteCpaCatalog({ base44: { asServiceRole: { entities } }, payload: { data }, scope });
   const first = await list({ q: ' ACO ', limit: 1 });
   const second = await list({ q: 'aço', limit: 1, page: 2 });
+  assert.deepEqual(first.scope, { groupId: scope.groupId, empresaId: scope.empresaId });
   assert.deepEqual(first.items.map(item => item.erpProductId), ['p1']);
   assert.deepEqual(second.items.map(item => item.erpProductId), ['p2']);
   assert.equal(first.pagination.hasMore, true);

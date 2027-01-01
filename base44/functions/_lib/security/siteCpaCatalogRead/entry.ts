@@ -464,6 +464,7 @@ export const resolveSiteCpaCatalog = async ({
   const snapshotAt = new Date(now).toISOString();
   const lastUpdatedAt = items.map((item) => item.updatedAt).filter(Boolean).sort().at(-1) || null;
   const result = {
+    scope: { groupId: scope.groupId, empresaId: scope.empresaId },
     items,
     categories: responseCategories,
     pagination: {
