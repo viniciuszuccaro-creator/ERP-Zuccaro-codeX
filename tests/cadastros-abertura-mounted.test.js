@@ -114,15 +114,16 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
       context: `export const useContextoVisual=()=>({empresaAtual:{id:'e',group_id:'g'},grupoAtual:{id:'g'},contextoValido:true,empresasDoGrupo:[],createInContext:async()=>{},filterInContext:async()=>{window.probe.quickLists++;return[];}});`,
       permissions: `export default()=>({user:{id:'synthetic'},isAdmin:()=>true,hasPermission:()=>true,hasPermissionKey:()=>true});`,
       user: `export const useUser=()=>({user:{id:'synthetic'}});`,
+      auth: `export const useAuth=()=>({user:{id:'synthetic'}});`,
       session: `export const HTTP_CONTEXT_CHANGED='erp-http-context-changed';export const readErpHttpSession=()=>({actorId:'synthetic',token:'synthetic',groupId:'g',empresaId:'e'});`,
       http: `export const central360SessionKey=()=>null;export const isHttpApiError=()=>false;export const fornecedorReadApi={summary:async()=>{window.probe.summaries++;return {total:27,ativos:24};}};`,
       toast: `export const useToast=()=>({toast:()=>{}});`,
       empty: `export default()=>null;`,
       visualizer: `import React,{useEffect} from 'react';export default function Visualizer(){useEffect(()=>{window.probe.lists++;},[]);return <div>Lista de teste</div>;}`,
     };
-    const hooks = /(?:^|\/)(base44Client|useContextoVisual|usePermissions|UserContext|erpHttpSession|httpApiClient|use-toast|VisualizadorUniversalEntidadeV24|ExternalAppsHub)(?:\.[\w]+)?$/;
+    const hooks = /(?:^|\/)(base44Client|useContextoVisual|usePermissions|UserContext|AuthContext|erpHttpSession|httpApiClient|use-toast|VisualizadorUniversalEntidadeV24|ExternalAppsHub)(?:\.[\w]+)?$/;
     b.onResolve({ filter: hooks }, ({ path }) => ({ namespace: 'synthetic', path: ({
-      base44Client:'api',useContextoVisual:'context',usePermissions:'permissions',UserContext:'user',
+      base44Client:'api',useContextoVisual:'context',usePermissions:'permissions',UserContext:'user',AuthContext:'auth',
       erpHttpSession:'session',httpApiClient:'http','use-toast':'toast',VisualizadorUniversalEntidadeV24:'visualizer',
       ExternalAppsHub:'empty',
     })[path.split('/').pop().split('.')[0]] }));
