@@ -56,7 +56,7 @@
 ## 6. Lacunas Restantes
 1. Integração pela **Nuvem** das PRs abertas (em especial `#1116`, `#1124`–`#1126`, `#1137`, `#1139`, `#1167`–`#1169`, preferindo `#1167` sobre `#1107`).
 2. Definição do contrato oficial no backend para estado de "instalação nova" antes de ativar `EmpresaOnboardingGuard` no `Layout`.
-3. Publicação do pacote oficial pela **Nuvem** e conferência autenticada das rotas servidas na **VPS TESTE** pelo **HD** (`Grupo CPA`, `CPA`, `3Z` e perfil restrito).
+3. Publicação do pacote oficial pela **Nuvem** e conferência autenticada pelo **HD Externo** na homologação Windows em `D:\ERP-Zuccaro-Homologacao-Local`. Registrar na #1146 o SHA servido de API e web, saúde e resultado de login e leitura em duas sessões de empresas distintas. Verificar o escopo de `Grupo CPA`, `CPA`, `3Z` e perfil restrito conforme o roteiro aplicável.
 
 ## 7. Conferência da homologação Windows em 01/01/2027
 
