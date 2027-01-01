@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { buildPerfilDeleteBlock, buildPerfilSaveBlock, normalizeEmpresaIds, toggleGlobalPermissoesState, togglePermissaoState } from "./central-perfis-acesso/rbacScopeUtils";
+import { buildPerfilDeleteBlock, buildPerfilSaveBlock, normalizeEmpresaIds, toggleGlobalPermissoesState, togglePermissaoState, usuarioNoEscopo } from "./central-perfis-acesso/rbacScopeUtils";
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -443,16 +443,6 @@ export default function GerenciamentoAcessosCompleto() {
     ...normalizeEmpresaIds(usuario?.empresas_vinculadas),
   ]);
 
-  const usuarioNoEscopo = (usuario) => {
-    const empresasUsuario = empresasDoUsuario(usuario);
-    const grupoUsuario = usuario?.group_id || usuario?.grupo_id || usuario?.grupo_atual_id;
-    if (!contextoValido || (grupoUsuario && grupoUsuario !== grupoAtivoId)) return false;
-    if (contexto === 'empresa') return empresasUsuario.includes(empresaAtivaId);
-
-    const empresasGrupo = normalizeEmpresaIds(empresasDoGrupo);
-    return grupoUsuario === grupoAtivoId || empresasUsuario.some((id) => empresasGrupo.includes(id));
-  };
-
   // Queries
   const { data: perfis = [], isLoading: loadingPerfis } = useQuery({
     queryKey: ['perfis-acesso', scopeKey, perfilContextKey],
@@ -464,7 +454,10 @@ export default function GerenciamentoAcessosCompleto() {
     queryKey: ['usuarios', scopeKey, perfilContextKey],
     queryFn: async () => {
       const rows = await filterInContext('User', {}, 'full_name', 500);
-      return rows.filter(usuarioNoEscopo);
+      return rows.filter((usuario) => usuarioNoEscopo({
+        usuario, contexto, grupoAtivoId, empresaAtivaId,
+        empresasGrupoIds: normalizeEmpresaIds(empresasDoGrupo),
+      }));
     },
     enabled: contextoValido && podeVisualizarAcessos,
   });

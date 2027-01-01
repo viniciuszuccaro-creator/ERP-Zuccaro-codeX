@@ -23,27 +23,19 @@ export const perfilNoEscopo = ({ perfil, contexto, grupoAtivoId, empresaAtivaId,
 export const usuarioNoEscopo = ({ usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds = [] }) => {
   if (!usuario || !grupoAtivoId || (contexto !== "grupo" && !empresaAtivaId)) return false;
 
-  const vinculadas = normalizeEmpresaIds(usuario.empresas_vinculadas);
-  const temMarcacaoEscopo = Boolean(
-    usuario.group_id ||
-    usuario.grupo_id ||
-    usuario.grupo_atual_id ||
-    usuario.empresa_id ||
-    usuario.empresa_atual_id ||
-    vinculadas.length
-  );
+  const grupoUsuario = usuario.group_id || usuario.grupo_id || usuario.grupo_atual_id;
+  if (grupoUsuario && grupoUsuario !== grupoAtivoId) return false;
 
-  if (!temMarcacaoEscopo) return false;
+  const empresasUsuario = normalizeEmpresaIds([
+    usuario.empresa_id,
+    usuario.empresa_atual_id,
+    ...normalizeEmpresaIds(usuario.empresas_vinculadas),
+  ]);
   if (contexto === "grupo") {
-    return usuario.group_id === grupoAtivoId ||
-      usuario.grupo_id === grupoAtivoId ||
-      usuario.grupo_atual_id === grupoAtivoId ||
-      vinculadas.some((id) => empresasGrupoIds.includes(id));
+    return grupoUsuario === grupoAtivoId || empresasUsuario.some((id) => empresasGrupoIds.includes(id));
   }
 
-  return usuario.empresa_id === empresaAtivaId ||
-    usuario.empresa_atual_id === empresaAtivaId ||
-    vinculadas.includes(empresaAtivaId);
+  return empresasUsuario.includes(empresaAtivaId);
 };
 
 export const PERFIL_FORM_DEFAULT = {

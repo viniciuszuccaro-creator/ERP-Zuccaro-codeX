@@ -106,3 +106,13 @@ test('usuários exigem contexto válido e vínculo com a empresa selecionada', (
   assert.equal(usuarioNoEscopo({ ...escopo, usuario: { empresas_vinculadas: [{ empresa_id: 'A' }] } }), true);
   assert.equal(usuarioNoEscopo({ ...escopo, empresaAtivaId: undefined, usuario: { group_id: 'G' } }), false);
 });
+
+test('filtro RBAC preserva vínculo de empresa e rejeita grupo proprietário divergente', () => {
+  const grupo = { contexto: 'grupo', grupoAtivoId: 'G', empresasGrupoIds: ['A'] };
+  const empresa = { ...grupo, contexto: 'empresa', empresaAtivaId: 'A' };
+  assert.equal(usuarioNoEscopo({ ...grupo, usuario: { empresa_id: 'A' } }), true);
+  assert.equal(usuarioNoEscopo({ ...grupo, usuario: { id: 'sem-escopo' } }), false);
+  const divergente = { group_id: 'OUTRO', grupo_atual_id: 'G', empresa_id: 'A' };
+  assert.equal(usuarioNoEscopo({ ...grupo, usuario: divergente }), false);
+  assert.equal(usuarioNoEscopo({ ...empresa, usuario: divergente }), false);
+});

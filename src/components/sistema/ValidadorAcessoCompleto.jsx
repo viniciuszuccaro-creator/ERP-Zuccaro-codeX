@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { usuarioNoEscopo } from "./central-perfis-acesso/rbacScopeUtils";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import {
@@ -25,53 +25,45 @@ import { toast } from "sonner";
 
 export default function ValidadorAcessoCompleto() {
   const [validando, setValidando] = useState(false);
-  const [resultado, setResultado] = useState(null);
-  const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], filterInContext, createInContext } = useContextoVisual();
-  const { user } = usePermissions();
-  const scopeId = empresaAtual?.id || grupoAtual?.id || 'sem-contexto';
-  const contextoValido = scopeId !== 'sem-contexto';
-  const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
-    .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
-    .filter(Boolean);
+  const [validacao, setValidacao] = useState(null);
+  const { contextoCanonico, contextoValido, isLoading: carregandoContexto, empresasDoGrupo = [], filterInContext, createInContext } = useContextoVisual();
+  const { user, hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const { groupId, empresaId, scopeType: contexto } = contextoCanonico;
+  const scopeId = JSON.stringify([user?.id, groupId, empresaId, contexto]);
+  const podeConsultar = Boolean(user?.id) && contextoValido && !carregandoContexto && !carregandoPermissoes
+    && hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
+  const resultado = podeConsultar && validacao?.scopeId === scopeId ? validacao.dados : null;
 
-  const usuarioNoEscopo = (u) => {
-    if (!u) return false;
-    const vinculadas = normalizeEmpresaIds(u.empresas_vinculadas);
-    const temMarcacaoEscopo = u.group_id || u.grupo_id || u.grupo_atual_id || u.empresa_id || u.empresa_atual_id || vinculadas.length > 0;
-    if (!temMarcacaoEscopo) return true;
-    if (contexto === 'grupo') {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return u.group_id === grupoAtual?.id || u.grupo_id === grupoAtual?.id || u.grupo_atual_id === grupoAtual?.id || vinculadas.some((id) => empresasIds.includes(id));
-    }
-    return u.empresa_id === empresaAtual?.id || u.empresa_atual_id === empresaAtual?.id || vinculadas.includes(empresaAtual?.id);
+  const consultarLista = async (entidade, ordem) => {
+    const rows = await filterInContext(entidade, {}, ordem, 500);
+    if (!Array.isArray(rows)) throw new Error('A consulta de acesso retornou dados inválidos.');
+    return rows;
   };
 
-  const { data: perfis = [] } = useQuery({
-    queryKey: ['perfis-validacao', scopeId, contexto],
-    queryFn: () => filterInContext('PerfilAcesso', {}, '-updated_date', 500),
-    enabled: contextoValido,
+  const consultaPerfis = useQuery({
+    queryKey: ['perfis-validacao', scopeId],
+    queryFn: () => consultarLista('PerfilAcesso', '-updated_date'),
+    enabled: podeConsultar,
   });
 
-  const { data: usuarios = [] } = useQuery({
-    queryKey: ['usuarios-validacao', scopeId, contexto],
+  const consultaUsuarios = useQuery({
+    queryKey: ['usuarios-validacao', scopeId],
     queryFn: async () => {
-      const rows = await base44.entities.User.list();
-      return rows.filter(usuarioNoEscopo);
+      const rows = await consultarLista('User', 'full_name');
+      return rows.filter((usuario) => usuarioNoEscopo({
+        usuario, contexto, grupoAtivoId: groupId, empresaAtivaId: empresaId,
+        empresasGrupoIds: empresasDoGrupo.map((empresa) => empresa.id),
+      }));
     },
-    enabled: contextoValido,
+    enabled: podeConsultar,
   });
 
-  const { data: empresas = [] } = useQuery({
-    queryKey: ['empresas-validacao', scopeId, contexto],
-    queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
-    enabled: contextoValido,
-  });
+  const podeValidar = podeConsultar && consultaPerfis.isSuccess && consultaUsuarios.isSuccess;
+  const { data: perfis = [] } = consultaPerfis;
+  const { data: usuarios = [] } = consultaUsuarios;
 
   const executarValidacao = async () => {
-    if (!contextoValido) {
-      toast.error("Selecione um grupo ou empresa antes de validar.");
-      return;
-    }
+    if (!podeValidar || validando) return;
     setValidando(true);
     
     const validacoes = {
@@ -160,14 +152,14 @@ export default function ValidadorAcessoCompleto() {
       problemas
     };
 
-    setResultado(validacoes);
+    setValidacao({ scopeId, dados: validacoes });
     setValidando(false);
     try {
       await createInContext('AuditLog', {
         usuario: user?.full_name || user?.email || "Sistema",
         usuario_id: user?.id || null,
-        empresa_id: contexto === "grupo" ? null : empresaAtual?.id || null,
-        group_id: grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
+        empresa_id: empresaId || null,
+        group_id: groupId || null,
         acao: "Validacao",
         modulo: "Controle de Acesso",
         entidade: "ValidadorAcesso",
@@ -209,9 +201,12 @@ export default function ValidadorAcessoCompleto() {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6">
+          {podeConsultar && (consultaPerfis.isError || consultaUsuarios.isError) && (
+            <p role="alert">Não foi possível carregar os dados para validar os acessos.</p>
+          )}
           <Button
             onClick={executarValidacao}
-            disabled={validando || !contextoValido}
+            disabled={validando || !podeValidar}
             data-action="ValidadorAcesso.executar"
             className="w-full bg-purple-600 hover:bg-purple-700 h-12"
           >
