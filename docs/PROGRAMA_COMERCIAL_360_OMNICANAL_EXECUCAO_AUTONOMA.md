@@ -1436,3 +1436,16 @@ No ensaio da base `97535d996`, passaram 85 testes focados de navegação de
 Integrações, gateway do site CPA, catálogo, pedidos, pagamentos e contratos de
 marketplace. O ensaio usou dados sintéticos, sem contas externas conectadas.
 O CI geral da homologação e o recibo do Windows condicionam o pacote aplicável.
+
+### Ensaio do mesmo SKU entre Site CPA e Marketplace
+
+O teste de homologação sintética consulta o catálogo pelo fluxo existente do
+Site CPA e usa o SKU retornado na função existente de importação do marketplace.
+A prova compara o identificador do produto ERP nos dois canais. Passaram 86
+testes focados de navegação, site e marketplace. A sincronização local de
+marketplaces gera pedidos simulados, que a importação rejeita. Para homologar
+uma venda externa, é necessário um canal de teste autorizado que entregue um
+pedido real ao fluxo de importação, além da configuração do site CPA e do
+provedor de pagamento de homologação. O teste de SKU cobre mapeamento de produto.
+A disputa pela última unidade, a expedição e a conciliação externas aguardam
+o ensaio com os canais conectados.
