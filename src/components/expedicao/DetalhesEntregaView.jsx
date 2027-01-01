@@ -120,9 +120,13 @@ export default function DetalhesEntregaView({
         toast.error("Sem permissão para registrar ocorrência.");
         return;
       }
-      motivoOcorrencia = window.prompt("Informe o motivo da entrega frustrada:");
-      if (!String(motivoOcorrencia || '').trim()) {
+      motivoOcorrencia = (window.prompt("Informe o motivo da entrega frustrada:") ?? "").trim();
+      if (!motivoOcorrencia) {
         toast.error("Ocorrência exige motivo.");
+        return;
+      }
+      if (isHttpExpedicaoMode && motivoOcorrencia.length > 500) {
+        toast.error("O motivo da ocorrência deve ter até 500 caracteres.");
         return;
       }
     }
