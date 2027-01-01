@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import ts from 'typescript';
 import {createHttpApiClient} from '../src/api/httpApiClient.js';
 import {bankAnalysisInput,parseBankAnalysis} from '../src/components/financeiro/conciliacao/bankAnalysisPolicy.js';
-import {consolidation80Hunks,consolidation80Remainder} from './helpers/consolidation80Remainder.js';
+import {bankScopeAfter,consolidation80Hunks,consolidation80Remainder} from './helpers/consolidation80Remainder.js';
 
 const scope={groupId:'11111111-1111-4111-8111-111111111111',empresaId:'22222222-2222-4222-8222-222222222222',actorId:'33333333-3333-4333-8333-333333333333'};
 const accountId='44444444-4444-4444-8444-444444444444',movementId='55555555-5555-4555-8555-555555555555',batchId='66666666-6666-4666-8666-666666666666',operationId='77777777-7777-4777-8777-777777777777';
@@ -33,7 +33,7 @@ function fixture(){
 for(const path of Object.keys(consolidation80Hunks))test(path+': entire stage79 source retained outside exact stage80 hunks',()=>{
  const current=fs.readFileSync(path,'utf8');consolidation80Remainder(path,current);
  assert.throws(()=>consolidation80Remainder(path,current+'\n// unrelated'));
- const [after]=consolidation80Hunks[path].hunks[0];assert.throws(()=>consolidation80Remainder(path,current.replace(/\r\n/g,'\n').replace(after,'')));
+ const after=path.endsWith("/ConciliacaoBancaria.jsx")?bankScopeAfter:consolidation80Hunks[path].hunks[0][0];assert.throws(()=>consolidation80Remainder(path,current.replace(/\r\n/g,'\n').replace(after,'')));
 });
 test('IA input contains actual bounded evidence only; output cannot invent identities, signs or automatic writes',()=>{
  const evidence=bankAnalysisInput({scope,accountId,source,movements});

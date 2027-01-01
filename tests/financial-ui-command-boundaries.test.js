@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import ts from 'typescript';
 import { MutationObserver, QueryClient } from '@tanstack/react-query';
 import { financialUiBoundaryHunks, financialUiBoundaryRemainder } from './helpers/financialUiBoundaryRemainder.js';
-import {consolidation80Hunks} from './helpers/consolidation80Remainder.js';
+import {bankScopeAfter,consolidation80Hunks} from './helpers/consolidation80Remainder.js';
 
 const prefix = 'src/components/financeiro/';
 const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
@@ -29,7 +29,7 @@ for (const [name, expected] of Object.entries(before)) test(`${name}: complete s
   const restored = financialUiBoundaryRemainder(file, source);
   assert.equal(createHash('sha256').update(restored).digest('hex'), expected);
   const [historicCurrent, historicPrevious] = financialUiBoundaryHunks[file][0];
-  const [current,previous] = source.includes(historicCurrent) ? [historicCurrent,historicPrevious] : consolidation80Hunks[file].hunks[0];
+  const [current,previous] = source.includes(historicCurrent) ? [historicCurrent,historicPrevious] : name === "ConciliacaoBancaria" ? [bankScopeAfter, ""] : consolidation80Hunks[file].hunks[0];
   assert.throws(() => financialUiBoundaryRemainder(file, source.replace(current, previous)));
   assert.throws(() => financialUiBoundaryRemainder(file, source.replace(current, current + '\n' + current)));
   assert.notEqual(createHash('sha256').update(financialUiBoundaryRemainder(file, '// unrelated edit\n' + source)).digest('hex'), expected);

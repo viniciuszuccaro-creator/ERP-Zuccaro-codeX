@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,8 +31,29 @@ import ExtratoBancarioImportDialog from "./ExtratoBancarioImportDialog";
 
 export default function ConciliacaoBancaria({ windowMode = false }) {
   const { user } = useUser();
-  const { empresaAtual, grupoAtual } = useContextoVisual();
+  const contexto = useContextoVisual();
   const { hasPermission } = usePermissions();
+  const { groupId, empresaId, scopeType } = contexto.contextoCanonico;
+  const canReadSource = hasPermission('Financeiro','ContaBancariaEmpresa','visualizar')
+    && hasPermission('Financeiro','ContaBancariaEmpresa','dados-sensiveis.visualizar')
+    && hasPermission('Financeiro','conciliacao','visualizar')
+    && hasPermission('Financeiro','conciliacao','dados-sensiveis.visualizar');
+  const canReadMovements = canReadSource && hasPermission('Financeiro','Caixa','visualizar')
+    && hasPermission('Financeiro','Caixa','dados-sensiveis.visualizar');
+
+  if (contexto.isLoading) return <p role="status">Carregando conciliação bancária…</p>;
+  if (!user?.id || !contexto.contextoValido || !canReadSource) {
+    return <p role="status">Conciliação bancária indisponível no contexto atual.</p>;
+  }
+  const scopeKey = [user.id, groupId, empresaId, scopeType, canReadMovements];
+  return <ConciliacaoNoContexto key={JSON.stringify(scopeKey)} scopeKey={scopeKey}
+    contexto={contexto} user={user} hasPermission={hasPermission}
+    canReadSource={canReadSource} canReadMovements={canReadMovements} windowMode={windowMode} />;
+}
+
+function ConciliacaoNoContexto({ scopeKey, contexto, user, hasPermission, canReadSource, canReadMovements, windowMode }) {
+  const { empresaAtual, empresasDoGrupo, filterInContext } = contexto;
+  const { groupId } = contexto.contextoCanonico;
   const [sourceOpen, setSourceOpen] = useState(false);
   const [filtros, setFiltros] = useState({
     banco_id: "",
@@ -45,42 +65,27 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
   const [lancamentoSelecionado, setLancamentoSelecionado] = useState(null);
   const [movimentoParaConciliar, setMovimentoParaConciliar] = useState(null);
 
-  const { data: empresas = [] } = useQuery({
-    queryKey: ['empresas'],
-    queryFn: () => base44.entities.Empresa.list(),
-  });
-
+  const empresas = empresaAtual ? [empresaAtual] : empresasDoGrupo;
+  const criterios = empresaSelecionada ? { empresa_id: empresaSelecionada } : {};
   const { data: extratos = [] } = useQuery({
-    queryKey: ['extratos-bancarios', empresaSelecionada],
-    queryFn: () => empresaSelecionada 
-      ? base44.entities.ExtratoBancario.filter({ empresa_id: empresaSelecionada })
-      : base44.entities.ExtratoBancario.list('-data_movimento'),
+    queryKey: ['extratos-bancarios', ...scopeKey, empresaSelecionada],
+    queryFn: () => filterInContext('ExtratoBancario', criterios, '-data_movimento'),
   });
 
   const { data: conciliacoes = [] } = useQuery({
-    queryKey: ['conciliacoes-bancarias', empresaSelecionada],
-    queryFn: () => empresaSelecionada
-      ? base44.entities.ConciliacaoBancaria.filter({ empresa_id: empresaSelecionada })
-      : base44.entities.ConciliacaoBancaria.list('-created_date'),
+    queryKey: ['conciliacoes-bancarias', ...scopeKey, empresaSelecionada],
+    queryFn: () => filterInContext('ConciliacaoBancaria', criterios, '-created_date'),
   });
 
   const { data: movimentos = [] } = useQuery({
-    queryKey: ['caixa-movimentos', empresaSelecionada],
-    queryFn: () => empresaSelecionada
-      ? base44.entities.CaixaMovimento.filter({ empresa_id: empresaSelecionada })
-      : base44.entities.CaixaMovimento.list('-data_movimento'),
+    queryKey: ['caixa-movimentos', ...scopeKey, empresaSelecionada],
+    queryFn: () => filterInContext('CaixaMovimento', criterios, '-data_movimento'),
+    enabled: canReadMovements,
   });
 
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;
   const sourceScope = typeof groupId === 'string' && typeof empresaAtual?.id === 'string' && typeof user?.id === 'string'
     && (!empresaSelecionada || empresaSelecionada === empresaAtual.id)
     ? {groupId, empresaId:empresaAtual.id, actorId:user.id} : null;
-  const canReadSource = hasPermission('Financeiro','ContaBancariaEmpresa','visualizar')
-    && hasPermission('Financeiro','ContaBancariaEmpresa','dados-sensiveis.visualizar')
-    && hasPermission('Financeiro','conciliacao','visualizar')
-    && hasPermission('Financeiro','conciliacao','dados-sensiveis.visualizar');
-  const canReadMovements = canReadSource && hasPermission('Financeiro','Caixa','visualizar')
-    && hasPermission('Financeiro','Caixa','dados-sensiveis.visualizar');
 
   const extratosPendentes = extratos.filter(e => !e.conciliado);
   const extratosConciliados = extratos.filter(e => e.conciliado);
