@@ -11,3 +11,29 @@ export function perfilNoContextoDeEscrita(perfil, { groupId, empresaId, contexto
 }
 
 export const perfilNoContextoDeExclusao = perfilNoContextoDeEscrita;
+
+/** @param {Record<string, unknown>} perfil
+ * @param {{ groupId?: unknown, empresaId?: unknown, contexto?: string }} scope
+ */
+export function prepararEscopoNovoPerfil(perfil, { groupId, empresaId, contexto }) {
+  const grupoAtivo = normalizeIdentifier(groupId);
+  const empresaAtiva = contexto === 'grupo' ? null : normalizeIdentifier(empresaId);
+  if (!grupoAtivo || (contexto !== 'grupo' && !empresaAtiva)) {
+    throw new Error('Selecione um contexto válido antes de criar o perfil.');
+  }
+
+  const gruposInformados = [perfil.group_id, perfil.grupo_id, perfil.grupo_empresarial_id]
+    .map(normalizeIdentifier).filter(Boolean);
+  const empresaInformada = normalizeIdentifier(perfil.empresa_id);
+  if (gruposInformados.some((grupo) => grupo !== grupoAtivo)
+    || (empresaInformada && empresaInformada !== empresaAtiva)) {
+    throw new Error('O destino do perfil deve corresponder ao contexto ativo.');
+  }
+
+  return {
+    ...perfil,
+    group_id: grupoAtivo,
+    grupo_id: grupoAtivo,
+    empresa_id: empresaAtiva || null,
+  };
+}

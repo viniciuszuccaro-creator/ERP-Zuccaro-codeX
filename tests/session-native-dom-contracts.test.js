@@ -14,7 +14,7 @@ import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemai
 import {financialUiBoundaryRemainder} from './helpers/financialUiBoundaryRemainder.js';
 
 const hashes = [
-  ['src/api/localBase44Client.js','c5022fc6c0d65d279c243230649fb9414de8990b1b5cf1f7fb26ce7c272cc427'],
+  ['src/api/localBase44Client.js','89b1091692a04e33e0ea4c311b57d7facd7499066ff5687896027e09224e0cf8'],
   ['src/components/crm/crmFormSubmission.js','41b4092ed7321ec1e1aad4d1d2b76ae094426ef5392a3fdb3aeaa164503b2d3f'],
   ['src/components/expedicao/EnvioMensagemAutomatica.jsx','f77697326d67d533d9f6f20c1893694da0f7f7f814a00992ef74de2c7a57ed91'],
   ['src/components/expedicao/painel-logistico/DriverChat.jsx','3d3fc9c650c1285b30305559753a851da0cff19744d811c9f913f0ee94d18ac2'],

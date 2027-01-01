@@ -1,3 +1,4 @@
+import { prepararEscopoNovoPerfil } from "../components/sistema/central-perfis-acesso/perfilExclusaoScope.js";
 import { normalizeInvitationEmail } from "../../base44/functions/_lib/security/guardCallPolicy/invitationEmail.js";
 import {
   buildMultiempresaReadFilter,
@@ -2223,6 +2224,9 @@ const createEntityApi = (entityName) => ({
     const db = loadDb();
     const records = getEntityStore(db, entityName);
     let scoped = stampRecordContext(entityName, data);
+    if (entityName === 'PerfilAcesso') {
+      scoped = prepararEscopoNovoPerfil(scoped, getCurrentContext());
+    }
     if (entityName === 'Fornecedor') {
       const { groupId: currentGroupId } = getCurrentContext();
       assertFornecedorScope({

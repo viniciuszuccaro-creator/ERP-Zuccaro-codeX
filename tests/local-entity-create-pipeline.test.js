@@ -70,3 +70,20 @@ test('create pipeline stops immediately when a policy reuses an idempotent recor
   assert.deepEqual(result, { reuse: { id: 'expedicao-existing' } });
   assert.deepEqual(calls, ['ordem', 'compras', 'expedicao']);
 });
+
+test('criação local de perfil deriva propriedade do contexto e rejeita destinos divergentes', async () => {
+  const { prepararEscopoNovoPerfil } = await import('../src/components/sistema/central-perfis-acesso/perfilExclusaoScope.js');
+  const empresa = { groupId: 'g', empresaId: 'a', contexto: 'empresa' };
+  const grupo = { ...empresa, contexto: 'grupo' };
+  assert.deepEqual(prepararEscopoNovoPerfil({ nome: 'Perfil' }, empresa), {
+    nome: 'Perfil', group_id: 'g', grupo_id: 'g', empresa_id: 'a',
+  });
+  assert.deepEqual(prepararEscopoNovoPerfil({}, grupo), {
+    group_id: 'g', grupo_id: 'g', empresa_id: null,
+  });
+  for (const data of [{ group_id: 'outro' }, { group_id: 'g', grupo_id: 'outro' }, { empresa_id: 'b' }]) {
+    assert.throws(() => prepararEscopoNovoPerfil(data, empresa), /destino/);
+  }
+  assert.throws(() => prepararEscopoNovoPerfil({ empresa_id: 'a' }, grupo), /destino/);
+  assert.throws(() => prepararEscopoNovoPerfil({}, { ...empresa, empresaId: null }), /contexto válido/);
+});
