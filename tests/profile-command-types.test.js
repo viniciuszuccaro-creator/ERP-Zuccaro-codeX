@@ -11,7 +11,7 @@ const utils='src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 const central='src/components/sistema/CentralPerfisAcesso.jsx';
 for(const [file,hash] of [
   [utils,'f2a8862bf0b986411f7987164f3d2cdcc366b9592736b2d13c434f81035a0525'],
-  [central,'0ad76eeba940a6c4371357623449a32201eb618253c7df98a126c2ce1e7b4b48'],
+  [central,'4d8e557142dc53b98f318a3e9ed8a5b5a445b1608e0fce5f4005e226bd193788'],
 ])test(`${file}: executable runtime matches the reviewed revision`,()=>{
   const emitted=ts.transpileModule(producerPresentationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
@@ -272,4 +272,15 @@ test('edição de acesso exige confirmação do usuário antes de auditar sucess
   assert.equal(audits, 0);
   assert.deepEqual(await run({ id: 'user-a' }), { id: 'user-a' });
   assert.equal(audits, 1);
+});
+
+test('save rejects missing or mismatched profile confirmations before auditing', async () => {
+  for (const override of [
+    { createInContext: async () => null },
+    { perfilAberto: { id: 'synthetic-profile' }, updateInContext: async () => ({ id: 'other-profile' }) },
+  ]) {
+    const { bindings, audits } = deps(override);
+    await assert.rejects(bind(bindings)({ nome_perfil: 'Synthetic' }), /não confirmou/);
+    assert.equal(audits.length, 0);
+  }
 });

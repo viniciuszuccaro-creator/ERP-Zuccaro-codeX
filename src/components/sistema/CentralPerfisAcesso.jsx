@@ -79,7 +79,12 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
     }
   };
 
+  const salvamentoPendente = React.useRef(false);
+  const revisaoPerfil = React.useRef(0);
+  React.useLayoutEffect(() => () => { revisaoPerfil.current += 1; }, [scopeKey, perfilAberto, podeCriarPerfil, podeEditarPerfil]);
+
   const salvarPerfilMutation = useMutation({
+    onMutate: () => revisaoPerfil.current,
     mutationFn: async (/** @type {import('./central-perfis-acesso/rbacScopeUtils').PerfilFormInput} */ data) => {
       const perfilId = perfilAberto?.id;
       const criando = !perfilId || perfilAberto?.novo;
@@ -109,6 +114,10 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
         ? await createInContext('PerfilAcesso', payload)
         : await updateInContext('PerfilAcesso', perfilId, payload);
 
+      if (!resultado?.id || (!criando && resultado.id !== perfilId)) {
+        throw new Error("O servidor não confirmou o perfil salvo.");
+      }
+
       await auditarPerfil({
         acao: criando ? 'Criacao' : 'Edicao',
         descricao: criando ? 'Perfil RBAC criado com escopo multiempresa.' : 'Perfil RBAC atualizado com escopo multiempresa.',
@@ -123,13 +132,18 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
 
       return resultado;
     },
-    onSuccess: () => {
+    onSuccess: (_resultado, _dados, revisao) => {
       queryClient.invalidateQueries({ queryKey: ['perfis-acesso', scopeKey] });
+      if (revisao !== revisaoPerfil.current) return;
       const foiCriacao = perfilAberto?.novo;
       toast.success(foiCriacao ? "Perfil criado com sucesso!" : "Perfil atualizado com sucesso!");
-      setTimeout(() => { setPerfilAberto(null); resetForm(); }, 300);
+      setPerfilAberto(null);
+      resetForm();
     },
-    onError: (error) => toast.error("Erro ao salvar: " + error.message),
+    onSettled: () => { salvamentoPendente.current = false; },
+    onError: (error, _dados, revisao) => {
+      if (revisao === revisaoPerfil.current) toast.error("Erro ao salvar: " + error.message);
+    },
   });
 
   const excluirPerfilMutation = useMutation({
@@ -337,7 +351,9 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
           <div className="flex-1 overflow-auto p-4">
             <form onSubmit={(e) => {
               e.preventDefault();
+              if (salvamentoPendente.current) return;
               if (!formPerfil.nome_perfil) { toast.error("Nome é obrigatório"); return; }
+              salvamentoPendente.current = true;
               salvarPerfilMutation.mutate(buildPerfilFormSubmitPayload({
                 formPerfil,
                 grupoAtivoId,
