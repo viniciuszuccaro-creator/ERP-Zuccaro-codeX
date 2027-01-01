@@ -1,13 +1,10 @@
-/**
- * Recuperação: ChatbotAtendimento existia em pages.config sem entrada no Layout.
- * Fonte: página canônica + Hub complementar (matriz keep both).
- */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const page = readFileSync('src/pages/ChatbotAtendimento.jsx', 'utf8');
 const layout = readFileSync('src/Layout.jsx', 'utf8');
+const hub = readFileSync('src/pages/HubAtendimento.jsx', 'utf8');
 const pagesConfig = readFileSync('src/pages.config.js', 'utf8');
 
 test('recuperação: ChatbotAtendimento permanece rota registrada', () => {
@@ -15,10 +12,11 @@ test('recuperação: ChatbotAtendimento permanece rota registrada', () => {
   assert.match(pagesConfig, /"ChatbotAtendimento": ChatbotAtendimento/);
 });
 
-test('recuperação: Layout reconecta menu ao ChatbotAtendimento', () => {
-  assert.match(layout, /createPageUrl\("ChatbotAtendimento"\)/);
-  assert.match(layout, /Chatbot de Atendimento/);
-  assert.match(layout, /ChatbotAtendimento:\s*'CRM'/);
+test('menu e rota legada convergem para o Hub com a aba Bot & Intents', () => {
+  assert.match(layout, /createPageUrl\("HubAtendimento"\)/);
+  assert.doesNotMatch(layout, /createPageUrl\("ChatbotAtendimento"\)/);
+  assert.match(page, /<HubAtendimento \{\.\.\.props\} initialTab="bot-intents"/);
+  assert.match(hub, /abaAtiva === "bot-intents"[^\n]+<ChatbotIntentsSimulator\s*\/>/);
 });
 
 test('recuperação: página com ProtectedSection CRM/Atendimento', () => {
@@ -31,5 +29,6 @@ test('recuperação: página com ProtectedSection CRM/Atendimento', () => {
 
 test('troca de grupo ou empresa desmonta o atendimento anterior e separa o histórico', () => {
   assert.match(page, /<ChatbotAtendimentoContent\s+key=\{JSON\.stringify\(\[groupId, empresaId\]\)\}/);
-  assert.match(page, /queryKey: \['chatbot-interacoes', sessaoAtual, empresaId, groupId\]/);
+  assert.match(page, /const scopeId = empresaId \|\| groupId/);
+  assert.match(page, /queryKey: \['chatbot-interacoes', sessaoAtual, scopeId, groupId\]/);
 });

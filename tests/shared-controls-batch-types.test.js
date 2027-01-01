@@ -19,7 +19,17 @@ const emit = source => ts.transpileModule(source, {compilerOptions:{target:ts.Sc
   module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
 for (const [file,hash] of Object.entries(hashes)) test(`${file}: full executable remains byte-identical to stage20`, () => {
   let source = fs.readFileSync(file, 'utf8');
+  if (file === 'src/components/ui/sheet.jsx') {
+    for (const prefix of ['fixed inset-0 ', 'fixed ']) {
+      const layer = prefix + 'z-[9999999999]';
+      assert.equal(source.split(layer).length, 2, layer);
+      source = source.replace(layer, prefix + 'z-50');
+    }
+  }
   if (file === 'src/components/ui/context-menu.jsx') {
+    const layer = 'z-[9999999999] min-w-[8rem]';
+    assert.equal(source.split(layer).length, 3, layer);
+    source = source.replaceAll(layer, 'z-50 min-w-[8rem]');
     for (const icon of ['ChevronRight className="ml-auto h-4 w-4"', 'Check className="h-4 w-4"', 'Circle className="h-4 w-4 fill-current"']) {
       const decorative = `<${icon} aria-hidden />`;
       assert.equal(source.split(decorative).length - 1, 1, decorative);

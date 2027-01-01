@@ -268,5 +268,5 @@ test('Novo pedido fica restrito à Central de Vendas, inclusive no detalhe avuls
   assert.ok(cliente.includes("const canCreatePedido=viaCentralVendas&&!permissionsLoading&&hasPermission('Comercial','pedido','criar')&&hasPermission('Comercial','pedido','visualizar')"));
   assert.ok(cliente.includes("if(kind==='pedido'&&!canCreatePedido)return;"));
   assert.equal(pedido.match(/onClick=\{openCreate\}/g)?.length, 1);
-  assert.ok(pedido.split('\n').some(line => line.includes('{centralLayout&&') && line.includes('{canCreate&&<Button onClick={openCreate}')));
+  assert.ok(pedido.split('\n').some(line => line.includes('{centralLayout&&') && line.includes('{canCreate&&<Button type="button" onClick={openCreate}')));
 });

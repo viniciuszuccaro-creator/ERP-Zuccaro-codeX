@@ -89,7 +89,14 @@ const hubReadStateHunks = [
 for(const [file,hash] of Object.entries(hashes))test(`${file}: unchanged executable except two exact query-filter conversions`,()=>{
   let source = portalNotificationRemainder(file, fs.readFileSync(file, 'utf8'));
   if (file === 'src/pages/HubAtendimento.jsx') {
-    for (const [current, prior] of hubReadStateHunks) {
+    // Alterações intencionais da consolidação do Chatbot no Hub (#1282).
+    const chatbotHubHunks = [
+      ["const ChatbotIntentsSimulator = React.lazy(() =>\n  import(\"@/pages/ChatbotAtendimento\").then((m) => ({ default: m.ChatbotIntentsSimulator }))\n);\n", ""],
+      ["export default function HubAtendimento({ initialTab = \"atendimento\" } = {}) {\n  const [abaAtiva, setAbaAtiva] = useState(initialTab);\n", "export default function HubAtendimento() {\n  const [abaAtiva, setAbaAtiva] = useState(\"atendimento\");\n"],
+      ["            <Button\n              variant={abaAtiva === \"bot-intents\" ? \"default\" : \"outline\"}\n              onClick={() => setAbaAtiva(\"bot-intents\")}\n              size=\"sm\"\n              className={abaAtiva === \"bot-intents\" ? \"bg-indigo-600\" : \"\"}\n            >\n              <Bot className=\"w-4 h-4 lg:mr-2\" />\n              <span className=\"hidden lg:inline\">Bot & Intents</span>\n            </Button>\n", ""],
+      ["        {abaAtiva === \"bot-intents\" && (<Suspense fallback={<div className=\"h-40 rounded-md bg-slate-100 animate-pulse\" />}><ChatbotIntentsSimulator /></Suspense>)}\n", ""],
+    ];
+    for (const [current, prior] of [...hubReadStateHunks, ...chatbotHubHunks]) {
       assert.equal(source.split(current).length, 2);
       source = source.replace(current, () => prior);
     }
