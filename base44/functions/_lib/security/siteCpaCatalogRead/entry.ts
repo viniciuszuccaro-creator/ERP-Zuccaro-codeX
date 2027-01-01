@@ -144,9 +144,17 @@ const resolveSpecifications = (product) => Object.fromEntries(
 );
 
 export const resolveSiteCpaAvailableStock = (product) => {
-  const onHand = numberOrNull(product?.estoque_atual);
-  const reserved = numberOrNull(product?.estoque_reservado ?? product?.quantidade_reservada);
-  const explicit = numberOrNull(product?.estoque_disponivel);
+  const rawOnHand = product?.estoque_atual;
+  const rawReserved = product?.estoque_reservado ?? product?.quantidade_reservada;
+  const rawExplicit = product?.estoque_disponivel;
+  const onHand = numberOrNull(rawOnHand);
+  const reserved = numberOrNull(rawReserved);
+  const explicit = numberOrNull(rawExplicit);
+  if (
+    (rawOnHand != null && onHand === null)
+    || (rawReserved != null && reserved === null)
+    || (rawExplicit != null && explicit === null)
+  ) return null;
   const net = onHand === null ? null : onHand - Math.max(0, reserved ?? 0);
   if (net === null) return explicit;
   return explicit === null ? net : Math.min(explicit, net);

@@ -35,5 +35,10 @@ test('limite legado permanece limitado e dados inválidos não viram estoque', (
   assert.throws(() => normalizeCatalogFilters({ data: { q: 'x'.repeat(121) } }), { status: 400 });
   assert.equal(resolveSiteCpaAvailableStock({ estoque_atual: true }), null);
   assert.equal(resolveSiteCpaAvailableStock({ estoque_disponivel: '   ' }), null);
+  assert.equal(resolveSiteCpaAvailableStock({ estoque_atual: 12, estoque_reservado: ' ' }), null);
+  assert.equal(resolveSiteCpaAvailableStock({ estoque_atual: 12, quantidade_reservada: false }), null);
+  assert.equal(resolveSiteCpaAvailableStock({ estoque_atual: true, estoque_disponivel: 12 }), null);
+  assert.equal(resolveSiteCpaAvailableStock({ estoque_atual: 12, estoque_disponivel: 'erro' }), null);
+  assert.equal(resolveSiteCpaAvailableStock({ estoque_disponivel: '12' }), 12);
   assert.equal(resolveSiteCpaAvailableStock({ estoque_atual: '12', estoque_reservado: '3' }), 9);
 });
