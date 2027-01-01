@@ -1,8 +1,8 @@
-import { AppError } from '../api/errors.js';
 import type { DbClient, DbQueryExecutor } from '../db/client.js';
 import {
   entregaStatusToLabel,
   sortedEntregasKey,
+  assertRomaneioRetryMatches,
   sumQty,
   type Entrega,
   type EntregaCreate,
@@ -425,9 +425,7 @@ export class PostgresExpedicaoRepository implements ExpedicaoRepository {
       if (data.idempotency_key) {
         const byIdem = await this.getRomaneioByIdempotency(scope, data.idempotency_key, query);
         if (byIdem) {
-          if (byIdem.entregas_key !== key) {
-            throw new AppError(409, 'ROMANEIO_IDEMPOTENCY_CONFLICT', 'Idempotency key belongs to another set of deliveries');
-          }
+          assertRomaneioRetryMatches(byIdem, key, data.despachar);
           return byIdem;
         }
       }

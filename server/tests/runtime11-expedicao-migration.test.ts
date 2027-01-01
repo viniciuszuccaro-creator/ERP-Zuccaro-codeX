@@ -8,7 +8,7 @@ import { PostgresExpedicaoRepository } from '../src/repositories/postgresExpedic
 
 test('repositório de romaneio revalida a chave sob bloqueio antes de gravar', async () => {
   const scope = { groupId: 'grupo', empresaId: 'empresa' };
-  const existente = { id: 'romaneio', entregas_key: 'entrega-a' } as Romaneio;
+  const existente = { id: 'romaneio', entregas_key: 'entrega-a', data_saida: null } as Romaneio;
   const chamadas: string[] = [];
   const executor = {
     query: async (sql: string) => {
@@ -25,7 +25,7 @@ test('repositório de romaneio revalida a chave sob bloqueio antes de gravar', a
   const data = {
     confirmed: true as const, motorista_nome: 'Motorista', veiculo: 'Veículo', placa: 'ABC1D23',
     checklist_saida: { documentos_ok: true, veiculo_ok: true, carga_conferida: true, combustivel_ok: true },
-    entregas_ids: ['entrega-b'], entregas_key: 'entrega-b', idempotency_key: 'chave-romaneio',
+    entregas_ids: ['entrega-b'], entregas_key: 'entrega-b', idempotency_key: 'chave-romaneio', despachar: false,
   };
   await assert.rejects(
     () => repo.createRomaneio(scope, data, 'operador', executor),

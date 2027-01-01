@@ -15,6 +15,7 @@ import {
   reservedEstoquePort,
   reservedPedidoPort,
   romaneioCreateSchema,
+  assertRomaneioRetryMatches,
   separacaoConcluirSchema,
   sortedEntregasKey,
   type DevolucaoInput,
@@ -363,9 +364,7 @@ export class ExpedicaoService {
         if (data.idempotency_key) {
           const byIdem = await this.repo.getRomaneioByIdempotency(scope, data.idempotency_key, executor);
           if (byIdem) {
-            if (byIdem.entregas_key !== entregasKey) {
-              throw new AppError(409, 'ROMANEIO_IDEMPOTENCY_CONFLICT', 'Idempotency key belongs to another set of deliveries');
-            }
+            assertRomaneioRetryMatches(byIdem, entregasKey, data.despachar);
             return byIdem;
           }
         }

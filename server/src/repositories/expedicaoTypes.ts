@@ -318,6 +318,12 @@ export function sumQty(values: string[]): string {
   return formatQtyMicros(values.reduce((total,value)=>total+quantityMicros(value),0n));
 }
 
+export function assertRomaneioRetryMatches(romaneio: Romaneio, entregasKey: string, despachar: boolean): void {
+  if (romaneio.entregas_key !== entregasKey || Boolean(romaneio.data_saida) !== despachar) {
+    throw new AppError(409, 'ROMANEIO_IDEMPOTENCY_CONFLICT', 'Idempotency key belongs to another manifest request');
+  }
+}
+
 export interface ExpedicaoRepository {
   withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>): Promise<T>;
   createEntrega(scope: ExpedicaoScope, data: EntregaCreate, actorId: string, executor?: DbQueryExecutor): Promise<Entrega>;

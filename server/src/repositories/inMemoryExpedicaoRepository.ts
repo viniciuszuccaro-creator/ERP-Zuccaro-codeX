@@ -3,6 +3,7 @@ import type { DbQueryExecutor } from '../db/client.js';
 import {
   entregaStatusToLabel,
   sortedEntregasKey,
+  assertRomaneioRetryMatches,
   sumQty,
   type Entrega,
   type EntregaCreate,
@@ -261,7 +262,10 @@ export class InMemoryExpedicaoRepository implements ExpedicaoRepository {
   async createRomaneio(scope: ExpedicaoScope, data: RomaneioCreate & { entregas_key: string }, actorId: string): Promise<Romaneio> {
     if (data.idempotency_key) {
       const byIdem = await this.getRomaneioByIdempotency(scope, data.idempotency_key);
-      if (byIdem) return byIdem;
+      if (byIdem) {
+        assertRomaneioRetryMatches(byIdem, data.entregas_key || sortedEntregasKey(data.entregas_ids), data.despachar);
+        return byIdem;
+      }
     }
     const byKey = await this.getRomaneioByEntregasKey(scope, data.entregas_key);
     if (byKey && byKey.status !== 'CANCELADO') return byKey;
