@@ -197,6 +197,9 @@ test('gravação local aceita novo perfil ativo somente no grupo e empresa autor
   for (const id of ['inativo', 'empresa-externa', 'grupo-externo', 'inexistente']) {
     assert.throws(() => run('User', deps, { perfil_acesso_id: id }, before), /perfil ativo disponível/);
   }
+  const nameOnly = { perfil_acesso_nome: 'Ignorado' };
+  assert.equal(run('User', deps, nameOnly, before).payload.perfil_acesso_nome, 'Legado');
+  assert.equal(run('User', deps, nameOnly, { ...before, perfil_acesso_id: null }).payload.perfil_acesso_nome, null);
   const saved = run('User', deps, { perfil_acesso_id: 'grupo', perfil_acesso_nome: 'Ignorado' }, before);
   assert.equal(saved.payload.perfil_acesso_nome, 'Comercial');
   assert.equal(run('User', deps, { perfil_acesso_id: 'legado' }, before).payload.perfil_acesso_nome, 'Legado');
