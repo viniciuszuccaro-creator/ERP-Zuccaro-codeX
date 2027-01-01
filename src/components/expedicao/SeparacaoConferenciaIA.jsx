@@ -596,7 +596,10 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
 
     toast({
       title: "Rota otimizada",
-      description: `${resultado.distancia_total_m || 0}m - ${resultado.tempo_estimado_min || 0} min estimados`
+      description: [
+        resultado.distancia_total_m == null ? "Distância indisponível" : `${resultado.distancia_total_m} m`,
+        resultado.tempo_estimado_min == null ? "Tempo indisponível" : `${resultado.tempo_estimado_min} min estimados`
+      ].join(" · ")
     });
   };
 
@@ -800,7 +803,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
                       <div className="font-medium">{sanitizeText(item.produto)}</div>
                       <div className="text-sm text-slate-600">{sanitizeText(item.localizacao)}</div>
                     </div>
-                    <div className="text-sm text-slate-500">{item.distancia_estimada_m}m</div>
+                    <div className="text-sm text-slate-500">{item.distancia_estimada_m == null ? "Distância indisponível" : `${item.distancia_estimada_m} m`}</div>
                   </div>
                 ))}
               </div>
