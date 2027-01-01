@@ -108,7 +108,7 @@ const message = (error) => {
   return error?.message || 'Não foi possível concluir a operação.';
 };
 
-export default function PedidoCanonicoPanel({ groupId, empresaId, actorId, actorEmail, sessionToken=undefined, hasPermission, filterInContext, windowMode=false, empresaAtual=null, empresas=[], initialSelectedId=null, reopenRequestId=null, initialCreateClienteEmpresaId=null, createRequestId=null, centralLayout=false, centralSituacao=null, centralSearch='', centralPeriodo='todos', centralResponsavel='', onNavigate=null, onSelectEmpresaResponsavel=null, selectionEpoch=0, onCentralSelect=null, selectedCentralId=null, onFinanceiroSnapshotChange=null, onDetailClosed=null, detailOnly=false }) {
+export default function PedidoCanonicoPanel({ groupId, empresaId, actorId, actorEmail, sessionToken=undefined, hasPermission, filterInContext, windowMode=false, empresaAtual=null, empresas=[], initialSelectedId=null, reopenRequestId=null, initialCreateClienteEmpresaId=null, createRequestId=null, centralLayout=false, centralSituacao=null, centralSearch='', centralPeriodo='todos', centralResponsavel='', onNavigate=null, onSelectEmpresaResponsavel=null, selectionEpoch=0, onCentralSelect=null, selectedCentralId=null, onFinanceiroSnapshotChange=null, onDetailClosed=null, detailOnly=false, centralShowFilters=true, onRegisterCentralActions=null }) {
   const queryClient=useQueryClient();
   const detailGate=useRef(createPedidoDetailGate());
   const listScrollRef=useRef(null);
@@ -527,11 +527,70 @@ export default function PedidoCanonicoPanel({ groupId, empresaId, actorId, actor
     if (!id) return null;
     return empresaLabelById.get(id) || empresaAtual?.nome_fantasia || id;
   };
+  const centralActionsSnapshotRef = useRef(null);
+  const centralSummaryKey = useMemo(() => {
+    if (!canView) return 'denied';
+    const rawList = list.data?.data || [];
+    const metaTotal = list.data?.meta?.total ?? rawList.length;
+    return JSON.stringify([
+      metaTotal,
+      rawList.length,
+      ready,
+      canCreate,
+      canPrint,
+      canShare,
+      canTransition,
+      busy,
+      list.isLoading,
+      selected?.id || selectedCentralId || null,
+      selected?.status || null,
+      centralSituacao || null,
+    ]);
+  }, [canView, list.data?.meta?.total, list.data?.data, ready, canCreate, canPrint, canShare, canTransition, busy, list.isLoading, selected?.id, selected?.status, selectedCentralId, centralSituacao]);
+  useEffect(() => {
+    if (!canView || typeof onRegisterCentralActions !== 'function' || !centralActionsSnapshotRef.current) return;
+    onRegisterCentralActions(centralActionsSnapshotRef.current);
+  }, [canView, onRegisterCentralActions, centralSummaryKey]);
+
   if(!canView)return <div className="w-full h-full flex items-center justify-center p-6"><Alert className="max-w-lg"><AlertCircle className="h-4 w-4"/><AlertDescription>Acesso negado aos Pedidos.</AlertDescription></Alert></div>;
   const rawRows=list.data?.data||[];const rows=rawRows.filter((row)=>(!centralPeriodo||centralPeriodo==='todos'||matchesCentralPeriodFilter(row,centralPeriodo))&&(!centralResponsavel||matchesCentralResponsavelFilter(row,centralResponsavel)));const meta=list.data?.meta||{total:0};let totals={subtotal:'0',desconto:'0',total:'0'};try{totals=calculatePedidoTotals(form.itens);}catch{totals={subtotal:'0',desconto:'0',total:'0'};}
+  const selectedForCentral = selected || (selectedCentralId ? rows.find((r) => r.id === selectedCentralId) : null);
+  centralActionsSnapshotRef.current = {
+    kind: 'pedido',
+    openCreate,
+    openDetailSelected: () => { if (selectedForCentral) void show(selectedForCentral); },
+    openEditSelected: () => { if (selectedForCentral) void openEdit(selectedForCentral); },
+    imprimir: () => { if (selectedForCentral) printPedidoPdf(); },
+    enviar: (canal) => { if (selectedForCentral) void preparePedidoShare(canal); },
+    cancelar: () => { if (selectedForCentral) requestCancel(selectedForCentral); },
+    avancarStatus: () => { if (selectedForCentral) requestTransition(selectedForCentral); },
+    refetch: () => list.refetch(),
+    summary: {
+      total: meta?.total ?? rows.length,
+      count: rows.length,
+      contextReady: ready,
+      canCreate,
+      canPrint,
+      canShare,
+      canEditSelected: Boolean(selectedForCentral && canEdit(selectedForCentral)),
+      canCancelSelected: Boolean(selectedForCentral && canCancel(selectedForCentral)),
+      canTransitionSelected: Boolean(selectedForCentral && canTransition && nextPedidoStatus(selectedForCentral)),
+      isLoading: list.isLoading,
+      submitting: busy,
+      selectedId: selectedForCentral?.id || null,
+      selectedStatus: selectedForCentral?.status || null,
+    },
+  };
+  const centralPedidoTitle = centralSituacao === 'PRODUCAO' ? 'Pedidos em Produção'
+    : centralSituacao === 'ENTREGA' ? 'Pedidos para Entrega'
+    : centralSituacao === 'RETIRA' ? 'Pedidos para Retira'
+    : centralSituacao === 'ENTREGUES' ? 'Pedidos Entregues'
+    : centralSituacao === 'FINALIZADOS' ? 'Pedidos Finalizados'
+    : centralSituacao === 'CANCELADOS' ? 'Pedidos Cancelados'
+    : 'Pedidos';
   return <div className={`w-full h-full flex flex-col ${centralLayout?'bg-transparent p-0':`bg-slate-50 ${windowMode?'p-3':'p-4'}`}`} data-permission="Comercial.pedido.visualizar" data-central-layout={centralLayout?'versao6':undefined}>
     {!detailOnly && !centralLayout && <div className="flex flex-wrap items-center justify-between gap-3 mb-3"><div><h2 className="text-xl font-semibold">Pedidos</h2><p className="text-sm text-slate-500">Operação comercial da empresa ativa</p></div></div>}
-    {centralLayout&& !detailOnly && <div className="flex flex-wrap items-center justify-end gap-2 mb-2">{selected&&<Button type="button" size="sm" variant="outline" data-action="central360-abrir-detalhe-pedido" onClick={()=>{void show(selected);}}><Eye className="w-4 h-4 mr-1.5"/>Abrir detalhe</Button>}{canCreate&&<Button type="button" onClick={openCreate} disabled={!ready||busy} title={!empresaId ? 'Selecione uma empresa específica no filtro acima para criar Pedido' : undefined} className="bg-sky-700 hover:bg-sky-800" data-action="central360-novo-pedido"><Plus className="w-4 h-4 mr-2"/>Novo pedido</Button>}</div>}
+    {centralLayout&& !detailOnly && <div className="flex flex-wrap items-center justify-between gap-2 mb-2"><h3 className="text-sm font-semibold text-sky-950 truncate">{centralPedidoTitle} ({meta?.total ?? rows.length})</h3><div className="flex flex-wrap items-center justify-end gap-2">{selectedForCentral&&<Button type="button" size="sm" variant="outline" data-action="central360-abrir-detalhe-pedido" onClick={()=>{void show(selectedForCentral);}}><Eye className="w-4 h-4 mr-1.5"/>Abrir detalhe</Button>}{canCreate&&<Button type="button" onClick={openCreate} disabled={!ready||busy} title={!empresaId ? 'Selecione uma empresa específica no filtro acima para criar Pedido' : undefined} className="bg-sky-700 hover:bg-sky-800" data-action="central360-novo-pedido"><Plus className="w-4 h-4 mr-2"/>Novo pedido</Button>}</div></div>}
     {!ready&&<Alert><AlertCircle className="h-4 w-4"/><AlertDescription>Selecione uma empresa e entre com um usuário válido.</AlertDescription></Alert>}
     {!detailOnly && Object.keys(clienteHydrationFailures).length>0&&(
       <Alert className="mb-3" data-testid="pedido-cliente-hydration-failures" role="status" aria-live="polite">
@@ -542,7 +601,7 @@ export default function PedidoCanonicoPanel({ groupId, empresaId, actorId, actor
         </AlertDescription>
       </Alert>
     )}
-    {!detailOnly && <form className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3" onSubmit={e=>{e.preventDefault();setPage(1);setApplied(filters);}}><div className="md:col-span-2"><Input type="search" autoComplete="off" spellCheck={false} aria-label="Pesquisar pedido por código ou nome" data-action="pedido-lista-busca" maxLength={80} placeholder="Código, nº pedido ou nome do cliente…" value={filters.search} onChange={e=>setFilters({...filters,search:e.target.value})}/></div><Select value={filters.status} onValueChange={v=>setFilters({...filters,status:v})}><SelectTrigger aria-label="Filtrar status do pedido"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="TODOS">Todos os status</SelectItem>{Object.entries(PEDIDO_STATUS_LABELS).map(([value,label])=><SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select><Select value={filters.tipoOperacao} onValueChange={v=>setFilters({...filters,tipoOperacao:v})}><SelectTrigger aria-label="Filtrar tipo de operação do pedido"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="TODOS">Entrega e retirada</SelectItem><SelectItem value="ENTREGA">Entrega</SelectItem><SelectItem value="RETIRADA">Retirada</SelectItem></SelectContent></Select><Select value={filters.clienteEmpresaId} onValueChange={v=>setFilters({...filters,clienteEmpresaId:v})}><SelectTrigger aria-label="Clientes"><SelectValue placeholder="Clientes"/></SelectTrigger><SelectContent><SelectItem value="TODOS">Todos os clientes</SelectItem>{masters.clientesEmpresa.map(x=><SelectItem key={x.id} value={x.id}>{clientLabel(x.id)}</SelectItem>)}</SelectContent></Select><div className="flex gap-2"><Button type="submit" variant="outline" className="flex-1"><Search className="w-4 h-4 mr-2"/>Filtrar</Button><Button type="button" size="icon" variant="ghost" title="Limpar filtros" onClick={()=>{const clean={search:'',status:'TODOS',clienteEmpresaId:'TODOS',tipoOperacao:'TODOS'};setFilters(clean);setApplied(clean);setPage(1);}} aria-label="Limpar filtros"><RefreshCw className="w-4 h-4" aria-hidden /></Button></div></form>}
+    {!detailOnly && (!centralLayout || centralShowFilters) && <form className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3" onSubmit={e=>{e.preventDefault();setPage(1);setApplied(filters);}}><div className="md:col-span-2"><Input type="search" autoComplete="off" spellCheck={false} aria-label="Pesquisar pedido por código ou nome" data-action="pedido-lista-busca" maxLength={80} placeholder="Código, nº pedido ou nome do cliente…" value={filters.search} onChange={e=>setFilters({...filters,search:e.target.value})}/></div><Select value={filters.status} onValueChange={v=>setFilters({...filters,status:v})}><SelectTrigger aria-label="Filtrar status do pedido"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="TODOS">Todos os status</SelectItem>{Object.entries(PEDIDO_STATUS_LABELS).map(([value,label])=><SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select><Select value={filters.tipoOperacao} onValueChange={v=>setFilters({...filters,tipoOperacao:v})}><SelectTrigger aria-label="Filtrar tipo de operação do pedido"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="TODOS">Entrega e retirada</SelectItem><SelectItem value="ENTREGA">Entrega</SelectItem><SelectItem value="RETIRADA">Retirada</SelectItem></SelectContent></Select><Select value={filters.clienteEmpresaId} onValueChange={v=>setFilters({...filters,clienteEmpresaId:v})}><SelectTrigger aria-label="Clientes"><SelectValue placeholder="Clientes"/></SelectTrigger><SelectContent><SelectItem value="TODOS">Todos os clientes</SelectItem>{masters.clientesEmpresa.map(x=><SelectItem key={x.id} value={x.id}>{clientLabel(x.id)}</SelectItem>)}</SelectContent></Select><div className="flex gap-2"><Button type="submit" variant="outline" className="flex-1"><Search className="w-4 h-4 mr-2"/>Filtrar</Button><Button type="button" size="icon" variant="ghost" title="Limpar filtros" onClick={()=>{const clean={search:'',status:'TODOS',clienteEmpresaId:'TODOS',tipoOperacao:'TODOS'};setFilters(clean);setApplied(clean);setPage(1);}} aria-label="Limpar filtros"><RefreshCw className="w-4 h-4" aria-hidden /></Button></div></form>}
     {detailOnly && !detailOpen && !formOpen && (
       <div className="flex-1 flex items-center justify-center p-6 text-sm text-slate-500" data-testid="pedido-detail-only-placeholder">
         {selected ? 'Retornando ao histórico do cliente...' : 'Carregando detalhe do pedido...'}
