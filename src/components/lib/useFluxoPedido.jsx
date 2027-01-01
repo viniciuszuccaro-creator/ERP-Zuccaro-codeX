@@ -133,7 +133,7 @@ export async function aprovarPedidoCompleto(pedido, empresaId) {
 
     const baixasEstoque = [];
     if (pedido.itens_revenda?.length > 0) {
-      for (const item of pedido.itens_revenda) {
+      for (const item of agruparItensParaReserva(pedido.itens_revenda)) {
         try {
           // Aprovacao apenas RESERVA; saida fisica ocorre no faturamento
           const baixa = await reservarEstoqueItemAprovacao(item, pedido, contextoOperacao.empresaId);
@@ -211,6 +211,30 @@ export async function validarLimiteCredito(pedido, contextoOperacao = null, { pe
   return evaluatePedidoCredito({ pedido, cliente, permitirOverride });
 }
 
+function agruparItensParaReserva(itens) {
+  const porProduto = new Map();
+  for (const item of itens) {
+    const quantidade = Number(item.quantidade ?? 0);
+    if (!Number.isFinite(quantidade) || quantidade <= 0) {
+      throw new Error('Quantidade invalida para reserva');
+    }
+
+    const anterior = porProduto.get(item.produto_id);
+    if (!anterior) {
+      porProduto.set(item.produto_id, item);
+      continue;
+    }
+
+    const valor = linha => Number(linha.valor_total || Number(linha.quantidade) * Number(linha.preco_unitario || 0));
+    porProduto.set(item.produto_id, {
+      ...anterior,
+      quantidade: Number(anterior.quantidade) + quantidade,
+      valor_total: valor(anterior) + valor(item),
+    });
+  }
+  return [...porProduto.values()];
+}
+
 async function reservarEstoqueItemAprovacao(item, pedido, empresaId) {
   const contextoOperacao = normalizarContextoOperacao(pedido, empresaId);
   const produtos = await filterScoped('Produto', { id: item.produto_id }, contextoOperacao);
@@ -220,22 +244,26 @@ async function reservarEstoqueItemAprovacao(item, pedido, empresaId) {
     throw new Error('Produto não encontrado no estoque');
   }
 
+  const qtd = Number(item.quantidade ?? 0);
+  if (!Number.isFinite(qtd) || qtd <= 0) {
+    throw new Error('Quantidade invalida para reserva');
+  }
+
   const movimentosExistentes = await filterScoped('MovimentacaoEstoque', {
     origem_documento_id: pedido.id,
     produto_id: item.produto_id,
   }, contextoOperacao);
   if (pedidoJaTemReservaEstoque({ movimentos: movimentosExistentes, pedidoId: pedido.id, produtoId: item.produto_id })) {
-    return movimentosExistentes.find((mov) => String(mov.tipo_movimento || '').toLowerCase() === 'reserva') || { skipped: true, produto_id: item.produto_id };
+    const reserva = movimentosExistentes.find((mov) => String(mov.tipo_movimento || '').toLowerCase() === 'reserva');
+    if (Number(reserva?.quantidade) !== qtd) {
+      throw new Error('Quantidade da reserva existente difere do total do produto no pedido');
+    }
+    return reserva;
   }
 
   const estoqueAtual = Number(produto.estoque_atual ?? 0);
   const reservadoAtual = Number(produto.estoque_reservado ?? 0);
   const disponivel = estoqueAtual - reservadoAtual;
-  const qtd = Number(item.quantidade ?? 0);
-
-  if (!Number.isFinite(qtd) || qtd <= 0) {
-    throw new Error('Quantidade invalida para reserva');
-  }
   if (!Number.isFinite(estoqueAtual) || !Number.isFinite(reservadoAtual) || estoqueAtual < 0 || reservadoAtual < 0) {
     throw new Error('Saldo de estoque invalido para reserva');
   }
@@ -745,7 +773,7 @@ export async function executarFechamentoCompleto(pedido, empresaId, callbacks = 
         ...(pedido.itens_corte_dobra || [])
       ];
 
-      for (const item of itens) {
+      for (const item of agruparItensParaReserva(itens.filter(item => item.produto_id))) {
         if (item.produto_id) {
           try {
             const baixa = await reservarEstoqueItemAprovacao(item, pedido, contextoOperacao.empresaId);
