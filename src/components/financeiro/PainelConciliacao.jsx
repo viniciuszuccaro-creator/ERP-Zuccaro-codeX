@@ -346,6 +346,7 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
                   value={manualSearch}
                   onChange={(e) => setManualSearch(e.target.value)}
                   placeholder="Filtrar títulos pendentes por descrição, documento ou valor…"
+                  aria-label="Filtrar títulos pendentes por descrição, documento ou valor"
                   className="pl-9"
                 />
               </div>
