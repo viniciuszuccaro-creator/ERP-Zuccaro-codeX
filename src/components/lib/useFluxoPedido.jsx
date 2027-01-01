@@ -144,6 +144,7 @@ export async function aprovarPedidoCompleto(pedido, empresaId) {
       }
     }
     resultados.reservasEstoque = baixasEstoque;
+    if (resultados.erros.length > 0) return resultados;
 
     if (pedido.itens_producao?.length > 0) {
       try {
@@ -762,6 +763,10 @@ export async function executarFechamentoCompleto(pedido, empresaId, callbacks = 
       onLog(`❌ Erro na reserva de estoque: ${error.message}`, 'error');
     }
 
+    if (!resultados.estoque.sucesso) {
+      throw new Error('Reserva de estoque incompleta; pedido nao marcado como pronto para faturar.');
+    }
+
     // ETAPA 2: Gerar Financeiro
     onLog('💰 Gerando contas a receber...', 'info');
     try {
@@ -855,12 +860,9 @@ export async function executarFechamentoCompleto(pedido, empresaId, callbacks = 
       onLog(`❌ Erro ao criar logística: ${error.message}`, 'error');
     }
 
-    // ETAPA 4: Atualizar Status (so se reserva de estoque nao falhou)
+    // ETAPA 4: Atualizar Status
     onLog('📝 Atualizando status do pedido...', 'info');
     try {
-      if (!resultados.estoque.sucesso) {
-        throw new Error('Reserva de estoque incompleta; pedido nao marcado como pronto para faturar.');
-      }
       const { before: pedidoAntes, updated: pedidoAtualizado } = await updateScoped('Pedido', pedido.id, {
         status: 'Pronto para Faturar',
         observacoes_internas: (pedido.observacoes_internas || '') +
