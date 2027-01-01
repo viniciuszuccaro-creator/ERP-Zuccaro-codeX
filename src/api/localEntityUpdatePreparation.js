@@ -1,3 +1,4 @@
+import { perfilNoContextoDeEscrita } from '../components/sistema/central-perfis-acesso/perfilExclusaoScope.js';
 import { empresaPertenceAoGrupo, normalizeIdentifier, recordMatchesGroupScope } from '../components/lib/contextoMultiempresaPolicy.js';
 import { normalizeEmpresaIds } from '../components/sistema/gestao-usuarios/gestaoUsuarioPolicy.js';
 
@@ -69,6 +70,10 @@ export const prepareLocalEntityUpdate = ({
   }
   dependencies.assertLegacyFieldAllowed(entityName, data);
   dependencies.assertSupplierFieldsAllowed(entityName, data);
+
+  if (entityName === 'PerfilAcesso' && !perfilNoContextoDeEscrita(before, dependencies.getCurrentContext())) {
+    throw new Error('O perfil de acesso está fora do contexto de edição.');
+  }
 
   const userContext = entityName === 'User' ? dependencies.getCurrentContext() : null;
   if (userContext) {
@@ -157,6 +162,11 @@ export const prepareLocalEntityUpdate = ({
   if (userContext) {
     // A edição administrativa atualiza vínculos. Identidade, papéis privilegiados e sessão têm fluxos próprios.
     payload = Object.fromEntries(Object.entries(payload).filter(([field]) => !PROTECTED_USER_FIELDS.has(field)));
+  }
+
+  if (entityName === 'PerfilAcesso') {
+    const ownershipFields = ['group_id', 'grupo_id', 'grupo_empresarial_id', 'empresa_id'];
+    payload = Object.fromEntries(Object.entries(payload).filter(([field]) => !ownershipFields.includes(field)));
   }
 
   if (entityName === 'Fornecedor') {

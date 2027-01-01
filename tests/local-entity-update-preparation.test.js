@@ -250,3 +250,16 @@ test('edição administrativa comum preserva identidade e permissões reservadas
   }, before);
   assert.deepEqual(initialRecord, { cargo: 'Compras' });
 });
+
+test('edição local de perfil exige seu escopo e preserva grupo e empresa originais', () => {
+  const profile = { id: 'r1', group_id: 'g1', empresa_id: 'a' };
+  const company = createDependencies({
+    getCurrentContext: () => ({ groupId: 'g1', empresaId: 'a', contexto: 'empresa' }),
+  });
+  assert.throws(() => run('PerfilAcesso', company, {}, { ...profile, empresa_id: 'b' }), /fora do contexto/);
+  assert.throws(() => run('PerfilAcesso', company, {}, { ...profile, group_id: 'outro' }), /fora do contexto/);
+  assert.throws(() => run('PerfilAcesso', company, {}, { ...profile, empresa_id: null }), /fora do contexto/);
+  const result = run('PerfilAcesso', company, { nome: 'Novo', group_id: 'outro', grupo_id: 'outro', empresa_id: 'b' }, profile);
+  assert.deepEqual(result.payload, { nome: 'Novo' });
+  assert.deepEqual(result.initialRecord, { nome: 'Novo' });
+});

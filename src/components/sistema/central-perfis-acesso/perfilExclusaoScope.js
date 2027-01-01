@@ -3,9 +3,11 @@ import { normalizeIdentifier, recordMatchesGroupScope } from '../../lib/contexto
 /** @param {Record<string, unknown> | null | undefined} perfil
  * @param {{ groupId?: unknown, empresaId?: unknown, contexto?: string }} scope
  */
-export function perfilNoContextoDeExclusao(perfil, { groupId, empresaId, contexto }) {
+export function perfilNoContextoDeEscrita(perfil, { groupId, empresaId, contexto }) {
   if (!recordMatchesGroupScope(perfil, groupId)) return false;
   if (contexto === 'grupo') return true;
   const empresaAtiva = normalizeIdentifier(empresaId);
   return Boolean(empresaAtiva && normalizeIdentifier(perfil.empresa_id) === empresaAtiva);
 }
+
+export const perfilNoContextoDeExclusao = perfilNoContextoDeEscrita;
