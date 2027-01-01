@@ -2,6 +2,41 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
+import type { DbClient, DbQueryExecutor } from '../src/db/client.js';
+import type { Romaneio } from '../src/repositories/expedicaoTypes.js';
+import { PostgresExpedicaoRepository } from '../src/repositories/postgresExpedicaoRepository.js';
+
+test('repositório de romaneio revalida a chave sob bloqueio antes de gravar', async () => {
+  const scope = { groupId: 'grupo', empresaId: 'empresa' };
+  const existente = { id: 'romaneio', entregas_key: 'entrega-a' } as Romaneio;
+  const chamadas: string[] = [];
+  const executor = {
+    query: async (sql: string) => {
+      assert.match(sql, /pg_advisory_xact_lock/);
+      chamadas.push('bloqueio');
+      return { rows: [] };
+    },
+  } as DbQueryExecutor;
+  const repo = new PostgresExpedicaoRepository(executor as DbClient);
+  repo.getRomaneioByIdempotency = async () => {
+    chamadas.push('consulta');
+    return existente;
+  };
+  const data = {
+    confirmed: true as const, motorista_nome: 'Motorista', veiculo: 'Veículo', placa: 'ABC1D23',
+    checklist_saida: { documentos_ok: true, veiculo_ok: true, carga_conferida: true, combustivel_ok: true },
+    entregas_ids: ['entrega-b'], entregas_key: 'entrega-b', idempotency_key: 'chave-romaneio',
+  };
+  await assert.rejects(
+    () => repo.createRomaneio(scope, data, 'operador', executor),
+    { code: 'ROMANEIO_IDEMPOTENCY_CONFLICT' },
+  );
+  assert.deepEqual(chamadas, ['bloqueio', 'consulta']);
+  assert.equal(await repo.createRomaneio(scope, {
+    ...data, entregas_ids: ['entrega-a'], entregas_key: 'entrega-a',
+  }, 'operador', executor), existente);
+});
+
 test('migration 036 preserva tenant RLS historico romaneio e evita conflito 025-035 comercial', async () => {
   const source = await readFile(new URL('../migrations/036_expedicao_entregas_romaneios.sql', import.meta.url), 'utf8');
   for (const required of [

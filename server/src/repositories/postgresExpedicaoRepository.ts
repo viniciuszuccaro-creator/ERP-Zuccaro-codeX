@@ -1,3 +1,4 @@
+import { AppError } from '../api/errors.js';
 import type { DbClient, DbQueryExecutor } from '../db/client.js';
 import {
   entregaStatusToLabel,
@@ -419,14 +420,19 @@ export class PostgresExpedicaoRepository implements ExpedicaoRepository {
 
   async createRomaneio(scope: ExpedicaoScope, data: RomaneioCreate & { entregas_key: string }, actorId: string, executor?: DbQueryExecutor): Promise<Romaneio> {
     return this.run(executor, async (query) => {
+      const key = data.entregas_key || sortedEntregasKey(data.entregas_ids);
+      await query.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`romaneio:${scope.empresaId}`]);
       if (data.idempotency_key) {
         const byIdem = await this.getRomaneioByIdempotency(scope, data.idempotency_key, query);
-        if (byIdem) return byIdem;
+        if (byIdem) {
+          if (byIdem.entregas_key !== key) {
+            throw new AppError(409, 'ROMANEIO_IDEMPOTENCY_CONFLICT', 'Idempotency key belongs to another set of deliveries');
+          }
+          return byIdem;
+        }
       }
-      const key = data.entregas_key || sortedEntregasKey(data.entregas_ids);
       const byKey = await this.getRomaneioByEntregasKey(scope, key, query);
       if (byKey && byKey.status !== 'CANCELADO') return byKey;
-      await query.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`romaneio:${scope.empresaId}`]);
       const sequence = await query.query<{ next: string }>('SELECT COALESCE(MAX(numero::int),0)+1 next FROM romaneios WHERE empresa_id=$1', [scope.empresaId]);
       const numero = String(sequence.rows[0]?.next ?? '').padStart(8, '0');
       if (!/^\d{8}$/.test(numero)) throw new Error('ROMANEIO_NUMERO_RESERVATION_FAILED');
