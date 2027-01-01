@@ -14,7 +14,7 @@ const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const hashes = {
   [bi]: 'eef0c77b4b48d31df561a6ee3f0f2dd366477f559440c01bf49a17a500bedf4a',
   [logistics]: 'e553909519dd92f5f526922cfe5063fed64f279b5a33a9dc8c04e94e634039a7',
-  [picking]: 'd0287509a5071ec24aba88f7b9fd4e6513e405096224fe0d2626ec2cad4d1f86',
+  [picking]: '6d27666f6afb45d905e7c84906e7a9d4240c711f291e5fe4dc22925bd66a3cb2',
   [rh]: '43b11e0913df1361434aca075f54b9d406031b5ed2cc258f70b0f61b804a156e',
 };
 function once(text, after, before) {

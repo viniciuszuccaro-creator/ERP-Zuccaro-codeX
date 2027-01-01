@@ -109,12 +109,18 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
     enabled: Boolean(!pedidoId && contextoBaseValido && canUseSeparacaoIA),
   });
 
-  const { data: pedido } = useQuery({
+  const { data: pedido, isSuccess: pedidoConsultado } = useQuery({
     queryKey: ["pedido-separacao-ia", user?.id, activePedidoId, baseGroupId, baseEmpresaId],
     queryFn: async () => {
       const rows = await filterInContext("Pedido", { id: activePedidoId }, undefined, 1);
-      return rows.find((row) => String(row.id) === String(activePedidoId)
-        && row.empresa_id === baseEmpresaId && (row.group_id || row.grupo_id) === baseGroupId) || null;
+      const pedidoNoContexto = rows.find((row) => String(row.id) === String(activePedidoId)
+        && row.empresa_id === baseEmpresaId && (row.group_id || row.grupo_id) === baseGroupId);
+      if (!pedidoNoContexto) return null;
+      if (pedidoNoContexto.status === "Separacao com Divergencia") return pedidoNoContexto;
+      return selectPedidosParaSeparacao([pedidoNoContexto], {
+        empresaId: baseEmpresaId,
+        groupId: baseGroupId,
+      })[0] ?? null;
     },
     enabled: Boolean(activePedidoId && contextoBaseValido && canUseSeparacaoIA)
   });
@@ -712,6 +718,12 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           </Card>
         )}
 
+        {activePedidoId && pedidoConsultado && !pedido && (
+          <p className="text-sm text-amber-900" role="status">
+            Pedido indisponível ou inelegível para separação na empresa ativa.
+          </p>
+        )}
+
         {entregasComErro && (
           <div className="space-y-2">
             <p className="text-sm text-red-700" role="alert">Não foi possível consultar as entregas do pedido.</p>
@@ -918,7 +930,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
           <Button
             onClick={() => finalizarSeparacaoMutation.mutate()}
-            disabled={separacao.itens_separados.length === 0 || entregasCarregando || entregasComErro || finalizarSeparacaoMutation.isPending}
+            disabled={!pedido || separacao.itens_separados.length === 0 || entregasCarregando || entregasComErro || finalizarSeparacaoMutation.isPending}
             className="bg-green-600 hover:bg-green-700"
             data-action="SeparacaoConferenciaIA.finalizar"
             data-permission="Expedicao.Separacao.editar"
