@@ -3,12 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import esbuild from 'esbuild';
 
-const execFileAsync = promisify(execFile);
+import { renderChromeDom } from './helpers/adminChrome.js';
 const ROOT = process.cwd();
 
 test('lib/contexto e lib/contexto-grupo funcionam em Chrome real', async () => {
@@ -77,38 +74,16 @@ test('lib/contexto e lib/contexto-grupo funcionam em Chrome real', async () => {
     },
   });
 
-  const jsCode = fs.readFileSync(outJs, 'utf8');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/bundle.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
-      res.end(jsCode);
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><html><body><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>');
+  const html = await renderChromeDom({
+    bundle: fs.readFileSync(outJs, 'utf8'),
+    readyText: "Contexto Helpers OK",
+    tmpDir,
   });
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-  try {
-    const { stdout } = await execFileAsync(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--virtual-time-budget=3000',
-      '--dump-dom',
-      `http://127.0.0.1:${port}/`,
-    ]);
-    assert.match(stdout, /Contexto Helpers OK/);
-    assert.match(stdout, /data-sanitized="Teste"/);
-    assert.match(stdout, /data-group="g1"/);
-    assert.match(stdout, /data-label="Matriz"/);
-    assert.match(stdout, /data-sort="codigo"/);
-    assert.match(stdout, /data-filter="true"/);
-    assert.match(stdout, /data-cached="true"/);
-  } finally {
-    server.closeAllConnections?.();
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+  assert.match(html, /Contexto Helpers OK/);
+  assert.match(html, /data-sanitized="Teste"/);
+  assert.match(html, /data-group="g1"/);
+  assert.match(html, /data-label="Matriz"/);
+  assert.match(html, /data-sort="codigo"/);
+  assert.match(html, /data-filter="true"/);
+  assert.match(html, /data-cached="true"/);
 });
