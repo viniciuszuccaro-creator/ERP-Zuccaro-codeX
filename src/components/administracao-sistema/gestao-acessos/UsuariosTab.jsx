@@ -125,7 +125,12 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
         throw new Error("Convite sem confirmação para o contexto solicitado.");
       }
       void qc.invalidateQueries({ queryKey: ["usuarios", scopeKey] });
-      if (revisaoConvite.current === revisao) toast.success("Convite enviado com sucesso.");
+      if (revisaoConvite.current !== revisao) return;
+      if (resultado.audit_recorded === false) {
+        toast.warning("Convite enviado. O registro de auditoria falhou. Evite reenviar.");
+        return;
+      }
+      toast.success("Convite enviado com sucesso.");
     } catch (e) {
       if (revisaoConvite.current !== revisao) return;
       await auditarUsuario({

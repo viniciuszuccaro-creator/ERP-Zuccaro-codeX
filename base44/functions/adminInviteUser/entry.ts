@@ -86,10 +86,10 @@ Deno.serve(async (req) => {
       });
     } catch (error) {
       reportInviteFailure('auditoria', error, scope);
-      return Response.json({ error: 'Convite enviado, mas a auditoria falhou' }, { status: 500 });
+      return Response.json({ ok: true, audit_recorded: false, role, ...scope });
     }
 
-    return Response.json({ ok: true, role, group_id: scope.group_id, empresa_id: scope.empresa_id });
+    return Response.json({ ok: true, audit_recorded: true, role, ...scope });
   } catch (error) {
     reportInviteFailure('execucao', error, scope);
     return Response.json({ error: 'Nao foi possivel processar o convite' }, { status: 500 });
