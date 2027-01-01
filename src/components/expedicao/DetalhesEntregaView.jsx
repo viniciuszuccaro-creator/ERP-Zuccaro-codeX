@@ -601,6 +601,7 @@ export default function DetalhesEntregaView({
                   <h3 className="font-bold text-green-900">Assinatura Digital de Recebimento</h3>
                 </div>
                 <AssinaturaDigitalEntrega
+                  key={JSON.stringify([user?.id, groupId, empresaId, entrega?.id])}
                   onAssinaturaConcluida={(dados) => confirmarEntregaAssinaturaMutation.mutate(dados)}
                   isLoading={confirmarEntregaAssinaturaMutation.isPending}
                 />

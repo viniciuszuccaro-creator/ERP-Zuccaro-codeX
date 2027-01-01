@@ -14,6 +14,11 @@ import { base44 } from "@/api/base44Client";
 export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoading }) {
   const canvasRef = useRef(null);
   const enviandoRef = useRef(false);
+  const ativoRef = useRef(false);
+  React.useLayoutEffect(() => {
+    ativoRef.current = true;
+    return () => { ativoRef.current = false; };
+  }, []);
   const fotoEnviadaRef = useRef(null);
   const [enviando, setEnviando] = useState(false);
   const [erroEnvio, setErroEnvio] = useState("");
@@ -115,7 +120,7 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
   };
 
   const handleConfirmar = async () => {
-    if (enviandoRef.current || isLoading) return;
+    if (!ativoRef.current || enviandoRef.current || isLoading) return;
     if (!dados.nome_recebedor) {
       alert("Informe o nome de quem recebeu");
       return;
@@ -137,6 +142,7 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
       if (arquivoFoto) {
         if (fotoEnviadaRef.current?.arquivo !== arquivoFoto) {
           const uploadResult = await base44.integrations.Core.UploadFile({ file: arquivoFoto });
+          if (!ativoRef.current) return;
           if (!uploadResult?.file_url) throw new Error("Upload sem confirmação da foto.");
           fotoEnviadaRef.current = { arquivo: arquivoFoto, url: uploadResult.file_url };
         }
@@ -155,10 +161,10 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
         data_hora_assinatura: dataHoraAssinatura
       });
     } catch {
-      setErroEnvio("Não foi possível preparar o comprovante. Tente novamente.");
+      if (ativoRef.current) setErroEnvio("Não foi possível preparar o comprovante. Tente novamente.");
     } finally {
       enviandoRef.current = false;
-      setEnviando(false);
+      if (ativoRef.current) setEnviando(false);
     }
   };
 
