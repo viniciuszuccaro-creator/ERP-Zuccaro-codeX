@@ -33,8 +33,9 @@ test('read access requires all account and source PII permissions independently 
   visit(tree);
   const permissions = ['Financeiro.ContaBancariaEmpresa.visualizar', 'Financeiro.ContaBancariaEmpresa.dados-sensiveis.visualizar',
     'Financeiro.conciliacao.visualizar', 'Financeiro.conciliacao.dados-sensiveis.visualizar'];
-  const evaluate = granted => new Function('hasPermission', `return {read:${expressions.podeLerFonte},import:${expressions.podeImportarFonte}};`)((...parts) => granted.has(parts.join('.')));
+  const evaluate = (granted, loadingPermissions = false) => new Function('hasPermission', 'loadingPermissions', `return {read:${expressions.podeLerFonte},import:${expressions.podeImportarFonte}};`)((...parts) => granted.has(parts.join('.')), loadingPermissions);
   assert.deepEqual(evaluate(new Set(permissions)), { read: true, import: false });
+  assert.deepEqual(evaluate(new Set([...permissions, 'Financeiro.conciliacao.importar']), true), { read: false, import: false });
   for (const missing of permissions) assert.deepEqual(evaluate(new Set([...permissions.filter(p => p !== missing), 'Financeiro.conciliacao.importar'])), { read: false, import: true });
 });
 
