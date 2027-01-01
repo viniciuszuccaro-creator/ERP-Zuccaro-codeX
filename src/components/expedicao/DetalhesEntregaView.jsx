@@ -131,9 +131,9 @@ export default function DetalhesEntregaView({
       }
     }
     if (statusNorm.includes('parcial')) {
-      const rawQty = window.prompt("Informe a quantidade entregue (parcial):");
-      quantidadeParcial = Number(rawQty);
-      if (!(quantidadeParcial > 0)) {
+      const rawQty = (window.prompt("Informe a quantidade entregue (parcial):") ?? "").trim();
+      quantidadeParcial = /^\d+(?:[.,]\d+)?$/.test(rawQty) ? Number(rawQty.replace(",", ".")) : NaN;
+      if (!Number.isFinite(quantidadeParcial) || quantidadeParcial <= 0) {
         toast.error("Quantidade entregue obrigatória na entrega parcial.");
         return;
       }
