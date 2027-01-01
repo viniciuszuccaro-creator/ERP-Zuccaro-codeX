@@ -91,7 +91,13 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
     return () => { sessaoPedido.current = null; };
   }, [activePedidoId, contextoBaseValido, canUseSeparacaoIA]);
 
-  const { data: pedidosElegiveis = [] } = useQuery({
+  const {
+    data: pedidosElegiveis = [],
+    isPending: pedidosElegiveisPendentes,
+    isError: pedidosElegiveisComErro,
+    isFetching: pedidosElegiveisAtualizando,
+    refetch: refazerConsultaPedidos,
+  } = useQuery({
     queryKey: ["pedidos-elegiveis-separacao", user?.id, baseGroupId, baseEmpresaId],
     queryFn: async () => {
       const rows = await filterInContext("Pedido", {}, "-created_date", 500);
@@ -657,7 +663,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
               <Select
                 value={pedidoSelecionadoId || undefined}
                 onValueChange={setPedidoSelecionadoId}
-                disabled={finalizarSeparacaoMutation.isPending}
+                disabled={finalizarSeparacaoMutation.isPending || pedidosElegiveisPendentes || pedidosElegiveisComErro}
               >
                 <SelectTrigger id="separacao-ia-pedido" data-testid="separacao-ia-pedido-select">
                   <SelectValue placeholder="Escolha um pedido elegível…" />
@@ -670,7 +676,19 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
                   ))}
                 </SelectContent>
               </Select>
-              {pedidosElegiveis.length === 0 && (
+              {pedidosElegiveisPendentes && (
+                <p className="text-xs text-slate-500" role="status">Carregando pedidos elegíveis…</p>
+              )}
+              {pedidosElegiveisComErro && (
+                <div className="space-y-2">
+                  <p className="text-sm text-red-700" role="alert">Não foi possível carregar os pedidos elegíveis.</p>
+                  <Button type="button" variant="outline" size="sm" disabled={pedidosElegiveisAtualizando}
+                    onClick={() => { void refazerConsultaPedidos(); }}>
+                    Tentar novamente
+                  </Button>
+                </div>
+              )}
+              {!pedidosElegiveisPendentes && !pedidosElegiveisComErro && pedidosElegiveis.length === 0 && (
                 <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhum pedido elegível no contexto atual.</p>
               )}
             </CardContent>

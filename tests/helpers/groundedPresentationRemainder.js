@@ -447,7 +447,7 @@ const reviewedPresentation = {
       "                <SelectTrigger id=\"separacao-ia-pedido\" data-testid=\"separacao-ia-pedido-select\">\n                  <SelectValue placeholder=\"Escolha um pedido elegível...\" />\n                </SelectTrigger>",
     ],
     [
-      "              {pedidosElegiveis.length === 0 && (\n                <p className=\"text-xs text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhum pedido elegível no contexto atual.</p>\n              )}",
+      "              {!pedidosElegiveisPendentes && !pedidosElegiveisComErro && pedidosElegiveis.length === 0 && (\n                <p className=\"text-xs text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhum pedido elegível no contexto atual.</p>\n              )}",
       "              {pedidosElegiveis.length === 0 && (\n                <p className=\"text-xs text-slate-500\">Nenhum pedido elegível no contexto atual.</p>\n              )}",
     ],
     [
