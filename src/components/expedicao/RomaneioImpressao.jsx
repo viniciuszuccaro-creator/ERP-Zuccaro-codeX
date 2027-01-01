@@ -13,8 +13,7 @@ export default function RomaneioImpressao({ romaneio, entregas, empresa }) {
   };
 
   const handlePDF = () => {
-    // TODO: Integrar com gerador de PDF
-    alert("Funcionalidade de PDF em desenvolvimento");
+    window.print();
   };
 
   return (

@@ -153,7 +153,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
       await auditComissao('comissao_pagamento_gerado', { comissao_id: id, entidade: 'ContaPagar' });
       queryClient.invalidateQueries({ queryKey: ['comissoes'] });
       queryClient.invalidateQueries({ queryKey: ['contasPagar'] });
-      alert('Comissão aprovada para pagamento!\n\nTítulo criado no Financeiro.');
+      sonnerToast.success('Comissão aprovada para pagamento! Título criado no Financeiro.');
     },
   });
 
