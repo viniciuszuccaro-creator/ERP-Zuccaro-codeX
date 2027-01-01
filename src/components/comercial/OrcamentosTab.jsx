@@ -102,6 +102,8 @@ export default function OrcamentosTab({
   selectionEpoch = 0,
   onCentralSelect = null,
   selectedCentralId = null,
+  centralShowFilters = true,
+  onRegisterCentralActions = null,
 }) {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
@@ -981,6 +983,28 @@ const convertToPedido = async () => {
     cancel(row);
   };
 
+  const centralActionsSnapshotRef = useRef(null);
+  const centralSummaryKey = useMemo(() => {
+    if (!canView) return 'denied';
+    const metaTotal = listQuery.data?.meta?.total ?? listRows.length;
+    return JSON.stringify([
+      metaTotal,
+      listRows.length,
+      contextReady,
+      canCreate,
+      canConvert,
+      submitting,
+      listQuery.isLoading,
+      centralSelected?.id || null,
+      centralSelected?.status || null,
+      centralSituacao || null,
+    ]);
+  }, [canView, listQuery.data?.meta?.total, listRows.length, contextReady, canCreate, canConvert, submitting, listQuery.isLoading, centralSelected?.id, centralSelected?.status, centralSituacao]);
+  useEffect(() => {
+    if (!canView || typeof onRegisterCentralActions !== 'function' || !centralActionsSnapshotRef.current) return;
+    onRegisterCentralActions(centralActionsSnapshotRef.current);
+  }, [canView, onRegisterCentralActions, centralSummaryKey]);
+
   if (!canView) return <div className="w-full h-full flex items-center justify-center p-6"><Alert className="max-w-lg"><AlertCircle className="h-4 w-4" /><AlertDescription>Acesso negado aos Orçamentos.</AlertDescription></Alert></div>;
   // Proposta: filtros só na etapa A — aplicam à lista sintética (sem HTTP).
   const proposalNegociacoesAll = Array.isArray(proposalMasters.negociacoes) ? proposalMasters.negociacoes : [];
@@ -1074,6 +1098,37 @@ const convertToPedido = async () => {
     notifyCentralSelect(detail, epochAtClick);
   };
 
+  centralActionsSnapshotRef.current = {
+    kind: 'orcamento',
+    openCreate,
+    openEditSelected: () => {
+      if (centralSelected) void openEditHydrated(centralSelected);
+    },
+    openDetailSelected: () => {
+      if (centralSelected) void showDetail(centralSelected);
+    },
+    imprimir: imprimirCentral,
+    enviar: (canal) => { void enviarCentral(canal); },
+    fechar: () => { void fecharOrcamentoCentral(); },
+    duplicar: () => { void duplicarOrcamentoCentral(); },
+    incluirItensAnteriores: () => { void incluirItensAnterioresCentral(); },
+    cancelar: cancelarOrcamentoCentral,
+    refetch: () => listQuery.refetch(),
+    summary: {
+      total: meta?.total ?? rows.length,
+      count: rows.length,
+      contextReady,
+      canCreate,
+      canConvert,
+      canEditSelected: Boolean(centralSelected && canEdit(centralSelected)),
+      canCancelSelected: Boolean(centralSelected && canCancel(centralSelected)),
+      isLoading: listQuery.isLoading,
+      submitting,
+      selectedId: centralSelected?.id || null,
+      selectedStatus: centralSelected?.status || null,
+    },
+  };
+
   return <div className={`w-full h-full flex flex-col ${centralLayout ? 'bg-transparent p-0' : `bg-slate-50 ${windowMode ? 'p-3' : 'p-4'}`}`} data-permission="Comercial.orcamento.visualizar" data-proposta-stage={proposalMode ? proposalStage : undefined} data-central-layout={centralLayout ? 'versao6' : undefined}>
     {!centralLayout && (
     <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -1107,7 +1162,13 @@ const convertToPedido = async () => {
     </div>
     )}
     {centralLayout && (
-      <div className="flex flex-wrap justify-end gap-2 mb-2" data-block="central360-acoes-lista" role="toolbar" aria-label="Ações ABERTO">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2" data-block="central360-acoes-lista" role="toolbar" aria-label="Ações ABERTO">
+        <div className="flex items-center gap-2 min-w-0">
+          <h3 className="text-sm font-semibold text-sky-950 truncate">
+            {centralSituacao === 'VENCIDOS' ? 'Vencidos / Encerrados' : 'Orçamentos em Aberto'} ({meta?.total ?? rows.length})
+          </h3>
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -1256,6 +1317,7 @@ const convertToPedido = async () => {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        </div>
       </div>
     )}
     {proposalMode && <Alert className="mb-3 border-sky-200 bg-sky-50"><AlertDescription>Proposta visual sintética para aprovação. Não consulta nem grava cadastros, pedidos, estoque ou pagamentos. URL: <code>?proposta=comercial360</code>.</AlertDescription></Alert>}
@@ -1321,7 +1383,7 @@ const convertToPedido = async () => {
         </AlertDescription>
       </Alert>
     )}
-    {(!proposalMode || proposalStage === 'lista') && (
+    {(!proposalMode || proposalStage === 'lista') && (!centralLayout || centralShowFilters) && (
     <form className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3" onSubmit={(event) => { event.preventDefault(); setPage(1); setAppliedFilters(filters); }} data-block={proposalMode ? 'proposta-filtros-lista' : undefined}>
       <div className="md:col-span-2"><Label htmlFor="orc-search" className="sr-only">{proposalMode ? 'Pesquisar número ou cliente' : 'Pesquisar número'}</Label><Input id="orc-search" type="search" autoComplete="off" spellCheck={false} value={filters.search} maxLength={80} placeholder={proposalMode ? 'Pesquisar número ou cliente…' : 'Pesquisar número…'} data-action={proposalMode ? 'proposta-filtro-search' : 'orcamento-filtro-search'} onChange={(event) => setFilters((current) => ({ ...current, search: event.target.value }))} onBlur={() => { if (proposalMode) { setAppliedFilters(filters); setPage(1); } }} /></div>
       <Select value={filters.status} onValueChange={(value) => {
