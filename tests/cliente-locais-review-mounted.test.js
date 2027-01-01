@@ -217,12 +217,15 @@ run().then(result=>reportFetch('/result',{method:'POST',body:JSON.stringify(resu
     builder.onResolve({ filter: /^@\/components\/lib\/useContextoVisual$/ }, () => ({ path: 'context', namespace: 'synthetic' }));
     builder.onResolve({ filter: /^@\/components\/lib\/useWindow$/ }, () => ({ path: 'windows', namespace: 'synthetic' }));
     builder.onResolve({ filter: /^@\/pages\/(HubAtendimento|ChatbotAtendimento)$/ }, () => ({ path: 'empty', namespace: 'synthetic' }));
+    builder.onResolve({ filter: /^@\/components\/(estoque\/ProdutosTab|comercial\/NotasFiscaisTab|financeiro\/ContasReceberTab)$/ },
+      () => ({ path: 'external-window', namespace: 'synthetic' }));
     builder.onLoad({ filter: /.*/, namespace: 'synthetic' }, args => ({ contents: args.path === 'session'
       ? `export const HTTP_CONTEXT_CHANGED='erp-http-context-changed';export const readErpHttpSession=()=>window.__session ? {...window.__session} : null;`
       : args.path === 'httpmode'
         ? `export const isHttpBackendMode=true;export const isApiKeyMode=false;export const isLocalOnlyMode=false;export const localApiUser=null;export const base44={auth:{me:async()=>({id:'synthetic-actor'})},entities:{}};`
       : args.path === 'contexto'
         ? `export const useContextoVisual=()=>({empresaAtual:{id:window.__session?.empresaId||'company',group_id:window.__session?.groupId||'group'},grupoAtual:{id:window.__session?.groupId||'group'}});`
+      : args.path === 'external-window' ? `export default function ExternalWindow(){throw Error('Unexpected external window render');}`
       : args.path === 'empty' ? `export default()=>null;`
       : args.path === 'central-document' ? `import React from 'react';export default function DocumentBoundary(props){window.__centralDoc=props;return React.createElement('div',{'data-central-document-boundary':true});}`
       : args.path === 'context' ? `export const useContextoVisual=()=>({grupoAtual:{id:window.__session?.groupId},contexto:'empresa'});`
