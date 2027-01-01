@@ -123,20 +123,22 @@ async function seedPronto(runtime: ReturnType<typeof createApp>, key = 'seed-a')
 test('HTTP API responde a JSON inválido e corpo grande sem devolver o conteúdo', async () => {
   const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false', BODY_LIMIT: '1kb' });
   const runtime = fixture({ config });
-  const enviar = (body: string) => request(runtime.app, '/api/v1/entregas', {
-    method: 'POST', headers: headers(), body,
+  const enviar = (body: string, requestId?: string) => request(runtime.app, '/api/v1/entregas', {
+    method: 'POST', headers: headers(requestId ? { 'x-request-id': requestId } : {}), body,
   });
-  const invalido = await enviar('dado-sintetico-invalido');
+  const invalido = await enviar('dado-sintetico-invalido', 'cliente.sintetico:123');
   assert.equal(invalido.status, 400);
   assert.equal(invalido.body.error.code, 'INVALID_JSON');
-  assert.ok(invalido.requestId);
+  assert.equal(invalido.requestId, 'cliente.sintetico:123');
   assert.equal(invalido.body.error.requestId, invalido.requestId);
   assert.ok(!JSON.stringify(invalido.body).includes('dado-sintetico-invalido'));
 
-  const grande = await enviar(JSON.stringify({ dado: 'x'.repeat(2048) }));
+  const idExcessivo = 'x'.repeat(129);
+  const grande = await enviar(JSON.stringify({ dado: 'x'.repeat(2048) }), idExcessivo);
   assert.equal(grande.status, 413);
   assert.equal(grande.body.error.code, 'PAYLOAD_TOO_LARGE');
-  assert.ok(grande.requestId);
+  assert.match(grande.requestId ?? '', /^[0-9a-f-]{36}$/i);
+  assert.notEqual(grande.requestId, idExcessivo);
   assert.equal(grande.body.error.requestId, grande.requestId);
 });
 

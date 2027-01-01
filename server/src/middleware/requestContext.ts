@@ -22,7 +22,7 @@ declare global {
 
 export function requestIdMiddleware(req: Request, res: Response, next: NextFunction) {
   const incoming = String(req.header('x-request-id') || '').trim();
-  const requestId = incoming || randomUUID();
+  const requestId = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(incoming) ? incoming : randomUUID();
   req.requestId = requestId;
   res.setHeader('x-request-id', requestId);
   next();
