@@ -131,3 +131,28 @@ return executarFechamentoCompleto;`)(
   assert.deepEqual(writers, []);
   assert.deepEqual(errors, ['Reserva de estoque incompleta; pedido nao marcado como pronto para faturar.']);
 });
+
+test('reserva rejeita quantidade ou saldo inválido antes de movimentar estoque', async () => {
+  const fluxo = await readFile(new URL('../src/components/lib/useFluxoPedido.jsx', import.meta.url), 'utf8');
+  const start = fluxo.indexOf('async function reservarEstoqueItemAprovacao(');
+  const end = fluxo.indexOf('\nasync function ', start + 1);
+  const writes = [];
+  const scoped = new Function('normalizarContextoOperacao', 'filterScoped', 'pedidoJaTemReservaEstoque', 'getUsuarioAtual', 'createScoped',
+    `${fluxo.slice(start, end)}\nreturn reservarEstoqueItemAprovacao;`);
+  for (const [quantity, stock, message] of [
+    ['inválida', { estoque_atual: 10, estoque_reservado: 0 }, /Quantidade invalida/],
+    [Infinity, { estoque_atual: 10, estoque_reservado: 0 }, /Quantidade invalida/],
+    [1, { estoque_atual: 'inválido', estoque_reservado: 0 }, /Saldo de estoque invalido/],
+    [1, { estoque_atual: 0, estoque_reservado: -1 }, /Saldo de estoque invalido/],
+  ]) {
+    const reserve = scoped(
+      () => ({ groupId: 'grupo-teste', empresaId: 'empresa-teste' }),
+      async (entity) => entity === 'Produto' ? [stock] : [],
+      () => false,
+      async () => ({}),
+      async (entity) => { writes.push(entity); },
+    );
+    await assert.rejects(reserve({ produto_id: 'produto-teste', quantidade: quantity }, { id: 'pedido-teste' }, 'empresa-teste'), message);
+  }
+  assert.deepEqual(writes, []);
+});
