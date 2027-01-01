@@ -1,44 +1,48 @@
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { useQueries } from '@tanstack/react-query';
+import { useUser } from '@/components/lib/UserContext';
+import useContextoVisual from '@/components/lib/useContextoVisual';
+import usePermissions from '@/components/lib/usePermissions';
+import { Card, CardContent } from '@/components/ui/card';
 import { AlertTriangle, CheckCircle2, Clock, DollarSign } from 'lucide-react';
 
-export default function AlertasFinanceirosEmpresa({ empresaId, groupId, windowMode = false }) {
-  const { data: contasPagar = [] } = useQuery({
-    queryKey: ['alertas-pagar', empresaId],
-    queryFn: () => base44.entities.ContaPagar.filter(
-      empresaId ? { empresa_id: empresaId } : { group_id: groupId }
-    ),
-  });
-
-  const { data: contasReceber = [] } = useQuery({
-    queryKey: ['alertas-receber', empresaId],
-    queryFn: () => base44.entities.ContaReceber.filter(
-      empresaId ? { empresa_id: empresaId } : { group_id: groupId }
-    ),
-  });
-
-  const { data: conciliacoes = [] } = useQuery({
-    queryKey: ['alertas-conciliacao', empresaId],
-    queryFn: () => base44.entities.ConciliacaoBancaria.filter({ 
-      status: 'Pendente',
-      ...(empresaId ? { empresa_id: empresaId } : { group_id: groupId })
-    }),
-  });
-
-  const { data: pedidosAprovacao = [] } = useQuery({
-    queryKey: ['alertas-aprovacao', empresaId],
-    queryFn: async () => {
-      const pedidos = await base44.entities.Pedido.list();
-      return pedidos.filter(p => 
-        p.status_aprovacao === 'pendente' && 
-        (empresaId ? p.empresa_id === empresaId : p.group_id === groupId)
-      );
+export default function AlertasFinanceirosEmpresa({ windowMode = false }) {
+  const { user } = useUser();
+  const { hasPermission } = usePermissions();
+  const { filterInContext, contextoCanonico, contextoValido, isLoading, filtroEmpresa } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const podeConsultar = Boolean(user?.id && contextoValido && !isLoading);
+  const scopeKey = [user?.id, groupId, empresaId, scopeType, filtroEmpresa];
+  const fontes = [
+    { entity: 'ContaPagar', allowed: hasPermission('Financeiro', 'ContaPagar', 'visualizar') },
+    { entity: 'ContaReceber', allowed: hasPermission('Financeiro', 'ContaReceber', 'visualizar') },
+    {
+      entity: 'ConciliacaoBancaria',
+      allowed: hasPermission('Financeiro', 'conciliacao', 'visualizar')
+        && hasPermission('Financeiro', 'conciliacao', 'dados-sensiveis.visualizar'),
+      criteria: { status: 'Pendente' },
     },
+    {
+      entity: 'Pedido',
+      allowed: hasPermission('Comercial', 'pedido', 'visualizar'),
+      criteria: { status_aprovacao: 'pendente' },
+    },
+  ];
+  const consultas = useQueries({
+    queries: fontes.map(({ entity, allowed, criteria = {} }) => ({
+      queryKey: ['alertas-financeiros', entity, ...scopeKey],
+      queryFn: () => filterInContext(entity, criteria),
+      enabled: podeConsultar && allowed,
+    })),
   });
+
+  const ativas = consultas.filter((_, index) => podeConsultar && fontes[index].allowed);
+  const carregando = isLoading || ativas.some(consulta => consulta.isPending);
+  const falha = ativas.some(consulta => consulta.isError);
+  const podeExibir = podeConsultar && ativas.length > 0;
+  const [contasPagar, contasReceber, conciliacoes, pedidosAprovacao] = consultas.map((consulta, index) =>
+    podeConsultar && fontes[index].allowed && consulta.isSuccess ? consulta.data ?? [] : []
+  );
 
   const hoje = new Date();
   const pagarVencendo = contasPagar.filter(c => {
@@ -154,12 +158,15 @@ export default function AlertasFinanceirosEmpresa({ empresaId, groupId, windowMo
         })}
       </div>
 
-      {alertas.every(a => a.quantidade === 0) && (
+      {carregando && <p role="status">Carregando alertas financeiros…</p>}
+      {falha && <p role="alert">Não foi possível consultar todas as fontes autorizadas.</p>}
+      {!carregando && !podeExibir && <p role="status">Alertas financeiros indisponíveis no contexto atual.</p>}
+      {podeExibir && !carregando && !falha && alertas.every(a => a.quantidade === 0) && (
         <Card className="border-2 border-green-200 bg-green-50">
           <CardContent className="p-8 text-center" role="status" aria-live="polite">
             <CheckCircle2 className="w-16 h-16 text-green-600 mx-auto mb-4" aria-hidden />
             <p className="text-lg font-semibold text-green-800">Tudo em ordem!</p>
-            <p className="text-sm text-green-700 mt-2">Não há alertas financeiros pendentes no momento.</p>
+            <p className="text-sm text-green-700 mt-2">Nenhum alerta pendente nas fontes que você pode consultar.</p>
           </CardContent>
         </Card>
       )}
