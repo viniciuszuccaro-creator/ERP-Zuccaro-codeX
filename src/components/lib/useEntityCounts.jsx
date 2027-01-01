@@ -7,6 +7,7 @@
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
+import { isCadastrosCountsAuthError } from "../cadastros/hooks/cadastrosAllCountsCore.js";
 import { useAuth } from "@/lib/AuthContext";
 import { readErpHttpSession } from "@/api/erpHttpSession";
 import { central360SessionKey } from "@/api/httpApiClient";
@@ -33,16 +34,19 @@ function readSessionCacheKey() {
 }
 
 // Contagem individual via countEntities. Falha propaga — nunca fabricar KPI com page.length.
-async function countSingle(entityName, filter) {
+async function countSingle(entityName, filter, signal) {
   try {
     const res = await base44.functions.invoke('countEntities', {
       entityName,
       filter: filter || {},
     });
+    signal.throwIfAborted();
     const d = res?.data;
     const n = d?.count;
     if (typeof n === 'number' && Number.isSafeInteger(n) && n >= 0) return n;
   } catch (error) {
+    signal.throwIfAborted();
+    if (isCadastrosCountsAuthError(error)) throw error;
     console.error('[useEntityCounts] Falha na contagem individual', error, { entityName });
   }
   throw new Error('READ_COUNT_UNAVAILABLE');
@@ -79,7 +83,8 @@ export function useEntityCounts(entities = []) {
 
   const { data: counts = {}, isLoading, isError, error } = useQuery({
     queryKey,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
+      signal.throwIfAborted();
       if (!normalized.length) return {};
 
       const batchPayload = [];
@@ -97,6 +102,7 @@ export function useEntityCounts(entities = []) {
         const res = await base44.functions.invoke('countEntities', {
           entities: batchPayload,
         });
+        signal.throwIfAborted();
         const d = res?.data;
         if (d?.counts && typeof d.counts === 'object') {
           // Parcial ≠ total: exige number safe-integer ≥0 por entidade (sem coerção null/false/'').
@@ -118,6 +124,8 @@ export function useEntityCounts(entities = []) {
           console.warn('[useEntityCounts] Contagem parcial descartada (≠ total)');
         }
       } catch (error) {
+        signal.throwIfAborted();
+        if (isCadastrosCountsAuthError(error)) throw error;
         console.warn('[useEntityCounts] Contagem agregada indisponivel', error);
       }
 
@@ -125,10 +133,13 @@ export function useEntityCounts(entities = []) {
       const result = {};
       const missing = [];
       for (let i = 0; i < batchPayload.length; i++) {
+        signal.throwIfAborted();
         const { entityName, filter } = batchPayload[i];
         try {
-          result[entityName] = await countSingle(entityName, filter);
+          result[entityName] = await countSingle(entityName, filter, signal);
         } catch (entityError) {
+          signal.throwIfAborted();
+          if (isCadastrosCountsAuthError(entityError)) throw entityError;
           console.warn('[useEntityCounts] Contagem auxiliar isolada falhou', entityName, entityError);
           missing.push(entityName);
         }
@@ -150,7 +161,7 @@ export function useEntityCounts(entities = []) {
     refetchOnWindowFocus: false,
     refetchOnMount: true,
     enabled: canFetch,
-    retry: 1,
+    retry: (failureCount, error) => !isCadastrosCountsAuthError(error) && failureCount < 1,
   });
 
   // Invalidar quando registros mudam
