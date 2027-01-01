@@ -158,18 +158,30 @@ test('HTTP Expedicao (mock in-memory): ciclo separacao → romaneio/despacho →
   assert.equal(parcial.status, 200);
   assert.equal(parcial.body.data.entrega.status, 'Entrega Parcial');
 
+  const comprovanteAssinado = {
+    nome_recebedor: 'Recebedor',
+    assinatura_digital: 'data:image/png;base64,' + 'AAAA'.repeat(600),
+    data_hora_recebimento: '2026-01-01T12:00:00.000Z',
+    latitude_entrega: 0,
+    longitude_entrega: null,
+  };
   const total = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
     method: 'POST',
     headers: headers(),
     body: JSON.stringify({
       confirmed: true,
       modo: 'total',
-      comprovante: { nome_recebedor: 'Recebedor', documento_recebedor: '123', foto_comprovante: 'data:image/png;base64,xx' },
+      comprovante: comprovanteAssinado,
       idempotency_key: 'reg-total-1',
     }),
   });
   assert.equal(total.status, 200);
   assert.equal(total.body.data.entrega.status, 'Entregue');
+  const releitura = await request(runtime.app, `/api/v1/entregas/${id}`, { headers: headers() });
+  assert.equal(releitura.status, 200);
+  for (const [campo, valor] of Object.entries(comprovanteAssinado)) {
+    assert.equal(releitura.body.data.comprovante_entrega[campo], valor);
+  }
 
   const history = await request(runtime.app, `/api/v1/entregas/${id}/historico`, { headers: headers() });
   assert.ok(history.body.data.map((h: { status_novo: string }) => h.status_novo).includes('ENTREGUE'));
