@@ -1449,3 +1449,37 @@ pedido real ao fluxo de importação, além da configuração do site CPA e do
 provedor de pagamento de homologação. O teste de SKU cobre mapeamento de produto.
 A disputa pela última unidade, a expedição e a conciliação externas aguardam
 o ensaio com os canais conectados.
+
+#### Roteiro de aceite para o HD Externo
+
+Use exclusivamente a instalação local e contas de teste. Confirme `/ready` e
+registre as revisões servidas pela API e pela web. Na empresa de teste, selecione
+um SKU com saldo de uma unidade e confirme o mesmo ID de produto nos dois
+canais. Registre o saldo inicial e confirme que outra empresa tem seu próprio
+saldo e configuração.
+
+1. Envie um pedido por canal pelo caminho normal. Se ambos entrarem como
+   pendentes, faça as duas aprovações em paralelo. O aceite exige uma única
+   reserva efetiva, saldo sem valor negativo e resultado explícito para o
+   pedido que ficou sem disponibilidade.
+2. Reenvie o mesmo evento do marketplace. Confirme o mesmo identificador de
+   pedido no ERP, sem nova reserva ou título financeiro. Registre também a
+   rejeição da operação com uma sessão da outra empresa.
+3. Despache o pedido aceito no módulo Expedição. Repita a confirmação para
+   conferir que a movimentação de estoque ocorreu uma única vez. Execute o
+   cancelamento de um pedido reservado antes do despacho e a devolução em um
+   pedido já despachado, em cenários independentes. Confira a liberação ou
+   reversão correspondente e o histórico.
+4. Confirme o pagamento no ambiente de teste e confira o título, o valor
+   liquidado e as taxas por canal. Reenvie o evento de liquidação e confirme
+   uma única baixa. Registre o ajuste financeiro aplicável na devolução.
+
+No recibo, inclua empresa, SKU, saldos por etapa, identificadores de pedido,
+reserva, despacho e título, horário, revisão servida e resultado de cada
+cenário. Se o site, marketplace ou pagamento não estiver disponível, registre
+o canal faltante e preserve o resultado parcial.
+
+O módulo existente de Expedição passou em seis testes com PGlite, cobrindo
+isolamento e RBAC, numeração concorrente, despacho repetido, devolução e
+reversão em falhas. Esses testes são evidência do módulo Expedicao. A
+concorrência pela última unidade entre canais exige o ensaio acima.
