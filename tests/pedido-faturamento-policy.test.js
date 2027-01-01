@@ -103,3 +103,31 @@ test('commercial billing persists the NF instead of logging it', async () => {
   assert.match(stockFn, /Comercial\.Pedido\.aprovar/);
   assert.doesNotMatch(stockFn, /tipo_movimento: 'saida'/);
 });
+
+test('fechamento com reserva incompleta para antes de criar títulos ou entrega', async () => {
+  const fluxo = await readFile(new URL('../src/components/lib/useFluxoPedido.jsx', import.meta.url), 'utf8');
+  const start = fluxo.indexOf('export async function executarFechamentoCompleto(');
+  const end = fluxo.indexOf('export async function validarEstoqueCompleto(', start);
+  const writers = [];
+  const errors = [];
+  const run = new Function('normalizarContextoOperacao', 'reservarEstoqueItemAprovacao', 'createScoped',
+    `${fluxo.slice(start, end).replace('export ', '')}
+return executarFechamentoCompleto;`)(
+    () => ({ empresaId: 'empresa-teste', groupId: 'grupo-teste' }),
+    async (item) => {
+      if (item.produto_id === 'sem-saldo') throw new Error('Estoque insuficiente');
+      return { produto_id: item.produto_id };
+    },
+    async (entity) => { writers.push(entity); return { id: 'registro-teste' }; },
+  );
+  const result = await run({
+    id: 'pedido-teste',
+    itens_revenda: [{ produto_id: 'com-saldo' }, { produto_id: 'sem-saldo' }],
+  }, 'empresa-teste', { onError: error => errors.push(error.message) });
+  assert.deepEqual(result.estoque.itens, [{ produto_id: 'com-saldo' }]);
+  assert.equal(result.estoque.sucesso, false);
+  assert.equal(result.financeiro.sucesso, false);
+  assert.equal(result.logistica.sucesso, false);
+  assert.deepEqual(writers, []);
+  assert.deepEqual(errors, ['Reserva de estoque incompleta; pedido nao marcado como pronto para faturar.']);
+});
