@@ -8,7 +8,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { isCadastrosCountsAuthError } from "../cadastros/hooks/cadastrosAllCountsCore.js";
-import { useAuth } from "@/lib/AuthContext";
+import { useUser } from "@/components/lib/UserContext";
 import { readErpHttpSession } from "@/api/erpHttpSession";
 import { central360SessionKey } from "@/api/httpApiClient";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -55,7 +55,7 @@ async function countSingle(entityName, filter, signal) {
 export function useEntityCounts(entities = []) {
   const { grupoAtual, empresaAtual, empresasDoGrupo } = useContextoVisual();
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user } = useUser();
   const actorId = isHttpBackendMode ? readSessionActorId() : (user?.id ?? null);
   const sessionKey = isHttpBackendMode ? readSessionCacheKey() : null;
 
