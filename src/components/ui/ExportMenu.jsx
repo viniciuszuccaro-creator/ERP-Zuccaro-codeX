@@ -1,4 +1,5 @@
 import React from "react";
+import { encodeCsvCell } from "@/components/lib/encodeCsvCell";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -121,9 +122,9 @@ export default function ExportMenu({
     const version = exportVersion.current;
     if (!(await ensureCanExport("CSV")) || version !== exportVersion.current) return;
     const csvContent = [
-      resolvedColumns.map((column) => sanitizeCell(column.header || column.accessor)).join(";"),
+      resolvedColumns.map((column) => encodeCsvCell(sanitizeCell(column.header || column.accessor))).join(";"),
       ...safeData.map((row) => resolvedColumns
-        .map((column) => JSON.stringify(sanitizeCell(row[column.accessor] ?? "")))
+        .map((column) => encodeCsvCell(sanitizeCell(row[column.accessor] ?? "")))
         .join(";"))
     ].join("\n");
 

@@ -87,7 +87,24 @@ export function clienteSelectedReferenceRemainder(file,text,verify=true){
  }
  return exactSourceRemainder(file,source,entry,verify);
 }
-export function clienteConferenciaHistoricalRemainder(file,text,verify=true){return exactSourceRemainder(file,clienteContatosHistoricalInput(file,text,source=>clienteSelectedReferenceRemainder(file,source,verify)),clienteConferenciaHunks[file],verify);}
+const reviewedOfxPermissionTestHunks = [
+  [
+    "  const evaluate = (granted, loadingPermissions = false) => new Function('hasPermission', 'loadingPermissions', `return {read:${expressions.podeLerFonte},import:${expressions.podeImportarFonte}};`)((...parts) => granted.has(parts.join('.')), loadingPermissions);\n",
+    "  const evaluate = granted => new Function('hasPermission', `return {read:${expressions.podeLerFonte},import:${expressions.podeImportarFonte}};`)((...parts) => granted.has(parts.join('.')));\n"
+  ],
+  [
+    "  assert.deepEqual(evaluate(new Set([...permissions, 'Financeiro.conciliacao.importar']), true), { read: false, import: false });\n",
+    ""
+  ]
+];
+
+export function clienteConferenciaHistoricalRemainder(file, text, verify = true) {
+ let source = clienteContatosHistoricalInput(file, text, input => clienteSelectedReferenceRemainder(file, input, verify));
+ if (file === 'tests/guard-ofx-a1-consolidacao.test.js') {
+  source = exactSourceRemainder(file, source, { hunks: reviewedOfxPermissionTestHunks }, false);
+ }
+ return exactSourceRemainder(file, source, clienteConferenciaHunks[file], verify);
+}
 function exactSourceRemainder(file,text,entry,verify){
  if(!entry)return text;
  let source=text.replace(/\r\n/g,'\n');

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import ts from 'typescript';
+import {encodeCsvCell} from '../src/components/lib/encodeCsvCell.js';
 import {readBoundaryRemainder} from './helpers/readBoundaryRemainder.js';
 import {restoreDashboardCadastroCounts} from './helpers/restoreDashboardCadastroCounts.js';
 import {restoreDashboardIaAvailability} from './helpers/restoreDashboardIaAvailability.js';
@@ -164,6 +165,8 @@ const reviewedPresentation = {
     ],
   ],
   export: [
+    ["import { encodeCsvCell } from \"@/components/lib/encodeCsvCell\";\n", ""],
+    ["      resolvedColumns.map((column) => encodeCsvCell(sanitizeCell(column.header || column.accessor))).join(\";\"),\n      ...safeData.map((row) => resolvedColumns\n        .map((column) => encodeCsvCell(sanitizeCell(row[column.accessor] ?? \"\")))\n        .join(\";\"))\n", "      resolvedColumns.map((column) => sanitizeCell(column.header || column.accessor)).join(\";\"),\n      ...safeData.map((row) => resolvedColumns\n        .map((column) => JSON.stringify(sanitizeCell(row[column.accessor] ?? \"\")))\n        .join(\";\"))\n"],
     [
       "  fileName = \"relatorio\",\n  title = \"Relatório\",\n  module = \"Sistema\",",
       "  fileName = \"relatorio\",\n  title = \"Relatorio\",\n  module = \"Sistema\",",
@@ -423,6 +426,7 @@ test('CSV and PDF only produce output if the context remains current after appro
         section: 'Synthetic',
         title: 'Synthetic',
         sanitizeCell: String,
+        encodeCsvCell,
         escapeHtml: String,
         document: {createElement: () => ({click: () => outputs.push('CSV')})},
         URL: {createObjectURL: () => 'blob:synthetic', revokeObjectURL() {}},
@@ -438,6 +442,8 @@ test('CSV and PDF only produce output if the context remains current after appro
     }
   }
   const raw = source('export');
+  assert.match(raw, /encodeCsvCell\(sanitizeCell\(column\.header \|\| column\.accessor\)\)/);
+  assert.match(raw, /encodeCsvCell\(sanitizeCell\(row\[column\.accessor\] \?\? ""\)\)/);
   assert.match(raw, /subscribeErpHttpContext\(invalidate\)/);
   assert.match(raw, /\[user\?\.id, groupId, empresaId, scopeType, module, section, blocked\]/);
   assert.match(raw, /<DropdownMenuItem onSelect=\{exportToExcel\} disabled=\{blocked\}>/);
