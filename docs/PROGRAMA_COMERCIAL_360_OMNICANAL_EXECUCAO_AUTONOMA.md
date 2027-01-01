@@ -1483,3 +1483,10 @@ O módulo existente de Expedição passou em seis testes com PGlite, cobrindo
 isolamento e RBAC, numeração concorrente, despacho repetido, devolução e
 reversão em falhas. Esses testes são evidência do módulo Expedicao. A
 concorrência pela última unidade entre canais exige o ensaio acima.
+
+No Site CPA, catálogo e checkout usam a mesma regra de disponibilidade.
+Quando o saldo líquido e a disponibilidade informada coexistem, prevalece
+o menor valor. Assim, um campo de disponibilidade desatualizado não permite
+criar pedido acima do estoque líquido. Esta verificação é anterior à
+persistência do pedido. A reserva concorrente na aprovação continua sendo
+um cenário de aceite separado.
