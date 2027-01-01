@@ -341,3 +341,19 @@ test('advanced editor requires the same save receipt before auditing creation or
  assert.deepEqual(await run({ id: 'novo' }), { registroId: 'novo', acao: 'Criacao' });
  assert.equal(audits[0].registro_id, 'novo');
 });
+
+test('profile import retains exported data and drops source identity and ownership', async () => {
+ const { lerPerfisImportados } = await import('../src/components/sistema/central-perfis-acesso/perfilImportacao.js');
+ const permissoes = { Comercial: { Pedidos: ['visualizar', 'acao-legada'] } };
+ const valid = { nome_perfil: ' Operador ', ativo: false, permissoes, id: 'antes', group_id: 'outro', empresa_id: 'a', created_date: 'antes' };
+ assert.deepEqual(lerPerfisImportados({ perfis: [valid] }), [{
+  nome_perfil: 'Operador', ativo: false, permissoes, descricao: '', nivel_perfil: 'Operacional',
+ }]);
+ for (const malformed of [
+  { ativo: 'false' },
+  { permissoes: { Comercial: { Pedidos: true } } },
+  { permissoes: { Comercial: ['editar'] } },
+ ]) {
+  assert.throws(() => lerPerfisImportados({ perfis: [valid, { ...valid, ...malformed }] }), /Perfil 2/);
+ }
+});

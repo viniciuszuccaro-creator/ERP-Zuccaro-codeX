@@ -1,3 +1,4 @@
+import { lerPerfisImportados } from './central-perfis-acesso/perfilImportacao.js';
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,15 +48,11 @@ export default function ImportarExportarPerfis({ perfis, onImportar, contextoCha
     try {
       const dados = JSON.parse(await file.text());
       if (revisao !== revisaoImportacao.current) return;
-      if (!Array.isArray(dados?.perfis) || !dados.perfis.length
-        || dados.perfis.some((perfil) => typeof perfil?.nome_perfil !== "string" || !perfil.nome_perfil.trim())) {
-        throw new Error("Arquivo sem perfis válidos para importar.");
-      }
-
-      const confirmados = await onImportar(dados.perfis);
+      const perfisImportados = lerPerfisImportados(dados);
+      const confirmados = await onImportar(perfisImportados);
       if (revisao !== revisaoImportacao.current || confirmados === null) return;
-      if (confirmados === dados.perfis.length) toast.success(`${confirmados} perfis importados.`);
-      else toast.warning(`Importação interrompida. ${confirmados} de ${dados.perfis.length} perfis confirmados.`);
+      if (confirmados === perfisImportados.length) toast.success(`${confirmados} perfis importados.`);
+      else toast.warning(`Importação interrompida. ${confirmados} de ${perfisImportados.length} perfis confirmados.`);
     } catch (error) {
       if (revisao === revisaoImportacao.current) toast.error("Erro ao importar: " + error.message);
     } finally {
