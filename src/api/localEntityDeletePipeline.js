@@ -1,4 +1,4 @@
-import { normalizeIdentifier, recordMatchesGroupScope } from '../components/lib/contextoMultiempresaPolicy.js';
+import { perfilNoContextoDeExclusao } from '../components/sistema/central-perfis-acesso/perfilExclusaoScope.js';
 
 /** @typedef {Record<string, unknown>} LocalRecord */
 
@@ -56,11 +56,7 @@ export const runLocalEntityDeletePipeline = ({ entityName, id, dependencies }) =
   const records = dependencies.getStore(db, entityName);
   const index = records.findIndex((item) => String(item.id) === String(id));
   if (entityName === 'PerfilAcesso' && index >= 0) {
-    const profile = records[index];
-    const { groupId, empresaId, contexto } = dependencies.getCurrentContext();
-    const empresaAtiva = normalizeIdentifier(empresaId);
-    const mesmaEmpresa = empresaAtiva && normalizeIdentifier(profile.empresa_id) === empresaAtiva;
-    if (!recordMatchesGroupScope(profile, groupId) || (contexto !== 'grupo' && !mesmaEmpresa)) {
+    if (!perfilNoContextoDeExclusao(records[index], dependencies.getCurrentContext())) {
       throw new Error('O perfil de acesso está fora do contexto de exclusão.');
     }
     if (dependencies.getStore(db, 'User').some((user) =>

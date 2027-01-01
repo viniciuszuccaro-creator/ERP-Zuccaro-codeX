@@ -11,7 +11,7 @@ const utils='src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 const central='src/components/sistema/CentralPerfisAcesso.jsx';
 for(const [file,hash] of [
   [utils,'bb920d90f7d2c67916ee89fd35b20f6f1b0f0cb9ffaa2ffecb8bc55c2229520e'],
-  [central,'1cefd29e931df8325e2696e98bc65a0de93f2eb2932eced356f5d05340908ce4'],
+  [central,'332cdf55dc767424af33ce019a5cf8ac80e36f4a1282ccbdbbd3dfaf8fdf5721'],
 ])test(`${file}: executable runtime matches the reviewed revision`,()=>{
   const emitted=ts.transpileModule(producerPresentationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
@@ -294,11 +294,11 @@ test('profile deletion checks current panel records and suppresses stale feedbac
  const revision = { current: 0 };
  const build = new Function('useMutation','buildPerfilDeleteBlock','contexto','contextoValido',
   'podeExcluirPerfil','auditarPerfil','perfis','usuarios','deleteInContext','queryClient','scopeKey','toast',
-  'revisaoExclusao','exclusaoPendente', source.slice(start,end) + '\nreturn excluirPerfilMutation;');
+  'revisaoExclusao','exclusaoPendente','perfilExclusivelNoContexto', source.slice(start,end) + '\nreturn excluirPerfilMutation;');
  const command = (usuarios) => build(x => x, () => null, 'empresa', true, true,
   async () => events.push('audit'), [{ id: 'p' }], usuarios, async () => events.push('delete'),
   { invalidateQueries: ({ queryKey }) => events.push(queryKey) }, 'a',
-  { success: () => events.push('success'), error: () => events.push('error') }, revision, { current: true });
+  { success: () => events.push('success'), error: () => events.push('error') }, revision, { current: true }, (perfil) => perfil?.id === 'p');
  await assert.rejects(command([{ perfil_acesso_id: 'p' }]).mutationFn('p'), /não está disponível/);
  await assert.rejects(command([]).mutationFn('fora'), /não está disponível/);
  assert.deepEqual(events, []);

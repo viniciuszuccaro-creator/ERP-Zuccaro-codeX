@@ -1,3 +1,4 @@
+import { perfilNoContextoDeExclusao } from './central-perfis-acesso/perfilExclusaoScope.js';
 import React, { useState, useMemo } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -146,6 +147,9 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
     },
   });
 
+  const perfilExclusivelNoContexto = (perfil) =>
+    perfilNoContextoDeExclusao(perfil, { groupId: grupoAtivoId, empresaId: empresaAtivaId, contexto });
+
   const exclusaoPendente = React.useRef(false);
   const revisaoExclusao = React.useRef(0);
   React.useLayoutEffect(() => () => { revisaoExclusao.current += 1; }, [scopeKey, podeExcluirPerfil]);
@@ -170,7 +174,7 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
         throw new Error(bloqueio.mensagem);
       }
       const perfil = perfis.find((item) => item.id === id);
-      if (!perfil || usuarios.some((usuario) => usuario.perfil_acesso_id === id)) {
+      if (!perfilExclusivelNoContexto(perfil) || usuarios.some((usuario) => usuario.perfil_acesso_id === id)) {
         throw new Error("O perfil não está disponível para exclusão neste contexto.");
       }
       const resultado = await deleteInContext('PerfilAcesso', id);
@@ -306,6 +310,8 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {perfisFiltrados.map(perfil => {
               const cardInfo = buildPerfilCardInfo({ perfil, usuarios });
+              const exclusaoDisponivel = podeExcluirPerfil && perfilExclusivelNoContexto(perfil)
+                && cardInfo.usuariosVinculadosTotal === 0;
               return (
                 <Card key={perfil.id} className="hover:shadow-md transition-all">
                   <CardHeader className="bg-slate-50 border-b pb-3">
@@ -331,10 +337,8 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
                         <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={!contextoValido || !podeEditarPerfil} onClick={() => abrirEdicaoPerfil(perfil)} data-action="RBAC.Perfil.editar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
                           <Edit className="w-3 h-3 mr-1" />Editar
                         </Button>
-                        <Button size="sm" variant="destructive" className="h-7 px-2" disabled={excluirPerfilMutation.isPending || !contextoValido || !podeExcluirPerfil} data-action="RBAC.Perfil.excluir" data-permission="Sistema.Controle de Acesso.excluir" data-sensitive="true" onClick={() => {
-                          if (exclusaoPendente.current) return;
-                          const using = cardInfo.usuariosVinculados;
-                          if (using.length > 0) { toast.error(`❌ ${using.length} usuário(s) usando este perfil`); return; }
+                        <Button size="sm" variant="destructive" className="h-7 px-2" disabled={excluirPerfilMutation.isPending || !exclusaoDisponivel} aria-label="Excluir perfil" data-action="RBAC.Perfil.excluir" data-permission="Sistema.Controle de Acesso.excluir" data-sensitive="true" onClick={() => {
+                          if (exclusaoPendente.current || !exclusaoDisponivel) return;
                           if (confirm(`Regra-Mae: confirma exclusao do perfil "${cardInfo.nome}"? Esta acao sensivel sera auditada e nao pode remover funcionalidades do sistema.`)) {
                             exclusaoPendente.current = true;
                             excluirPerfilMutation.mutate(perfil.id);
