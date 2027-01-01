@@ -258,9 +258,12 @@ test('Dashboard Corporativo preserva zero de Produtos e rejeita contagem inváli
   const query = found[0].properties.find(prop => prop.name?.getText() === 'queryFn').initializer.getText(tree);
   const run = count => evaluate(query, {
     isHttpBackendMode: false,
-    base44: { functions: { invoke: async () => ({ data: { count } }) } },
-    estaNoGrupo: true,
-    grupoAtual: { id: 'synthetic' },
+    base44: { functions: { invoke: async (name, payload) => {
+      assert.equal(name, 'countEntities');
+      assert.deepEqual(payload, { entityName: 'Produto', filter: { group_id: 'synthetic' } });
+      return { data: { count } };
+    } } },
+    scopeFilter: { group_id: 'synthetic' },
   })({ signal: new AbortController().signal });
   assert.equal(await run(0), 0);
   assert.equal(await run(12), 12);
@@ -298,7 +301,7 @@ test('Corporativo mostra apenas o resumo do escopo selecionado e distingue zero 
   const run = (overrides) => {
     const inputs = {
       resumoNoContexto: true, pedidoScope: {}, empresaSelecionada: 'todas', estaNoGrupo: true,
-      empresaProdutos: null, carregandoPermissoes: false, podeVerResumo: true, isHttpBackendMode: true,
+      grupoProdutos: 'group', empresaProdutos: null, carregandoPermissoes: false, podeVerResumo: true, isHttpBackendMode: true,
       totalVendas: 120, totalPedidos: 2, ticketMedio: 60, normalizePedidoResumoContract: data => data,
       resumoQuery: { data: { totalVendas: 160, quantidade: 2, ticketMedio: 80, empresas: [
         { empresa_id: 'CPA', valor_total: 160, quantidade: 2, ticket_medio: 80 },
