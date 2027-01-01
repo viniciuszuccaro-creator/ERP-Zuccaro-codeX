@@ -22,7 +22,7 @@ const isPushHabilitado = () => {
 
 const solicitarPermissaoPush = async () => {
   if (!("Notification" in window)) {
-    alert("Este navegador não suporta notificações push");
+    toast.error("Este navegador não suporta notificações push");
     return false;
   }
   if (Notification.permission === "granted") return true;
