@@ -20,6 +20,7 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
     return () => { ativoRef.current = false; };
   }, []);
   const fotoEnviadaRef = useRef(null);
+  const ultimaConfirmacaoRef = useRef(null);
   const [enviando, setEnviando] = useState(false);
   const [erroEnvio, setErroEnvio] = useState("");
   const ponteiroAtivo = useRef(null);
@@ -149,7 +150,7 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
         fotoUrl = fotoEnviadaRef.current.url;
       }
 
-      onAssinaturaConcluida({
+      const comprovante = {
         nome_recebedor: dados.nome_recebedor,
         documento_recebedor: dados.documento_recebedor,
         cargo_recebedor: dados.cargo_recebedor,
@@ -158,7 +159,14 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
         foto_url: fotoUrl,
         latitude: localizacao?.latitude,
         longitude: localizacao?.longitude,
-        data_hora_assinatura: dataHoraAssinatura
+      };
+      const conteudo = JSON.stringify(comprovante);
+      if (ultimaConfirmacaoRef.current?.conteudo !== conteudo) {
+        ultimaConfirmacaoRef.current = { conteudo, dataHora: dataHoraAssinatura };
+      }
+      onAssinaturaConcluida({
+        ...comprovante,
+        data_hora_assinatura: ultimaConfirmacaoRef.current.dataHora,
       });
     } catch {
       if (ativoRef.current) setErroEnvio("Não foi possível preparar o comprovante. Tente novamente.");
