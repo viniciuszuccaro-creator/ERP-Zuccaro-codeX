@@ -7,6 +7,8 @@ import ts from 'typescript';
 import {validarAnomaliasPontoIA} from '../src/components/lib/iaResponsePolicy.js';
 import {biometricEvidenceFile as file,biometricEvidenceHunks,biometricEvidenceRemainder,pointValidatorAddition} from './helpers/biometricEvidenceRemainder.js';
 
+import {biometricRbacRemainder} from './helpers/biometricRbacRemainder.js';
+
 const policy='src/components/lib/iaResponsePolicy.js';
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const reviewedPresentation = [
@@ -32,7 +34,7 @@ function historicalEvidenceSource(path, source) {
 }
 
 for(const [path,hash,hunks] of [[file,'61eeef9aef6a63bb442d78433d5b2b82d21a6f3cc489c0ace873714e1b5e7503',biometricEvidenceHunks],[policy,'fc4a1e07da5b30c8180c5b7b2f4fc70ba2180559d33d6d529422c27b3b81da32',[[pointValidatorAddition,'']]]])test(`${path}: full prior source retained outside exact evidence/validator hunks`,()=>{
- const source=read(path);
+ const source=path === file ? biometricRbacRemainder(read(path)) : read(path);
  assert.equal(crypto.createHash('sha256').update(historicalEvidenceSource(path,source)).digest('hex'),hash);
  const comparisonSource = evidencePresentationRemainder(path, source);
  for (const [after] of hunks) {
@@ -91,7 +93,7 @@ test('photo capture preserves canvas/image/stream cleanup but no longer asserts 
  }
  assert.equal(output[0],output[1]);
 });
-function handler({before=false,reply=response(),failure=false,selected=true}={}){
+function handler({before=false,reply=response(),failure=false,selected=true,canCreatePonto=true}={}){
  const notices=[],commands=[],provider=[];
  const state=initial();
  class FixedDate extends Date{constructor(value){super(value===undefined?'2099-01-01T00:00:00.000Z':value);}}
@@ -100,11 +102,17 @@ function handler({before=false,reply=response(),failure=false,selected=true}={})
   colaboradorSelecionado:{ultimo_ponto:'synthetic'},validarAnomaliasPontoIA,Date:FixedDate,
  },before,true);
  const run=bind('handleRegistrarPonto',{
+  canCreatePonto,
   registroPonto:state,colaboradorSelecionado:selected?{id:'synthetic-person',nome_completo:'Synthetic person'}:null,
   toast:row=>notices.push(row),validarPontoIAMutation:{mutateAsync:analysis},registrarPontoMutation:{mutate:data=>commands.push(data)},Date:FixedDate,
  },before);
  return {run,notices,commands,provider};
 }
+test('sem permissão, não solicita análise nem registra ponto',async()=>{
+ const h=handler({canCreatePonto:false});await h.run('entrada');
+ assert.deepEqual(h.provider,[]);assert.deepEqual(h.commands,[]);
+ assert.equal(h.notices.at(-1).title,'Acesso negado');
+});
 test('counterproof: incomplete IA used to fall through into registration; now blocked with a user-visible error',async()=>{
  const old=handler({before:true,reply:{}}),now=handler({reply:{}});await old.run('entrada');await now.run('entrada');
  assert.equal(old.commands.length,1);assert.deepEqual(now.commands,[]);assert.equal(now.notices.at(-1).title,'Análise indisponível');
@@ -131,7 +139,10 @@ test('JSON high-risk response now uses the same rule instead of ignoring its fie
  const h=handler({reply:JSON.stringify(response({risco:'Alto'}))});await h.run('entrada');assert.equal(h.commands[0].requer_aprovacao,true);
 });
 test('actual registration command still propagates storage failure without an invented success',async()=>{
- let calls=0;const fn=bind('registrarPontoMutation',{base44:{entities:{Ponto:{create:async()=>{calls++;throw Error('synthetic persistence failure');}}}}},false,true);
+ let calls=0;
+ const fn=bind('registrarPontoMutation',{canCreatePonto:true,createInContext:async(entity)=>{
+  assert.equal(entity,'Ponto');calls++;throw Error('synthetic persistence failure');
+ }},false,true);
  await assert.rejects(()=>fn(initial()),/synthetic persistence failure/);assert.equal(calls,1);
 });
 test('producer point payload reuses the actual registration command type and rejects wrong optional metadata in real TypeScript',()=>{
