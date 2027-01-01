@@ -19,6 +19,11 @@ const emit = source => ts.transpileModule(source, {compilerOptions:{target:ts.Sc
   module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
 for (const [file,hash] of Object.entries(hashes)) test(`${file}: full executable remains byte-identical to stage20`, () => {
   let source = fs.readFileSync(file, 'utf8');
+  if (file === 'src/components/ui/radio-group.jsx') {
+    const pendingPermission = "  const { hasPermissionKey, isLoading } = usePermissions();\n  if (props['data-permission'] && isLoading) {\n    return (\n      <span\n        aria-busy=\"true\"\n        aria-disabled=\"true\"\n        className=\"inline-flex min-h-9 w-full items-center rounded-md border border-dashed px-3 text-xs text-slate-400 select-none\"\n      >\n        Verificando permissão\n      </span>\n    );\n  }\n";
+    assert.equal(source.split(pendingPermission).length, 2);
+    source = source.replace(pendingPermission, "  const { hasPermissionKey } = usePermissions();\n");
+  }
   if (file === 'src/components/ui/sheet.jsx') {
     for (const prefix of ['fixed inset-0 ', 'fixed ']) {
       const layer = prefix + 'z-[9999999999]';
@@ -78,7 +83,7 @@ async function resultType(){ const {confirm}=useConfirm(); const confirmed:boole
   assert.ok(errors.every(error=>[2322,2741].includes(error.code)));
 });
 
-function isolatedRadio(allowed) {
+function isolatedRadio(allowed, isLoading = false) {
   const file='src/components/ui/radio-group.jsx';
   const ast=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);
   const source=ast.statements.filter(node=>!ts.isImportDeclaration(node)).map(node=>node.getFullText(ast)).join('\n');
@@ -88,9 +93,21 @@ function isolatedRadio(allowed) {
   const primitive={Root:()=>{},Item:()=>{},Indicator:()=>{}};
   new Function('exports','React','RadioGroupPrimitive','Circle','cn','uiAuditWrap','usePermissions',emitted)(exports,
     React,primitive,()=>{},()=>'',(action,handler,options)=>{calls.push({action,options});return handler;},
-    ()=>({hasPermissionKey:key=>{assert.equal(key,'synthetic.permission');return allowed;}}));
+    ()=>({isLoading,hasPermissionKey:key=>{assert.equal(key,'synthetic.permission');return allowed;}}));
   return {exports,calls};
 }
+
+test('RadioGroup protegido fica indisponível durante a checagem de acesso', () => {
+  const { exports, calls } = isolatedRadio(true, true);
+  const element = exports.RadioGroup({
+    'data-permission': 'synthetic.permission',
+    onValueChange: () => assert.fail('controle indisponível'),
+  });
+  assert.equal(element.type, 'span');
+  assert.equal(element.props['aria-busy'], 'true');
+  assert.equal(element.props.onValueChange, undefined);
+  assert.equal(calls.length, 0);
+});
 
 test('actual audited radio retains denied rendering and allowed handler, ref and metadata filtering', () => {
   for(const allowed of [false,true]) {
