@@ -389,6 +389,13 @@ const reviewedPresentation = new Map([
   ]],
 ]);
 
+// Reviewed account settings consolidation from PRs #1313 and #1315.
+const settingsEdits = [
+  ["import { toast } from \"sonner\";\nimport ConfigTabSeguranca from \"@/components/configuracoes-usuario/ConfigTabSeguranca\";\n\n", "import { toast } from \"sonner\";\n\n"],
+  ["  if (!(\"Notification\" in window)) {\n    toast.error(\"Este navegador não suporta notificações push\");\n    return false;\n", "  if (!(\"Notification\" in window)) {\n    alert(\"Este navegador não suporta notificações push\");\n    return false;\n"],
+  ["        <TabsContent value=\"seguranca\">\n          <ConfigTabSeguranca user={user} />\n        </TabsContent>\n", "        <TabsContent value=\"seguranca\">\n          <div className=\"space-y-6\">\n            <Card className=\"border-0 shadow-md\">\n              <CardHeader className=\"border-b bg-slate-50\">\n                <CardTitle>Segurança da Conta</CardTitle>\n              </CardHeader>\n              <CardContent className=\"p-6 space-y-4\">\n                <div className=\"p-4 bg-blue-50 rounded-lg\">\n                  <p className=\"text-sm text-blue-900 font-semibold mb-2\">Informações da Conta</p>\n                  <div className=\"space-y-1 text-sm text-blue-800\">\n                    <p><strong>E-mail:</strong> {user?.email}</p>\n                    <p><strong>Função:</strong> {user?.role === 'admin' ? 'Administrador' : 'Usuário'}</p>\n                    <p><strong>Conta criada em:</strong> {user?.created_date ? new Date(user.created_date).toLocaleDateString('pt-BR') : 'N/A'}</p>\n                  </div>\n                </div>\n\n                <div className=\"pt-4\">\n                  <Button variant=\"outline\" className=\"w-full\" disabled>\n                    <Lock className=\"w-4 h-4 mr-2\" />\n                    Alterar Senha\n                  </Button>\n                  <p className=\"text-xs text-slate-500 mt-2 text-center\">\n                    Entre em contato com o administrador do sistema\n                  </p>\n                </div>\n              </CardContent>\n            </Card>\n\n            <Card className=\"border-0 shadow-md\">\n              <CardHeader className=\"border-b bg-slate-50\">\n                <CardTitle>Sessões Ativas</CardTitle>\n              </CardHeader>\n              <CardContent className=\"p-6\">\n                <div className=\"p-4 border rounded-lg\">\n                  <div className=\"flex items-center justify-between\">\n                    <div>\n                      <p className=\"font-medium text-slate-900\">Sessão Atual</p>\n                      <p className=\"text-sm text-slate-600\">Navegador Web</p>\n                    </div>\n                    <Badge className=\"bg-green-100 text-green-700\">Ativa</Badge>\n                  </div>\n                </div>\n              </CardContent>\n            </Card>\n          </div>\n        </TabsContent>\n"]
+];
+
 for(const [file,hash] of [
   [report,'9a82460dfe4943f24497ee134b980934fad2d5f67dedc496ad030edf1d521d0f'],
   [backup,'5df6765b7cdb241db299b5a0069f7a4f3a6c6021f749eefa86472bae71d605bf'],
@@ -397,6 +404,13 @@ for(const [file,hash] of [
   [preferences,'f4586e4309672ef5419260ca92746778aad2d8a38793173b820bd5dd231aff4b'],
 ])test(`${file}: full executable runtime unchanged by annotations`,()=>{
   let source = fs.readFileSync(file,'utf8').replace(/\r\n/g, '\n');
+  if (file === preferences && source.includes('ConfigTabSeguranca')) {
+    for (const [current, previous] of settingsEdits) {
+      assert.equal(source.split(current).length, 2, 'Exact account settings change');
+      source = source.replace(current, () => previous);
+    }
+  }
+
   for (const [current, previous] of reviewedPresentation.get(file) || []) {
     assert.equal(source.split(current).length, 2, current);
     source = source.replace(current, () => previous);

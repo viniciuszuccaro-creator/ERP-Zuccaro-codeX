@@ -11,6 +11,8 @@ e a [Regra Mãe](AGENTS.md) para o escopo de execução.
 
 Este plano organiza o que deve ser feito para melhorar o ERP Zuccaro respeitando a regra-mae: melhorar o existente, nao duplicar, nao apagar funcionalidades, conferir escopo e autorizacoes vigentes antes de incluir ou excluir, manter multiempresa, RBAC, seguranca e auditoria.
 
+Consulte o [roteiro de evolução e integrações](docs/PROGRAMA_COMERCIAL_360_OMNICANAL_EXECUCAO_AUTONOMA.md#roteiro-de-evolução-da-central-de-vendas-360-e-integração-de-canais) para o backlog de canais, API, MCP e operação da Central de Vendas 360°.
+
 ## Fundação do backlog
 
 O Plano Mestre de Evolução originou os lotes de fundação abaixo. Para definir

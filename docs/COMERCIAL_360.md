@@ -1,5 +1,7 @@
 # Comercial 360
 
+Consulte o [roteiro de evolução e integrações](PROGRAMA_COMERCIAL_360_OMNICANAL_EXECUCAO_AUTONOMA.md#roteiro-de-evolução-da-central-de-vendas-360-e-integração-de-canais) para o backlog de canais, API, MCP e operação da Central de Vendas 360°.
+
 ## Decisao vigente do proprietario (2026-11-10)
 
 A Central de Vendas360 ocupa o acesso atual Pedidos. Retirar somente a entrada

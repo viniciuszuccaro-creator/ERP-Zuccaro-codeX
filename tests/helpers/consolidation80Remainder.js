@@ -251,11 +251,68 @@ const reviewedBankPresentation = {
   },
 };
 
+// Reviewed reconciliation RBAC changes from PR #1320.
+const reviewedBankRbac = [
+  ["  const { user } = useUser();\n  const { empresaAtual, grupoAtual, empresasDoGrupo, filtrarPorContexto, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();\n  const { hasPermission, isLoading: loadingPermissions } = usePermissions();\n  const [sourceOpen, setSourceOpen] = useState(false);\n", "  const { user } = useUser();\n  const { empresaAtual, grupoAtual } = useContextoVisual();\n  const { hasPermission } = usePermissions();\n  const [sourceOpen, setSourceOpen] = useState(false);\n"],
+  ["\n  const { groupId: canonicalGroupId, empresaId: canonicalEmpresaId, scopeType } = contextoCanonico;\n  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || canonicalGroupId;\n  const sourceScope = typeof groupId === 'string' && typeof empresaAtual?.id === 'string' && typeof user?.id === 'string'\n    && (!empresaSelecionada || empresaSelecionada === empresaAtual.id)\n    ? {groupId, empresaId:empresaAtual.id, actorId:user.id} : null;\n  const canReadSource = !loadingPermissions\n    && hasPermission('Financeiro','ContaBancariaEmpresa','visualizar')\n    && hasPermission('Financeiro','ContaBancariaEmpresa','dados-sensiveis.visualizar')\n    && hasPermission('Financeiro','conciliacao','visualizar')\n    && hasPermission('Financeiro','conciliacao','dados-sensiveis.visualizar');\n  const canReadMovements = canReadSource && hasPermission('Financeiro','Caixa','visualizar')\n    && hasPermission('Financeiro','Caixa','dados-sensiveis.visualizar');\n  const contextKey = JSON.stringify([groupId, canonicalEmpresaId, scopeType, empresaSelecionada, user?.id]);\n  const queryEnabled = canReadSource && contextoValido && !carregandoContexto;\n\n  const empresas = empresasDoGrupo || [];\n\n  const { data: extratos = [] } = useQuery({\n    queryKey: ['extratos-bancarios', contextKey],\n    queryFn: () => filtrarPorContexto(\n      'ExtratoBancario',\n      empresaSelecionada ? { empresa_id: empresaSelecionada } : {},\n      '-data_movimento',\n      150\n    ),\n    enabled: queryEnabled,\n  });\n", "\n  const { data: empresas = [] } = useQuery({\n    queryKey: ['empresas'],\n    queryFn: () => base44.entities.Empresa.list(),\n  });\n\n  const { data: extratos = [] } = useQuery({\n    queryKey: ['extratos-bancarios', empresaSelecionada],\n    queryFn: () => empresaSelecionada \n      ? base44.entities.ExtratoBancario.filter({ empresa_id: empresaSelecionada })\n      : base44.entities.ExtratoBancario.list('-data_movimento'),\n  });\n"],
+  ["  const { data: conciliacoes = [] } = useQuery({\n    queryKey: ['conciliacoes-bancarias', contextKey],\n    queryFn: () => filtrarPorContexto(\n      'ConciliacaoBancaria',\n      empresaSelecionada ? { empresa_id: empresaSelecionada } : {},\n      '-created_date',\n      150\n    ),\n    enabled: queryEnabled,\n  });\n", "  const { data: conciliacoes = [] } = useQuery({\n    queryKey: ['conciliacoes-bancarias', empresaSelecionada],\n    queryFn: () => empresaSelecionada\n      ? base44.entities.ConciliacaoBancaria.filter({ empresa_id: empresaSelecionada })\n      : base44.entities.ConciliacaoBancaria.list('-created_date'),\n  });\n"],
+  ["  const { data: movimentos = [] } = useQuery({\n    queryKey: ['caixa-movimentos', contextKey],\n    queryFn: () => filtrarPorContexto(\n      'CaixaMovimento',\n      empresaSelecionada ? { empresa_id: empresaSelecionada } : {},\n      '-data_movimento',\n      150\n    ),\n    enabled: canReadMovements && contextoValido && !carregandoContexto,\n  });\n\n  const extratosPendentes = extratos.filter(e => !e.conciliado);\n", "  const { data: movimentos = [] } = useQuery({\n    queryKey: ['caixa-movimentos', empresaSelecionada],\n    queryFn: () => empresaSelecionada\n      ? base44.entities.CaixaMovimento.filter({ empresa_id: empresaSelecionada })\n      : base44.entities.CaixaMovimento.list('-data_movimento'),\n  });\n\n  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;\n  const sourceScope = typeof groupId === 'string' && typeof empresaAtual?.id === 'string' && typeof user?.id === 'string'\n    && (!empresaSelecionada || empresaSelecionada === empresaAtual.id)\n    ? {groupId, empresaId:empresaAtual.id, actorId:user.id} : null;\n  const canReadSource = hasPermission('Financeiro','ContaBancariaEmpresa','visualizar')\n    && hasPermission('Financeiro','ContaBancariaEmpresa','dados-sensiveis.visualizar')\n    && hasPermission('Financeiro','conciliacao','visualizar')\n    && hasPermission('Financeiro','conciliacao','dados-sensiveis.visualizar');\n  const canReadMovements = canReadSource && hasPermission('Financeiro','Caixa','visualizar')\n    && hasPermission('Financeiro','Caixa','dados-sensiveis.visualizar');\n\n  const extratosPendentes = extratos.filter(e => !e.conciliado);\n"]
+];
+
+export const reviewedConciliacaoTabRbac = [
+ [
+  "import React, { useEffect, useRef, useState } from \"react\";\n",
+  "﻿import React, { useEffect, useRef, useState } from \"react\";\n"
+ ],
+ [
+  "  const { hasPermission, isLoading: loadingPermissions } = usePermissions();\n",
+  "  const { hasPermission } = usePermissions();\n"
+ ],
+ [
+  "  const podeLerFonte=!loadingPermissions\n    &&hasPermission('Financeiro','ContaBancariaEmpresa','visualizar')\n",
+  "  const podeLerFonte=hasPermission('Financeiro','ContaBancariaEmpresa','visualizar')\n"
+ ],
+ [
+  "  const podeLerConciliacao = !loadingPermissions && (\n    hasPermission('Financeiro', 'conciliacao', 'visualizar')\n    || hasPermission('Financeiro', 'ConciliacaoBancaria', 'visualizar')\n    || hasPermission('Financeiro', 'Conciliação Bancária', 'visualizar')\n  );\n  const podeLerContaBancaria = !loadingPermissions\n    && hasPermission('Financeiro', 'ContaBancariaEmpresa', 'visualizar')\n    && hasPermission('Financeiro', 'ContaBancariaEmpresa', 'dados-sensiveis.visualizar');\n  const podeImportarFonte=!loadingPermissions && hasPermission('Financeiro','conciliacao','importar');\n",
+  "  const podeImportarFonte=hasPermission('Financeiro','conciliacao','importar');\n"
+ ],
+ [
+  "  const podeConciliar = !loadingPermissions && (\n    hasPermission('Financeiro', 'ConciliacaoBancaria', 'conciliar')\n",
+  "  const podeConciliar = hasPermission('Financeiro', 'ConciliacaoBancaria', 'conciliar')\n"
+ ],
+ [
+  "    || hasPermission('Financeiro', 'ContaReceber', 'conciliar')\n  );\n",
+  "    || hasPermission('Financeiro', 'ContaReceber', 'conciliar');\n"
+ ],
+ [
+  "    enabled: contextoValido && podeLerConciliacao,\n",
+  "    enabled: contextoValido,\n"
+ ],
+ [
+  "    enabled: contextoValido && podeLerContaBancaria,\n",
+  "    enabled: contextoValido,\n"
+ ]
+];
+
 export function consolidation80Remainder(file,text,verify=true){
   text = cadastroKpiRemainder(file, text);
  text=consolidation81Remainder(file,text,false);
  const entry=consolidation80Hunks[file];if(!entry)return text;
  let source=text.replace(/\r\n/g,'\n');
+ if (file === 'src/components/financeiro/ConciliacaoBancaria.jsx' && source.includes('const canReadMovements =')) {
+  for (const [current, previous] of reviewedBankRbac) {
+   assert.equal(source.split(current).length, 2, file + ': exact reviewed RBAC hunk');
+   source = source.replace(current, () => previous);
+  }
+ }
+
+ if (file === 'src/components/financeiro/ConciliacaoBancariaTab.jsx') {
+  for (const [current, previous] of reviewedConciliacaoTabRbac) {
+   assert.equal(source.split(current).length, 2, file + ': exact reviewed RBAC hunk');
+   source = source.replace(current, () => previous);
+  }
+ }
+
  const presentation = reviewedBankPresentation[file];
  if (presentation && source.includes(presentation.marker)) {
   for (const [current, previous] of presentation.hunks) {
