@@ -98,10 +98,31 @@ export const readBoundaryHunks = {
     ],
   ],
 };
+// Reviewed Site quote permissions from PR #1317.
+const quoteRbacHunks = [
+  ["import OrcamentoAutomaticoIA from \"@/components/site/OrcamentoAutomaticoIA\";\nimport usePermissions from \"@/components/lib/usePermissions\";\nimport ProtectedSection from \"@/components/security/ProtectedSection\";\nimport {\n", "import OrcamentoAutomaticoIA from \"@/components/site/OrcamentoAutomaticoIA\";\nimport {\n"],
+  ["  const queryClient = useQueryClient();\n  const { hasPermission, isLoading: loadingPermissions } = usePermissions();\n  const { empresaAtual, grupoAtual, filterInContext, createInContext } = useContextoVisual();\n  const canView = !loadingPermissions && (\n    hasPermission(\"Comercial\", \"orcamento\", \"visualizar\")\n    || hasPermission(\"Comercial\", \"pedido\", \"visualizar\")\n    || hasPermission(\"Comercial\", null, \"visualizar\")\n  );\n  const canCreate = !loadingPermissions && (\n    hasPermission(\"Comercial\", \"orcamento\", \"criar\")\n    || hasPermission(\"Comercial\", \"pedido\", \"criar\")\n    || hasPermission(\"Comercial\", null, \"criar\")\n  );\n\n", "  const queryClient = useQueryClient();\n  const { empresaAtual, grupoAtual, filterInContext, createInContext } = useContextoVisual();\n\n"],
+  ["    queryFn: async () => filterInContext(\"TabelaPreco\", {}, undefined, 50),\n    enabled: !!empresaAtual?.id && canView,\n    staleTime: 60000,\n", "    queryFn: async () => filterInContext(\"TabelaPreco\", {}, undefined, 50),\n    enabled: !!empresaAtual?.id,\n    staleTime: 60000,\n"],
+  ["    },\n    enabled: !!empresaAtual?.id && canView && (tabelaId === \"auto\" ? tabelas?.length > 0 : !!tabelaId),\n    staleTime: 60000,\n", "    },\n    enabled: !!empresaAtual?.id && (tabelaId === \"auto\" ? tabelas?.length > 0 : !!tabelaId),\n    staleTime: 60000,\n"],
+  ["    },\n    enabled: !!empresaAtual?.id && canView,\n    staleTime: 30000,\n", "    },\n    enabled: !!empresaAtual?.id,\n    staleTime: 30000,\n"],
+  ["    },\n    enabled: !!empresaAtual?.id && canView,\n    staleTime: 120000,\n", "    },\n    enabled: !!empresaAtual?.id,\n    staleTime: 120000,\n"],
+  ["    mutationFn: async () => {\n      if (!canCreate) {\n        throw new Error(\"Sem permissão para criar orçamento ou pedido pelo site.\");\n      }\n      assertSiteCheckout({\n", "    mutationFn: async () => {\n      assertSiteCheckout({\n"],
+  ["  return (\n    <ProtectedSection module=\"Comercial\" action=\"visualizar\">\n    <div className=\"w-full h-full min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 lg:p-6\" data-permission=\"Comercial.orcamento.visualizar\">\n      <div className=\"max-w-7xl mx-auto space-y-4\">\n", "  return (\n    <div className=\"w-full h-full min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 lg:p-6\">\n      <div className=\"max-w-7xl mx-auto space-y-4\">\n"],
+  ["                </div>\n                <Button\n                  disabled={!canCreate || !cartItems.length || checkoutMutation.isPending}\n                  data-permission=\"Comercial.orcamento.criar\"\n                  onClick={() => checkoutMutation.mutate()}\n                  className=\"w-full bg-emerald-600 hover:bg-emerald-700\"\n                >\n                  <CreditCard className=\"w-4 h-4 mr-2\"/> Finalizar Checkout\n", "                </div>\n                <Button disabled={!cartItems.length || checkoutMutation.isPending} onClick={() => checkoutMutation.mutate()} className=\"w-full bg-emerald-600 hover:bg-emerald-700\">\n                  <CreditCard className=\"w-4 h-4 mr-2\"/> Finalizar Checkout\n"],
+  ["    </div>\n    </ProtectedSection>\n  );\n", "    </div>\n  );\n"]
+];
+
 export function readBoundaryRemainder(file, text) {
   const hunks = readBoundaryHunks[file];
   if (!hunks) return text;
   let source = text.replace(/\r\n/g, '\n');
+  if (file === 'src/pages/OrcamentoSite.jsx' && source.includes('const canCreate = !loadingPermissions')) {
+    for (const [current, previous] of quoteRbacHunks) {
+      assert.equal(source.split(current).length, 2, 'Exact quote permission edit');
+      source = source.replace(current, () => previous);
+    }
+  }
+
   for (const [current, previous, count] of hunks) {
     assert.equal(source.split(current).length - 1, count, `${file}: exact read boundary hunk`);
     source = source.split(current).join(previous);
