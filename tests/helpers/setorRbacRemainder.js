@@ -6,6 +6,13 @@ const wiring = "    authorization: { guard: rbacGuard, moduleName: 'Cadastros', 
 
 /** Peel only the Setor authorization wiring, retaining the entire prior app. */
 export function setorRbacRemainder(file, text) {
+  if (file === 'server/src/app.ts' && text.includes("code: 'RATE_LIMIT_EXCEEDED'")) {
+    const eol = text.includes('\r\n') ? '\r\n' : '\n';
+    const current = "  app.use(requestIdMiddleware);\n  app.use(rateLimit({\n    windowMs: config.rateLimitWindowMs,\n    max: config.rateLimitMax,\n    standardHeaders: true,\n    legacyHeaders: false,\n    handler(req, res) {\n      res.status(429).json({\n        error: { code: 'RATE_LIMIT_EXCEEDED', message: 'Limite de requisições excedido.', requestId: req.requestId },\n      });\n    },\n  }));\n  app.use(express.json({ limit: config.bodyLimit }));\n".replaceAll('\n', eol);
+    const prior = "  app.use(express.json({ limit: config.bodyLimit }));\n  app.use(rateLimit({\n    windowMs: config.rateLimitWindowMs,\n    max: config.rateLimitMax,\n    standardHeaders: true,\n    legacyHeaders: false,\n  }));\n  app.use(requestIdMiddleware);\n".replaceAll('\n', eol);
+    assert.equal(text.split(current).length, 2, 'exact audited request middleware wiring');
+    text = text.replace(current, () => prior);
+  }
   if (file === 'server/src/app.ts' && /mountSupplierSettlementHistoryRead|supplierSettlementHistoryEnabled/.test(text)) {
     const wire = [
       "import { mountSupplierSettlementHistoryRead } from './api/supplierSettlementHistoryRead.js';",
