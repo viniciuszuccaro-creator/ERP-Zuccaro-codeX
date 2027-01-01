@@ -109,6 +109,8 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
     setEnviando(true);
     setErroEnvio("");
     try {
+      const assinaturaBase64 = canvasRef.current.toDataURL();
+      const dataHoraAssinatura = new Date().toISOString();
       const arquivoFoto = dados.foto_comprovante;
       let fotoUrl = null;
       if (arquivoFoto) {
@@ -120,10 +122,6 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
         fotoUrl = fotoEnviadaRef.current.url;
       }
 
-      // Converter assinatura para base64
-      const canvas = canvasRef.current;
-      const assinaturaBase64 = canvas.toDataURL();
-
       onAssinaturaConcluida({
         nome_recebedor: dados.nome_recebedor,
         documento_recebedor: dados.documento_recebedor,
@@ -133,7 +131,7 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
         foto_url: fotoUrl,
         latitude: localizacao?.latitude,
         longitude: localizacao?.longitude,
-        data_hora_assinatura: new Date().toISOString()
+        data_hora_assinatura: dataHoraAssinatura
       });
     } catch {
       setErroEnvio("Não foi possível preparar o comprovante. Tente novamente.");
