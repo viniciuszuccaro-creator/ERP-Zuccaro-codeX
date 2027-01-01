@@ -1,10 +1,6 @@
-const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-const isPermissionTree = (value) => isObject(value) && Object.values(value).every((sections) =>
-  isObject(sections) && Object.values(sections).every((actions) =>
-    Array.isArray(actions) && actions.every((action) => typeof action === 'string' && action.trim()),
-  ),
-);
+import { formatoPermissoesPerfilValido } from './segregacaoPerfil.js';
 
+const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 /** Valida a estrutura do arquivo antes de enviar qualquer perfil para gravação. */
 export function lerPerfisImportados(dados) {
   if (!Array.isArray(dados?.perfis) || !dados.perfis.length) {
@@ -17,7 +13,7 @@ export function lerPerfisImportados(dados) {
       || (descricao != null && typeof descricao !== 'string')
       || (nivel_perfil != null && typeof nivel_perfil !== 'string')
       || (ativo != null && typeof ativo !== 'boolean')
-      || (permissoes != null && !isPermissionTree(permissoes))) {
+      || (permissoes != null && !formatoPermissoesPerfilValido(permissoes))) {
       throw new Error(`Perfil ${indice + 1} contém campos inválidos.`);
     }
     return {

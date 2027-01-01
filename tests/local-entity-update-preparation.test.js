@@ -278,3 +278,16 @@ test('gravação local de permissões recalcula segregação e recusa conflitos 
  });
  assert.deepEqual(result.payload.conflitos_sod_detectados.map(({ regra }) => regra), ['SoD-004']);
 });
+
+test('perfil local rejeita permissões malformadas e preserva ações legadas válidas', () => {
+ const before = { id: 'r1', group_id: 'g1', empresa_id: 'a' };
+ const scope = createDependencies({
+  getCurrentContext: () => ({ groupId: 'g1', empresaId: 'a', contexto: 'empresa' }),
+ });
+ for (const permissoes of [true, [], { Comercial: ['editar'] }, { Comercial: { Pedidos: 'editar' } },
+  { Comercial: { Pedidos: ['visualizar', 42] } }]) {
+  assert.throws(() => run('PerfilAcesso', scope, { permissoes }, before), /Formato de permissões/);
+ }
+ const permissoes = { Comercial: { Pedidos: ['visualizar', 'acao-legada'] } };
+ assert.deepEqual(run('PerfilAcesso', scope, { permissoes }, before).payload.permissoes, permissoes);
+});

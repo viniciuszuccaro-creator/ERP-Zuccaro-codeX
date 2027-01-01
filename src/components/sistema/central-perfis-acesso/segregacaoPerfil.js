@@ -1,3 +1,10 @@
+const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+export const formatoPermissoesPerfilValido = (value) => isObject(value) && Object.values(value).every((sections) =>
+  isObject(sections) && Object.values(sections).every((actions) =>
+    Array.isArray(actions) && actions.every((action) => typeof action === 'string' && action.trim()),
+  ),
+);
+
 export function avaliarSegregacaoPerfil(permissoes) {
   const conflitos = [];
 
@@ -59,6 +66,9 @@ export function avaliarSegregacaoPerfil(permissoes) {
 }
 
 export function validarSegregacaoAntesDeSalvar(permissoes) {
+  if (permissoes != null && !formatoPermissoesPerfilValido(permissoes)) {
+    throw new Error("Formato de permissões do perfil inválido.");
+  }
   const conflitos = avaliarSegregacaoPerfil(permissoes);
   if (conflitos.some((conflito) => conflito.severidade === "Crítica")) {
     throw new Error("Existem conflitos críticos de Segregação de Funções.");
