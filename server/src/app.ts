@@ -263,6 +263,7 @@ export function createApp(options: CreateAppOptions) {
     },
     credentials: true,
   }));
+  app.use(requestIdMiddleware);
   app.use(express.json({ limit: config.bodyLimit }));
   app.use(rateLimit({
     windowMs: config.rateLimitWindowMs,
@@ -270,7 +271,6 @@ export function createApp(options: CreateAppOptions) {
     standardHeaders: true,
     legacyHeaders: false,
   }));
-  app.use(requestIdMiddleware);
   if (config.authMode === 'supabase_user') {
     if (!config.supabaseUrl || !config.supabaseAnonKey) {
       throw new Error('Supabase Auth configuration missing');

@@ -87,7 +87,7 @@ async function request(app: ReturnType<typeof createApp>['app'], path: string, i
   assert.ok(address && typeof address !== 'string');
   try {
     const response = await fetch(`http://127.0.0.1:${address.port}${path}`, init);
-    return { status: response.status, body: await response.json() as any };
+    return { status: response.status, body: await response.json() as any, requestId: response.headers.get('x-request-id') };
   } finally {
     await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
   }
@@ -129,11 +129,15 @@ test('HTTP API responde a JSON inválido e corpo grande sem devolver o conteúdo
   const invalido = await enviar('dado-sintetico-invalido');
   assert.equal(invalido.status, 400);
   assert.equal(invalido.body.error.code, 'INVALID_JSON');
+  assert.ok(invalido.requestId);
+  assert.equal(invalido.body.error.requestId, invalido.requestId);
   assert.ok(!JSON.stringify(invalido.body).includes('dado-sintetico-invalido'));
 
   const grande = await enviar(JSON.stringify({ dado: 'x'.repeat(2048) }));
   assert.equal(grande.status, 413);
   assert.equal(grande.body.error.code, 'PAYLOAD_TOO_LARGE');
+  assert.ok(grande.requestId);
+  assert.equal(grande.body.error.requestId, grande.requestId);
 });
 
 test('HTTP Expedicao (mock in-memory): ciclo separacao → romaneio/despacho → parcial → total → historico + auditoria', async () => {
