@@ -162,11 +162,15 @@ export default function DashboardCorporativo() {
       ? 'Acesso restrito'
       : 'Indisponível';
 
+  const scopeFilter = estaNoGrupo
+    ? { group_id: grupoProdutos }
+    : { empresa_id: empresaProdutos };
+  const corpScopeEnabled = podeVerResumo && Boolean(grupoProdutos && (estaNoGrupo || empresaProdutos));
+
   const { data: pedidos = [] } = useQuery({
-    queryKey: ['pedidos-dashboard', grupoAtual?.id],
-    queryFn: () => estaNoGrupo
-      ? base44.entities.Pedido.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
-      : base44.entities.Pedido.list('-created_date', 9999),
+    queryKey: ['pedidos-dashboard', grupoProdutos, empresaProdutos],
+    enabled: corpScopeEnabled,
+    queryFn: () => base44.entities.Pedido.filter(scopeFilter, '-created_date', 9999),
   });
 
   const { data: clientes = [], isError: erroClientes, isPending: carregandoClientes } = useQuery({
@@ -177,10 +181,7 @@ export default function DashboardCorporativo() {
       : base44.entities.Cliente.list('-created_date', 9999),
   });
 
-  const { data: empresas = [] } = useQuery({
-    queryKey: ['empresas-dashboard'],
-    queryFn: () => base44.entities.Empresa.list(),
-  });
+  const empresas = Array.isArray(empresasDoGrupo) ? empresasDoGrupo : [];
 
   const { data: produtos = [], isError: erroProdutos, isPending: carregandoProdutos } = useQuery({
     queryKey: ['produtos-dashboard', grupoAtual?.id],
@@ -210,7 +211,7 @@ export default function DashboardCorporativo() {
       } else {
         const response = await base44.functions.invoke('countEntities', {
           entityName: 'Produto',
-          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {},
+          filter: scopeFilter,
         });
         count = response?.data?.count;
       }
@@ -222,31 +223,27 @@ export default function DashboardCorporativo() {
   });
 
   const { data: contasReceber = [] } = useQuery({
-    queryKey: ['contas-receber-dashboard', grupoAtual?.id],
-    queryFn: () => estaNoGrupo
-      ? base44.entities.ContaReceber.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
-      : base44.entities.ContaReceber.list(),
+    queryKey: ['contas-receber-dashboard', grupoProdutos, empresaProdutos],
+    enabled: corpScopeEnabled,
+    queryFn: () => base44.entities.ContaReceber.filter(scopeFilter, '-created_date', 9999),
   });
 
   const { data: contasPagar = [] } = useQuery({
-    queryKey: ['contas-pagar-dashboard', grupoAtual?.id],
-    queryFn: () => estaNoGrupo
-      ? base44.entities.ContaPagar.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
-      : base44.entities.ContaPagar.list(),
+    queryKey: ['contas-pagar-dashboard', grupoProdutos, empresaProdutos],
+    enabled: corpScopeEnabled,
+    queryFn: () => base44.entities.ContaPagar.filter(scopeFilter, '-created_date', 9999),
   });
 
   const { data: entregas = [] } = useQuery({
-    queryKey: ['entregas-dashboard', grupoAtual?.id],
-    queryFn: () => estaNoGrupo
-      ? base44.entities.Entrega.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
-      : base44.entities.Entrega.list('-created_date', 9999),
+    queryKey: ['entregas-dashboard', grupoProdutos, empresaProdutos],
+    enabled: corpScopeEnabled,
+    queryFn: () => base44.entities.Entrega.filter(scopeFilter, '-created_date', 9999),
   });
 
   const { data: ordensProducao = [] } = useQuery({
-    queryKey: ['ops-dashboard', grupoAtual?.id],
-    queryFn: () => estaNoGrupo
-      ? base44.entities.OrdemProducao.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
-      : base44.entities.OrdemProducao.list(),
+    queryKey: ['ops-dashboard', grupoProdutos, empresaProdutos],
+    enabled: corpScopeEnabled,
+    queryFn: () => base44.entities.OrdemProducao.filter(scopeFilter, '-created_date', 9999),
   });
 
   // Filtrar por período e empresa
