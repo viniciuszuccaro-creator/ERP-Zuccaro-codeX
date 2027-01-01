@@ -1,3 +1,4 @@
+import { InMemoryExpedicaoRepository } from '../src/repositories/inMemoryExpedicaoRepository.js';
 import {entregaItemSchema,sumQty} from '../src/repositories/expedicaoTypes.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -226,6 +227,40 @@ test('HTTP Expedicao (mock in-memory): idempotencia create/romaneio/retry e isol
   const meta = await request(runtime.app, '/api/v1/meta');
   assert.equal(meta.body.expedicao.backendHttp, true);
   assert.equal(meta.body.expedicao.pedidoEstoqueSideEffects, 'reserved');
+});
+
+test('HTTP Expedicao reaproveita romaneio que ficou visível após bloquear entregas', async (t) => {
+  const runtime = fixture();
+  const { id } = await seedPronto(runtime, 'rom-concorrente');
+  const payload = {
+    confirmed: true, motorista_nome: 'M', veiculo: 'V', placa: 'ABC1D23',
+    checklist_saida: checklistRom, entregas_ids: [id], idempotency_key: 'rom-concorrente',
+  };
+  const post = () => request(runtime.app, '/api/v1/romaneios', {
+    method: 'POST', headers: headers(), body: JSON.stringify(payload),
+  });
+  const created = await post();
+  assert.equal(created.status, 201);
+
+  const proto = InMemoryExpedicaoRepository.prototype;
+  const findByIdem = proto.getRomaneioByIdempotency;
+  const findBySet = proto.getRomaneioByEntregasKey;
+  let locked = false;
+  const lock = proto.getEntregaForUpdate;
+  t.mock.method(proto, 'getEntregaForUpdate', function (this: InMemoryExpedicaoRepository, ...args: Parameters<typeof lock>) {
+    locked = true;
+    return lock.apply(this, args);
+  });
+  t.mock.method(proto, 'getRomaneioByIdempotency', function (this: InMemoryExpedicaoRepository, ...args: Parameters<typeof findByIdem>) {
+    return locked ? findByIdem.apply(this, args) : Promise.resolve(null);
+  });
+  t.mock.method(proto, 'getRomaneioByEntregasKey', function (this: InMemoryExpedicaoRepository, ...args: Parameters<typeof findBySet>) {
+    return locked ? findBySet.apply(this, args) : Promise.resolve(null);
+  });
+  const repeated = await post();
+  assert.equal(repeated.status, 201);
+  assert.equal(repeated.body.data.reused, true);
+  assert.equal(repeated.body.data.romaneio.id, created.body.data.romaneio.id);
 });
 
 test('HTTP Expedicao: parcial e devolucao nao ultrapassam total nem duplicam item', async () => {

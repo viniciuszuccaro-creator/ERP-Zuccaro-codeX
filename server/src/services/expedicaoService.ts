@@ -359,19 +359,25 @@ export class ExpedicaoService {
     return this.repo.withTransaction(async (executor) => {
       await this.tenantGuard.assertEmpresaInGroup(scope.groupId, scope.empresaId, executor);
       await this.rbac.assertAllowed(ctx, 'Expedicao', 'romaneio', 'criar', { allowGlobalWildcard: false, executor });
-      if (data.idempotency_key) {
-        const byIdem = await this.repo.getRomaneioByIdempotency(scope, data.idempotency_key, executor);
-        if (byIdem) {
-          if (byIdem.entregas_key !== entregasKey) {
-            throw new AppError(409, 'ROMANEIO_IDEMPOTENCY_CONFLICT', 'Idempotency key belongs to another set of deliveries');
+      const findReusableRomaneio = async () => {
+        if (data.idempotency_key) {
+          const byIdem = await this.repo.getRomaneioByIdempotency(scope, data.idempotency_key, executor);
+          if (byIdem) {
+            if (byIdem.entregas_key !== entregasKey) {
+              throw new AppError(409, 'ROMANEIO_IDEMPOTENCY_CONFLICT', 'Idempotency key belongs to another set of deliveries');
+            }
+            return byIdem;
           }
-          return { romaneio: byIdem, entregas: [], reused: true, action: 'retry' as const, pedidoSideEffect: 'reserved' as const, estoqueSideEffect: 'reserved' as const };
         }
-      }
-      const existing = await this.repo.getRomaneioByEntregasKey(scope, entregasKey, executor);
-      if (existing && existing.status !== 'CANCELADO') {
-        return { romaneio: existing, entregas: [], reused: true, action: 'retry' as const, pedidoSideEffect: 'reserved' as const, estoqueSideEffect: 'reserved' as const };
-      }
+        const existing = await this.repo.getRomaneioByEntregasKey(scope, entregasKey, executor);
+        return existing && existing.status !== 'CANCELADO' ? existing : null;
+      };
+      const retry = (romaneio: Romaneio) => ({
+        romaneio, entregas: [], reused: true, action: 'retry' as const,
+        pedidoSideEffect: 'reserved' as const, estoqueSideEffect: 'reserved' as const,
+      });
+      const existing = await findReusableRomaneio();
+      if (existing) return retry(existing);
 
       // Lock in a stable order so dispatch, cancellation and concurrent manifests
       // serialize before any state check or stock movement.
@@ -381,6 +387,10 @@ export class ExpedicaoService {
         if (!row) throw new AppError(404, 'ENTREGA_NOT_FOUND', `Entrega ${id} not found`);
         locked.set(id, row);
       }
+      // A operação concorrente pode ter confirmado o romaneio enquanto aguardávamos as entregas.
+      const committed = await findReusableRomaneio();
+      if (committed) return retry(committed);
+
       const selecionadas: Entrega[] = [];
       for (const id of data.entregas_ids) {
         const row = locked.get(id)!;
