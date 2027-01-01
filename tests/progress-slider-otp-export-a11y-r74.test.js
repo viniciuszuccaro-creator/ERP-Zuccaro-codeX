@@ -32,6 +32,12 @@ test('ExportButton a11y e mensagens com acentuação', () => {
   assert.doesNotMatch(src, /Exportacao bloqueada por permissao/);
 });
 
+test('ExportButton codifica cabeçalhos e valores CSV pelo mesmo utilitário', () => {
+  const src = readFileSync('src/components/ExportButton.jsx', 'utf8');
+  assert.match(src, /headers\.map\(encodeCsvCell\)/);
+  assert.match(src, /headers\.map\(header => encodeCsvCell\(row\[header\]\)\)/);
+});
+
 test('WizardPedido Progress nomeado', () => {
   const src = readFileSync('src/components/comercial/WizardPedidoLateral.jsx', 'utf8');
   assert.match(src, /aria-label="Progresso do wizard do pedido"/);

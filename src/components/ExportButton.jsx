@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
+import { encodeCsvCell } from "@/components/lib/encodeCsvCell";
 
 /**
  * Botão de Exportação Universal - V19.1
@@ -57,10 +58,8 @@ export default function ExportButton({ data = [], filename = "export", columns =
 
     const headers = Object.keys(dadosExport[0]);
     const csvContent = [
-      headers.join(';'),
-      ...dadosExport.map(row => 
-        headers.map(h => `"${(row[h] || '').toString().replace(/"/g, '""')}"`).join(';')
-      )
+      headers.map(encodeCsvCell).join(';'),
+      ...dadosExport.map(row => headers.map(header => encodeCsvCell(row[header])).join(';')),
     ].join('\n');
 
     const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
