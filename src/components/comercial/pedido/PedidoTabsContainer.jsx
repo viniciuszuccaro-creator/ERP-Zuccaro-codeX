@@ -233,7 +233,6 @@ export default function PedidoTabsContainer({
     if (geracaoHistoricoAtual() === modalHistoricoGeracao) return;
     fecharModalHistoricoObsoleto();
     toast.message('Contexto alterado — confirmação do histórico anterior cancelada.');
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- geracao lida no corpo; fp de sessão nas deps
   }, [
     modalRevendaAberto,
     modalHistoricoGeracao,
