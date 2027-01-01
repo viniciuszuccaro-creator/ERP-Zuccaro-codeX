@@ -58,7 +58,7 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
   };
 
   const iniciarDesenho = (evento) => {
-    if (evento.button !== 0 || ponteiroAtivo.current !== null) return;
+    if (enviandoRef.current || isLoading || evento.button !== 0 || ponteiroAtivo.current !== null) return;
     const canvas = evento.currentTarget;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -70,7 +70,7 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
   };
 
   const desenhar = (evento) => {
-    if (ponteiroAtivo.current !== evento.pointerId) return;
+    if (enviandoRef.current || isLoading || ponteiroAtivo.current !== evento.pointerId) return;
     const canvas = evento.currentTarget;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -85,9 +85,15 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
   };
 
   const limparAssinatura = () => {
+    if (enviandoRef.current || isLoading) return;
     const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!canvas) return;
+    const ponteiro = ponteiroAtivo.current;
+    ponteiroAtivo.current = null;
+    if (ponteiro !== null && canvas.hasPointerCapture(ponteiro)) {
+      canvas.releasePointerCapture(ponteiro);
+    }
+    canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
     setAssinado(false);
   };
 
@@ -292,6 +298,7 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
               variant="outline"
               size="sm"
               onClick={limparAssinatura}
+              disabled={isLoading || enviando}
             >
               <Eraser className="w-4 h-4 mr-2" />
               Limpar
