@@ -197,12 +197,20 @@ function withAuditRoot(props) {
  */
 const AuditedSelect = (props) => {
   const { hasPermissionKey, isLoading } = usePermissions();
-  const perm = props?.['data-permission'];
-  const p = { ...props };
-  if ('data-permission' in p) delete p['data-permission'];
-  const allowed = perm ? !isLoading && hasPermissionKey(perm) : true;
-        if (perm && !allowed) return <span className="inline-flex h-10 items-center rounded-md border border-dashed px-3 text-xs text-slate-400 select-none">Acesso negado</span>;
-        return <_Root {...withAuditRoot(p)} />
+  const { 'data-permission': permission, ...cleanProps } = props;
+  const permissionPending = Boolean(permission && isLoading);
+  if (permission && (permissionPending || !hasPermissionKey(permission))) {
+    return (
+      <span
+        aria-disabled="true"
+        aria-busy={permissionPending || undefined}
+        className="inline-flex h-10 items-center rounded-md border border-dashed px-3 text-xs text-slate-400 select-none"
+      >
+        {permissionPending ? 'Verificando permissão' : 'Acesso negado'}
+      </span>
+    );
+  }
+  return <_Root {...withAuditRoot(cleanProps)} />;
 };
 
 export {
