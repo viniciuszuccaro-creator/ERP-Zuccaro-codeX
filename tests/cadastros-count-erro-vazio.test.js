@@ -285,11 +285,12 @@ test('resposta tardia de outro escopo é descartável via queryKey (hooks sem pl
   // Ator + fingerprint de sessão (A≠B / token rotacionado); sem token cru na key/log
   assert.match(all, /readErpHttpSession/);
   assert.match(ent, /readErpHttpSession/);
-  assert.match(all, /readSessionActorId/);
+  assert.match(all, /const atorAtual = isHttpBackendMode \? session\?\.actorId : user\?\.id;/);
+  assert.match(all, /const \{ user \} = useUser\(\);/);
   assert.match(ent, /readSessionActorId/);
   assert.match(all, /central360SessionKey/);
   assert.match(ent, /central360SessionKey/);
-  assert.match(all, /readSessionCacheKey/);
+  assert.match(all, /const sessionKey = isHttpBackendMode \? central360SessionKey\(session\?\.token\) : null;/);
   assert.match(ent, /readSessionCacheKey/);
   assert.doesNotMatch(all, /queryKey:[^\n]*\btoken\b/);
   assert.doesNotMatch(ent, /queryKey:[^\n]*\btoken\b/);
