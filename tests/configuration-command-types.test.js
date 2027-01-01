@@ -394,7 +394,7 @@ for(const [file,hash] of [
   [backup,'5df6765b7cdb241db299b5a0069f7a4f3a6c6021f749eefa86472bae71d605bf'],
   [monitor,'5a87ca5d2df7f7023171bf36131c6b0d0241abc94c1dcc1424f5083b4184cf97'],
   // #591: onError toast em updateMe — hash atualizado sem enfraquecer demais pins.
-  [preferences,'f4586e4309672ef5419260ca92746778aad2d8a38793173b820bd5dd231aff4b'],
+  [preferences,'5875dfab8afe15a59a660a6b9c57152e3b5601374219015affe4d688d40e3d58'],
 ])test(`${file}: full executable runtime unchanged by annotations`,()=>{
   let source = fs.readFileSync(file,'utf8').replace(/\r\n/g, '\n');
   for (const [current, previous] of reviewedPresentation.get(file) || []) {

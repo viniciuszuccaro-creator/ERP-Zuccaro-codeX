@@ -345,7 +345,8 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
                 <Input
                   value={manualSearch}
                   onChange={(e) => setManualSearch(e.target.value)}
-                  placeholder="Filtrar títulos pendentes por descrição, documento ou valor..."
+                  aria-label="Filtrar títulos pendentes por descrição, documento ou valor"
+                  placeholder="Descrição, documento ou valor"
                   className="pl-9"
                 />
               </div>
@@ -361,7 +362,7 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
                     || String(t.valor ?? '').includes(q));
                   if (filtrados.length === 0) {
                     return (
-                      <p className="p-6 text-center text-sm text-slate-500">
+                      <p className="p-6 text-center text-sm text-slate-500" role="status">
                         Nenhum título pendente encontrado para conciliação manual.
                       </p>
                     );
