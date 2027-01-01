@@ -2510,16 +2510,21 @@ Forneça recomendações práticas de segurança.`,
         onOpenChange={(open) => setClonarPerfilContext(open ? perfilContextKey : null)}
         perfilOriginal={perfilParaClonar}
         disabled={!contextoValido || !podeCriarPerfil}
-        onClonar={(novoPerfil) => {
-          if (!clonarPerfilOpen || salvarPerfilMutation.isPending || importacaoPerfilPendente.current) return;
-          salvarPerfilMutation.mutate({
-            ...novoPerfil,
-            id: undefined,
-            group_id: grupoAtivoId || null,
-            empresa_id: empresaAtivaId || null,
-            origem_configuracao: "clone",
-          });
-          setClonarPerfilContext(null);
+        onClonar={async (novoPerfil) => {
+          if (!clonarPerfilOpen || salvarPerfilMutation.isPending || importacaoPerfilPendente.current) return false;
+          const revisao = revisaoPerfil.current;
+          try {
+            await salvarPerfilMutation.mutateAsync({
+              ...novoPerfil,
+              id: undefined,
+              group_id: grupoAtivoId || null,
+              empresa_id: empresaAtivaId || null,
+              origem_configuracao: "clone",
+            });
+            return revisao === revisaoPerfil.current;
+          } catch {
+            return false;
+          }
         }}
       />
 

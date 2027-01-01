@@ -33,3 +33,25 @@ export function montarArquivoPerfis(perfis, dataExportacao = new Date().toISOStr
     perfis: lerPerfisImportados({ perfis }),
   };
 }
+
+export function prepararPerfilClonado(original, nome, descricao) {
+  if (!isObject(original)) throw new Error('Selecione o perfil original.');
+  const [perfil] = lerPerfisImportados({
+    perfis: [{ ...original, nome_perfil: nome, descricao }],
+  });
+  const escopo = original.escopo_acesso || original.nivel_acesso_contexto;
+  const setores = original.setores_permitidos || original.departamentos_permitidos;
+  return {
+    ...perfil,
+    ...(['grupo', 'empresa', 'grupo_empresa', 'setores'].includes(escopo) ? {
+      escopo_acesso: escopo,
+      nivel_acesso_contexto: escopo,
+      acesso_grupo: ['grupo', 'grupo_empresa'].includes(escopo),
+      acesso_empresas: ['empresa', 'grupo_empresa', 'setores'].includes(escopo),
+    } : {}),
+    ...(Array.isArray(setores) ? {
+      setores_permitidos: setores.filter((setor) => typeof setor === 'string'),
+      departamentos_permitidos: setores.filter((setor) => typeof setor === 'string'),
+    } : {}),
+  };
+}

@@ -392,3 +392,21 @@ test('exported profile file can be read back with the same fields and permission
  assert.equal(file.perfis[0].group_id, undefined);
  assert.throws(() => montarArquivoPerfis([{ nome_perfil: 'Inválido', permissoes: [] }], date), /Perfil 1/);
 });
+
+test('clone preserves profile settings but derives ownership and metadata from the destination flow', async () => {
+ const { prepararPerfilClonado } = await import('../src/components/sistema/central-perfis-acesso/perfilImportacao.js');
+ const novo = prepararPerfilClonado({
+  id: 'original', group_id: 'outro', grupo_id: 'outro', empresa_id: 'a', created_date: 'antes',
+  permissoes: { Fiscal: { Notas: ['acao-legada'] } }, ativo: false, nivel_acesso_contexto: 'setores',
+  departamentos_permitidos: ['Fiscal'], conflitos_sod_detectados: [{ regra: 'antiga' }],
+ }, ' Cópia ', 'Descrição nova');
+ assert.equal(novo.nome_perfil, 'Cópia');
+ assert.equal(novo.ativo, false);
+ assert.equal(novo.acesso_empresas, true);
+ assert.equal(novo.acesso_grupo, false);
+ assert.deepEqual(novo.setores_permitidos, ['Fiscal']);
+ assert.deepEqual(novo.permissoes, { Fiscal: { Notas: ['acao-legada'] } });
+ for (const field of ['id', 'group_id', 'grupo_id', 'empresa_id', 'created_date', 'conflitos_sod_detectados']) {
+  assert.equal(Object.hasOwn(novo, field), false, field);
+ }
+});

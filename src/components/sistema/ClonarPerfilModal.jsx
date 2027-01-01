@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { prepararPerfilClonado } from './central-perfis-acesso/perfilImportacao.js';
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,31 +17,27 @@ export default function ClonarPerfilModal({ open, onOpenChange, perfilOriginal, 
     setDescricao(perfilOriginal?.descricao || "");
   }, [perfilOriginal]);
 
-  const handleClonar = () => {
-    if (disabled) {
-      toast.error("Selecione um grupo ou empresa antes de clonar perfil.");
-      return;
+  const envioPendente = useRef(false);
+  const revisaoClonagem = useRef(0);
+  const [clonando, setClonando] = useState(false);
+  useLayoutEffect(() => () => { revisaoClonagem.current += 1; }, [open, disabled, perfilOriginal]);
+
+  const handleClonar = async () => {
+    if (!open || disabled || envioPendente.current || !onClonar) return;
+
+    const revisao = revisaoClonagem.current;
+    envioPendente.current = true;
+    setClonando(true);
+    try {
+      const novoPerfil = prepararPerfilClonado(perfilOriginal, nome, descricao);
+      const confirmado = await onClonar(novoPerfil);
+      if (confirmado === true && revisao === revisaoClonagem.current) onOpenChange(false);
+    } catch (error) {
+      if (revisao === revisaoClonagem.current) toast.error(error.message);
+    } finally {
+      envioPendente.current = false;
+      setClonando(false);
     }
-
-    if (!nome) {
-      toast.error("Informe o nome do novo perfil");
-      return;
-    }
-
-    const novoPerfil = {
-      ...perfilOriginal,
-      id: undefined,
-      nome_perfil: nome,
-      descricao: descricao,
-      created_date: undefined,
-      updated_date: undefined
-    };
-
-    if (onClonar) {
-      onClonar(novoPerfil);
-    }
-
-    onOpenChange(false);
   };
 
   return (
@@ -93,9 +90,9 @@ export default function ClonarPerfilModal({ open, onOpenChange, perfilOriginal, 
           <Button variant="outline" onClick={() => onOpenChange(false)} data-action="RBAC.Perfil.clonar.cancelar">
             Cancelar
           </Button>
-          <Button onClick={handleClonar} disabled={disabled || !nome} className="bg-blue-600 hover:bg-blue-700" data-action="RBAC.Perfil.clonar.confirmar">
+          <Button onClick={handleClonar} disabled={disabled || clonando || !nome.trim()} aria-busy={clonando || undefined} className="bg-blue-600 hover:bg-blue-700" data-action="RBAC.Perfil.clonar.confirmar">
             <CheckCircle className="w-4 h-4 mr-2" />
-            Clonar Perfil
+            {clonando ? "Clonando…" : "Clonar Perfil"}
           </Button>
         </div>
       </DialogContent>
