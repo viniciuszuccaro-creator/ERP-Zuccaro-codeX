@@ -1,3 +1,4 @@
+import { attendanceRbacRemainder, biometricRbacRemainder } from './helpers/biometricRbacRemainder.js';
 import test from 'node:test';
 import {runtimeProofSource} from './helpers/runtimeProofSource.js';
 import assert from 'node:assert/strict';
@@ -324,6 +325,8 @@ const reviewedPresentation = {
 for(const [kind,entry] of Object.entries(entries))test(`${entry.file}: whole prior runtime retained outside proven numeric conversions and explicit absence`,()=>{
   const file='src/components/'+entry.file+'.jsx';
   let source = runtimeProofSource(file);
+  const restoreRbac = { ponto: attendanceRbacRemainder, bio: biometricRbacRemainder }[kind];
+  if (restoreRbac) source = restoreRbac(source.replace(/\r\n/g, '\n')).replace(/\n/g, '\r\n');
   for (const [current, previous] of reviewedPresentation[kind]) {
     assert.equal(source.split(current).length, 2, current);
     source = source.replace(current, () => previous);
@@ -364,7 +367,7 @@ function environment(override={}){
   const update=entity=>async(id,row)=>{writes.push(['update',entity,id,row]);return {id,...row};};
   const base44={auth:{me:async()=>({id:'synthetic-user',full_name:'Synthetic user',email:'synthetic@example.invalid'})},entities:{},integrations:{Core:{InvokeLLM:async()=>{throw new Error('synthetic provider disabled');}}}};
   for(const entity of ['Ponto','Chamado','Oportunidade','Cliente'])base44.entities[entity]={create:create(entity),update:update(entity),filter:async()=>[client]};
-  const deps={base44,contextoValido:true,canCreateMovimentacao:true,canCreateRequisicao:true,canApproveComissao:true,canRejectComissao:true,canPayComissao:true,
+  const deps={base44,contextoValido:true,canCreatePonto:true,canApprovePonto:true,canRejectPonto:true,canCreateMovimentacao:true,canCreateRequisicao:true,canApproveComissao:true,canRejectComissao:true,canPayComissao:true,
     empresaAtual:{id:'synthetic-a',group_id:'synthetic-group'},grupoAtual:{id:'synthetic-group'},contexto:'empresa',groupId:'synthetic-group',empresaId:'synthetic-a',
     produtos:[{id:'synthetic-product',descricao:'Synthetic product',estoque_atual:10}],
     createInContext:async(entity,row)=>create(entity)(row),updateInContext:async(entity,id,row)=>update(entity)(id,row),
@@ -412,6 +415,18 @@ test('daily point calculations/statuses preserve existing completed and missing-
   const e=environment();await bind('ponto','createMutation',e.deps)(payload('ponto','createMutation'));assert.equal(e.writes[0][2].horas_trabalhadas,9);assert.equal(e.writes[0][2].horas_extras,1);
   const incomplete=environment();await bind('ponto','createMutation',incomplete.deps)(form('ponto'));assert.equal(incomplete.writes[0][2].horas_trabalhadas,undefined);
   for(const [name,status] of [['aprovarMutation','Aprovado'],['rejeitarMutation','Rejeitado']]){const item=environment();await bind('ponto',name,item.deps)({id:'synthetic-record'});assert.equal(item.writes[0][3].status,status);}
+});
+test('point mutations deny their respective permissions before persistence', async () => {
+  for (const [kind, name, permission] of [
+    ['ponto', 'createMutation', 'canCreatePonto'],
+    ['ponto', 'aprovarMutation', 'canApprovePonto'],
+    ['ponto', 'rejeitarMutation', 'canRejectPonto'],
+    ['bio', 'registrarPontoMutation', 'canCreatePonto'],
+  ]) {
+    const attempt = environment({ [permission]: false });
+    await assert.rejects(async () => bind(kind, name, attempt.deps)(payload(kind, name)), /Sem permissão/);
+    assert.deepEqual(attempt.writes, []);
+  }
 });
 test('electronic point forwards synthetic input; IA request remains provider-disabled without narrowing response',async()=>{
   const e=environment(),input=payload('bio','registrarPontoMutation');await bind('bio','registrarPontoMutation',e.deps)(input);assert.equal(e.writes[0][2],input);
