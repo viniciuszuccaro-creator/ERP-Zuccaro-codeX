@@ -722,3 +722,20 @@ test('profile import counts confirmed writes and interrupts on failure or contex
  assert.equal(requests.length, 1);
  assert.equal(pending.current, false);
 });
+
+test('profile cloning resolves the current authorized source by id', () => {
+ const source = read('src/components/sistema/GerenciamentoAcessosCompleto.jsx');
+ const start = source.indexOf('  const origemClonagem =');
+ const end = source.indexOf('  const { data: usuarios', start);
+ assert.ok(start >= 0 && end > start);
+ const resolve = new Function('clonarPerfilOpen', 'podeCriarPerfil', 'perfis', 'perfilIdParaClonar',
+  'setClonarPerfilContext', 'setPerfilIdParaClonar', source.slice(start, end) + '\nreturn origemClonagem;');
+ const changes = [];
+ const clear = (value) => changes.push(value);
+ const fresh = { id: 'origem', permissoes: { Fiscal: { nfe: ['visualizar'] } } };
+ assert.equal(resolve(true, true, [fresh], 'origem', clear, clear), fresh);
+ assert.deepEqual(changes, []);
+ assert.equal(resolve(true, true, [{ id: 'outro' }], 'origem', clear, clear), undefined);
+ assert.equal(resolve(true, false, [fresh], 'origem', clear, clear), null);
+ assert.deepEqual(changes, [null, null, null, null]);
+});

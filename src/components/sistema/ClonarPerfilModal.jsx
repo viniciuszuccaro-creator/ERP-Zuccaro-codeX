@@ -1,5 +1,5 @@
 import { prepararPerfilClonado } from './central-perfis-acesso/perfilImportacao.js';
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,15 +12,10 @@ export default function ClonarPerfilModal({ open, onOpenChange, perfilOriginal, 
   const [nome, setNome] = useState(perfilOriginal?.nome_perfil ? `${perfilOriginal.nome_perfil} (Cópia)` : "");
   const [descricao, setDescricao] = useState(perfilOriginal?.descricao || "");
 
-  useEffect(() => {
-    setNome(perfilOriginal?.nome_perfil ? `${perfilOriginal.nome_perfil} (Copia)` : "");
-    setDescricao(perfilOriginal?.descricao || "");
-  }, [perfilOriginal]);
-
   const envioPendente = useRef(false);
   const revisaoClonagem = useRef(0);
   const [clonando, setClonando] = useState(false);
-  useLayoutEffect(() => () => { revisaoClonagem.current += 1; }, [open, disabled, perfilOriginal]);
+  useLayoutEffect(() => () => { revisaoClonagem.current += 1; }, [open, disabled]);
 
   const handleClonar = async () => {
     if (!open || disabled || envioPendente.current || !onClonar) return;
@@ -59,7 +54,7 @@ export default function ClonarPerfilModal({ open, onOpenChange, perfilOriginal, 
               placeholder="Ex: Vendedor Pleno"
               className="mt-1"
               data-action="RBAC.Perfil.clonar.nome"
-              disabled={disabled}
+              disabled={disabled || clonando}
             />
           </div>
 
@@ -72,7 +67,7 @@ export default function ClonarPerfilModal({ open, onOpenChange, perfilOriginal, 
               className="mt-1"
               rows={3}
               data-action="RBAC.Perfil.clonar.descricao"
-              disabled={disabled}
+              disabled={disabled || clonando}
             />
           </div>
 

@@ -354,7 +354,7 @@ export default function GerenciamentoAcessosCompleto() {
   const [perfilParaGranular, setPerfilParaGranular] = useState(null);
   const [gestaoUsuarioContext, setGestaoUsuarioContext] = useState(null);
   const [clonarPerfilContext, setClonarPerfilContext] = useState(null);
-  const [perfilParaClonar, setPerfilParaClonar] = useState(null);
+  const [perfilIdParaClonar, setPerfilIdParaClonar] = useState(null);
   const [historicoContext, setHistoricoContext] = useState(null);
   const [perfilHistorico, setPerfilHistorico] = useState(null);
 
@@ -394,7 +394,7 @@ export default function GerenciamentoAcessosCompleto() {
     setPermissoesGranularesContext(null);
     setPerfilParaGranular(null);
     setClonarPerfilContext(null);
-    setPerfilParaClonar(null);
+    setPerfilIdParaClonar(null);
     setGestaoUsuarioContext(null);
     setUsuarioSelecionado(null);
     setHistoricoContext(null);
@@ -457,6 +457,14 @@ export default function GerenciamentoAcessosCompleto() {
     queryFn: () => filterInContext('PerfilAcesso', {}, '-updated_date', 500),
     enabled: contextoValido && podeVisualizarAcessos,
   });
+
+  const origemClonagem = clonarPerfilOpen && podeCriarPerfil
+    ? perfis.find((perfil) => perfil.id === perfilIdParaClonar)
+    : null;
+  if (clonarPerfilOpen && !origemClonagem) {
+    setClonarPerfilContext(null);
+    setPerfilIdParaClonar(null);
+  }
 
   const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery({
     queryKey: ['usuarios', scopeKey, perfilContextKey],
@@ -1871,7 +1879,7 @@ Forneça recomendações práticas de segurança.`,
                                   toast.error("Selecione um grupo ou empresa antes de clonar perfil.");
                                   return;
                                 }
-                                setPerfilParaClonar(perfil);
+                                setPerfilIdParaClonar(perfil.id);
                                 setClonarPerfilContext(perfilContextKey);
                               }}
                               title="Clonar Perfil"
@@ -2505,13 +2513,14 @@ Forneça recomendações práticas de segurança.`,
         </Dialog>
       )}
 
-      <ClonarPerfilModal
+      {origemClonagem && <ClonarPerfilModal
+        key={origemClonagem.id}
         open={clonarPerfilOpen}
         onOpenChange={(open) => setClonarPerfilContext(open ? perfilContextKey : null)}
-        perfilOriginal={perfilParaClonar}
+        perfilOriginal={origemClonagem}
         disabled={!contextoValido || !podeCriarPerfil}
         onClonar={async (novoPerfil) => {
-          if (!clonarPerfilOpen || salvarPerfilMutation.isPending || importacaoPerfilPendente.current) return false;
+          if (!origemClonagem || salvarPerfilMutation.isPending || importacaoPerfilPendente.current) return false;
           const revisao = revisaoPerfil.current;
           try {
             await salvarPerfilMutation.mutateAsync({
@@ -2526,7 +2535,7 @@ Forneça recomendações práticas de segurança.`,
             return false;
           }
         }}
-      />
+      />}
 
       {/* Modal Histórico */}
       <Dialog open={historicoOpen} onOpenChange={(open) => setHistoricoContext(open ? perfilContextKey : null)}>
