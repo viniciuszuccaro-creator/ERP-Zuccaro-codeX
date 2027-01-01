@@ -375,3 +375,20 @@ test('profile save rejects critical segregation conflicts and calculates warning
  });
  assert.deepEqual(writes[0].at(-1).conflitos_sod_detectados.map(({ regra }) => regra), ['SoD-004']);
 });
+
+test('exported profile file can be read back with the same fields and permissions', async () => {
+ const { montarArquivoPerfis, lerPerfisImportados } = await import('../src/components/sistema/central-perfis-acesso/perfilImportacao.js');
+ const original = [
+  { id: 'privado', group_id: 'g', nome_perfil: 'Operador', ativo: false, permissoes: { Comercial: { Pedidos: ['acao-legada'] } } },
+  { nome_perfil: 'Consulta' },
+ ];
+ const date = '2027-01-01T00:00:00.000Z';
+ const file = JSON.parse(JSON.stringify(montarArquivoPerfis(original, date)));
+ assert.equal(file.data_exportacao, date);
+ assert.deepEqual(lerPerfisImportados(file), file.perfis);
+ assert.equal(file.perfis[0].ativo, false);
+ assert.deepEqual(file.perfis[0].permissoes, original[0].permissoes);
+ assert.equal(file.perfis[0].id, undefined);
+ assert.equal(file.perfis[0].group_id, undefined);
+ assert.throws(() => montarArquivoPerfis([{ nome_perfil: 'Inválido', permissoes: [] }], date), /Perfil 1/);
+});

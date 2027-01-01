@@ -1,4 +1,4 @@
-import { lerPerfisImportados } from './central-perfis-acesso/perfilImportacao.js';
+import { lerPerfisImportados, montarArquivoPerfis } from './central-perfis-acesso/perfilImportacao.js';
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,17 +14,13 @@ export default function ImportarExportarPerfis({ perfis, onImportar, contextoCha
   useLayoutEffect(() => () => { revisaoImportacao.current += 1; }, [contextoChave, podeImportar]);
 
   const exportarPerfis = () => {
-    const dados = {
-      versao: "1.0",
-      data_exportacao: new Date().toISOString(),
-      perfis: perfis.map(p => ({
-        nome_perfil: p.nome_perfil,
-        descricao: p.descricao,
-        nivel_perfil: p.nivel_perfil,
-        permissoes: p.permissoes,
-        ativo: p.ativo
-      }))
-    };
+    let dados;
+    try {
+      dados = montarArquivoPerfis(perfis);
+    } catch (error) {
+      toast.error("Erro ao exportar: " + error.message);
+      return;
+    }
 
     const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -34,7 +30,7 @@ export default function ImportarExportarPerfis({ perfis, onImportar, contextoCha
     a.click();
     URL.revokeObjectURL(url);
 
-    toast.success(`${perfis.length} perfis exportados!`);
+    toast.success(`${dados.perfis.length} perfis exportados!`);
   };
 
   const importarPerfis = async (event) => {

@@ -25,3 +25,11 @@ export function lerPerfisImportados(dados) {
     };
   });
 }
+
+export function montarArquivoPerfis(perfis, dataExportacao = new Date().toISOString()) {
+  return {
+    versao: '1.0',
+    data_exportacao: dataExportacao,
+    perfis: lerPerfisImportados({ perfis }),
+  };
+}
