@@ -8,55 +8,68 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import HeaderFormasCompacto from './formas-pagamento/HeaderFormasCompacto';
 import KPIsFormas from './formas-pagamento/KPIsFormas';
 import useContextoVisual from '@/components/lib/useContextoVisual';
+import { useUser } from '@/components/lib/UserContext';
 import usePermissions from '@/components/lib/usePermissions';
 
 export default function DashboardFormasPagamento({ windowMode = false }) {
-  const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
+  const { user } = useUser();
+  const { filterInContext, contextoCanonico, contextoValido, isLoading, filtroEmpresa } = useContextoVisual();
   const { hasPermission } = usePermissions();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextKey = empresaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextKey = [user?.id, groupId, empresaId, scopeType, filtroEmpresa];
   const canViewDashboard = hasPermission('Financeiro', 'Formas de Pagamento', 'visualizar') ||
     hasPermission('Financeiro', 'Relatorios', 'visualizar') ||
     hasPermission('Financeiro', null, 'visualizar');
+  const podeConsultar = Boolean(user?.id && contextoValido && !isLoading && canViewDashboard);
+  const podeVerPedidos = hasPermission('Comercial', 'pedido', 'visualizar');
+  const podeVerReceber = hasPermission('Financeiro', 'ContaReceber', 'visualizar');
+  const podeVerCaixa = hasPermission('Financeiro', 'Caixa', 'visualizar') &&
+    hasPermission('Financeiro', 'Caixa', 'dados-sensiveis.visualizar');
+  const podeVerAnalise = podeConsultar && podeVerPedidos && podeVerReceber && podeVerCaixa;
 
-  const { data: formasPagamento = [] } = useQuery({
-    queryKey: ['formas-pagamento', contextKey],
+  const consultaFormas = useQuery({
+    queryKey: ['formas-pagamento', ...contextKey],
     queryFn: () => filterInContext('FormaPagamento', {}, 'descricao', 500),
-    enabled: contextoValido && canViewDashboard,
+    enabled: podeConsultar,
   });
 
-  const { data: pedidos = [] } = useQuery({
-    queryKey: ['pedidos-analytics-formas', contextKey],
+  const consultaPedidos = useQuery({
+    queryKey: ['pedidos-analytics-formas', ...contextKey],
     queryFn: () => filterInContext('Pedido', {}, '-created_date', 1000),
-    enabled: contextoValido && canViewDashboard,
+    enabled: podeVerAnalise,
   });
 
-  const { data: contasReceber = [] } = useQuery({
-    queryKey: ['contas-receber-analytics-formas', contextKey],
+  const consultaReceber = useQuery({
+    queryKey: ['contas-receber-analytics-formas', ...contextKey],
     queryFn: () => filterInContext('ContaReceber', {}, '-created_date', 1000),
-    enabled: contextoValido && canViewDashboard,
+    enabled: podeVerAnalise,
   });
 
-  const { data: movimentosCaixa = [] } = useQuery({
-    queryKey: ['movimentos-caixa-analytics', contextKey],
+  const consultaCaixa = useQuery({
+    queryKey: ['movimentos-caixa-analytics', ...contextKey],
     queryFn: () => filterInContext('CaixaMovimento', {}, '-data_movimento', 1000),
-    enabled: contextoValido && canViewDashboard,
+    enabled: podeVerAnalise,
   });
+
+  const consultas = [consultaFormas, consultaPedidos, consultaReceber, consultaCaixa];
+  const analiseDisponivel = podeVerAnalise && consultas.every(consulta => consulta.isSuccess);
+  const formasPagamento = podeConsultar && consultaFormas.isSuccess ? consultaFormas.data ?? [] : [];
+  const pedidos = analiseDisponivel ? consultaPedidos.data ?? [] : [];
+  const contasReceber = analiseDisponivel ? consultaReceber.data ?? [] : [];
+  const movimentosCaixa = analiseDisponivel ? consultaCaixa.data ?? [] : [];
 
   const analisarUso = () => {
-    const usoPorForma = {};
+    const usoPorForma = new Map();
     
     formasPagamento.forEach(f => {
       const usoPedidos = pedidos.filter(p => p.forma_pagamento === f.descricao).length;
       const usoContas = contasReceber.filter(c => c.forma_recebimento === f.descricao).length;
       const usoCaixa = movimentosCaixa.filter(m => m.forma_pagamento === f.descricao).length;
       
-      const valorPedidos = pedidos.filter(p => p.forma_pagamento === f.descricao).reduce((sum, p) => sum + (p.valor_total || 0), 0);
-      const valorContas = contasReceber.filter(c => c.forma_recebimento === f.descricao).reduce((sum, c) => sum + (c.valor_recebido || c.valor || 0), 0);
+      const valorPedidos = pedidos.filter(p => p.forma_pagamento === f.descricao).reduce((sum, p) => sum + (Number(p.valor_total) || 0), 0);
+      const valorContas = contasReceber.filter(c => c.forma_recebimento === f.descricao).reduce((sum, c) => sum + (Number(c.valor_recebido ?? c.valor) || 0), 0);
 
-      usoPorForma[f.descricao] = {
+      usoPorForma.set(f.descricao, {
         forma: f,
         total_usos: usoPedidos + usoContas + usoCaixa,
         pedidos: usoPedidos,
@@ -64,13 +77,14 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
         caixa: usoCaixa,
         valor_total: valorPedidos + valorContas,
         ticket_medio: (usoPedidos + usoContas) > 0 ? (valorPedidos + valorContas) / (usoPedidos + usoContas) : 0
-      };
+      });
     });
     
-    return Object.values(usoPorForma).sort((a, b) => b.valor_total - a.valor_total);
+    return [...usoPorForma.values()].sort((a, b) => b.valor_total - a.valor_total);
   };
 
-  const dadosAnalytics = analisarUso();
+  const dadosAnalytics = analiseDisponivel ? analisarUso() : [];
+  const rankingVolume = [...dadosAnalytics].sort((a, b) => b.total_usos - a.total_usos);
   const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316', '#14b8a6'];
 
   const totalAtivas = formasPagamento.filter(f => f.ativa).length;
@@ -84,7 +98,7 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
       data-permission="Financeiro.Formas de Pagamento.visualizar"
       data-context-required="group-or-company"
     >
-      {(!contextoValido || !canViewDashboard) && (
+      {!isLoading && !podeConsultar && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertDescription>
             Selecione grupo ou empresa e confirme permissão para visualizar formas de pagamento.
@@ -92,8 +106,20 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
         </Alert>
       )}
       <HeaderFormasCompacto />
-      <KPIsFormas totalAtivas={totalAtivas} totalPDV={totalPDV} totalEcommerce={totalEcommerce} totalIntegradas={totalIntegradas} />
+      {podeConsultar && consultaFormas.isSuccess && <KPIsFormas totalAtivas={totalAtivas} totalPDV={totalPDV} totalEcommerce={totalEcommerce} totalIntegradas={totalIntegradas} />}
 
+      {(isLoading || (podeConsultar && consultaFormas.isPending) ||
+        (podeVerAnalise && consultas.some(consulta => consulta.isPending))) && (
+        <p role="status">Carregando dados de formas de pagamento…</p>
+      )}
+      {podeConsultar && (consultaFormas.isError || (podeVerAnalise && consultas.some(consulta => consulta.isError))) && (
+        <p role="alert">Não foi possível carregar todos os dados de formas de pagamento.</p>
+      )}
+      {podeConsultar && !podeVerAnalise && (
+        <p role="status">A análise exige permissão de leitura de pedidos, contas a receber e caixa.</p>
+      )}
+
+      {analiseDisponivel && <>
       <div className="grid grid-cols-2 gap-2 flex-1 min-h-0">
         <Card className="border-0 shadow-sm">
           <CardHeader className="bg-slate-50 border-b py-2 px-3">
@@ -104,7 +130,7 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
           </CardHeader>
           <CardContent className="p-3">
             <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={dadosAnalytics.slice(0, 10)}>
+              <BarChart data={rankingVolume.slice(0, 10)}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="forma.descricao" angle={-45} textAnchor="end" height={80} style={{ fontSize: '10px' }} />
                 <YAxis style={{ fontSize: '10px' }} />
@@ -157,7 +183,7 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
           </CardHeader>
           <CardContent className="p-3">
             <div className="space-y-2">
-              {dadosAnalytics.slice(0, 5).map((item, index) => (
+              {rankingVolume.slice(0, 5).map((item, index) => (
                 <div key={item.forma.id} className="flex items-center justify-between p-2 bg-white rounded-lg border border-green-200">
                   <div className="flex items-center gap-2">
                     <Badge className="bg-green-600 text-white text-xs">#{index + 1}</Badge>
@@ -211,7 +237,7 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
         <CardHeader className="bg-gradient-to-r from-purple-100 to-blue-100 border-b py-2 px-3">
           <CardTitle className="text-sm flex items-center gap-2 text-purple-900">
             <Zap className="w-4 h-4" />
-            🤖 Recomendações da IA
+            Observações sobre utilização
           </CardTitle>
         </CardHeader>
         <CardContent className="p-2 space-y-1 overflow-auto">
@@ -223,15 +249,16 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
             </Alert>
           )}
           
-          {dadosAnalytics[0]?.total_usos > 0 && (
+          {rankingVolume[0]?.total_usos > 0 && (
             <Alert className="border-green-300 bg-green-50 py-1 px-2">
               <AlertDescription className="text-xs">
-                <strong>🏆 Destaque:</strong> {dadosAnalytics[0].forma.descricao} - {dadosAnalytics[0].total_usos} transações
+                <strong>🏆 Destaque:</strong> {rankingVolume[0].forma.descricao} - {rankingVolume[0].total_usos} transações
               </AlertDescription>
             </Alert>
           )}
         </CardContent>
       </Card>
+      </>}
     </div>
   );
 
