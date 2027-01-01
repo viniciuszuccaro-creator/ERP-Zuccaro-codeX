@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemainder.js';
 
 const hashes={
-  'src/pages/ProducaoMobile.jsx':'6a99cad55eb452ac6ac4a2c9f16a4ba3a664d01ccb12b266de663007672b292e',
+  'src/pages/ProducaoMobile.jsx':'a0de772396907f6033742c0246220d09cb84c837a4adef2c59b4eb26a8b9a123',
   'src/components/producao/FormularioOrdemProducao.jsx':'b6755cee04fce99fe24888aa4fea29ed292a183713dcb8dae1d74f8d057f8d9e',
   'src/components/producao/KanbanProducaoInteligente.jsx':'519f5f1a4fbfbd1f80568e43d2e49eaa0658aab37f76ce6b675d53b89d89aa5b',
   'src/components/producao/ConfiguracaoProducao.jsx':'2cf1a23c55a464a1f5ca240b3c508cd1dd5fd54c04e1e060bd91b897fea38e96',

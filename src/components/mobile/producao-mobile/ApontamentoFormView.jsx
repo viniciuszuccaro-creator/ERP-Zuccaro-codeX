@@ -1,3 +1,4 @@
+import ApontamentoFotoStatus from "@/components/mobile/producao-mobile/ApontamentoFotoStatus";
 import React, { useId } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Clock, Camera, User } from "lucide-react";
+import { ArrowLeft, Clock, User } from "lucide-react";
 
 export default function ApontamentoFormView({
   opSelecionada,
@@ -110,56 +111,7 @@ export default function ApontamentoFormView({
                 />
               </div>
 
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg space-y-2">
-                <input
-                  id={`${fieldPrefix}-foto-input`}
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="hidden"
-                  disabled={!podeApontar}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) return;
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                      setApontamento((prev) => ({
-                        ...prev,
-                        foto_nome: file.name,
-                        foto_url: typeof reader.result === 'string' ? reader.result : '',
-                      }));
-                    };
-                    reader.readAsDataURL(file);
-                  }}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full h-12 bg-white"
-                  disabled={!podeApontar}
-                  onClick={() => document.getElementById(`${fieldPrefix}-foto-input`)?.click()}
-                >
-                  <Camera className="w-5 h-5 mr-2" />
-                  {apontamento?.foto_nome ? 'Trocar Foto' : 'Tirar / Anexar Foto'}
-                </Button>
-                {apontamento?.foto_url ? (
-                  <div className="flex items-center justify-between gap-2 rounded bg-white p-2 border border-blue-100">
-                    <span className="text-xs text-slate-700 truncate">{apontamento.foto_nome || 'Foto anexada'}</span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 text-xs text-red-600"
-                      onClick={() => setApontamento((prev) => ({ ...prev, foto_nome: '', foto_url: '' }))}
-                    >
-                      Remover
-                    </Button>
-                  </div>
-                ) : (
-                  <p className="text-xs text-blue-700 text-center">Anexe uma foto do apontamento (até 5 MB)</p>
-                )}
-              </div>
+              <ApontamentoFotoStatus />
             </CardContent>
           </Card>
 

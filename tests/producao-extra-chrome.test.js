@@ -24,6 +24,7 @@ test('Componentes extras de producao renderizam em Chrome real', async () => {
     import ProducaoTabAutomacao from '@/components/producao/ProducaoTabAutomacao';
     import ProducaoTabEstoque from '@/components/producao/ProducaoTabEstoque';
     import ProducaoTabPerdas from '@/components/producao/ProducaoTabPerdas';
+    import ApontamentoFormView from '@/components/mobile/producao-mobile/ApontamentoFormView';
     import ApontamentoHistorico from '@/components/producao/apontamento-simples/ApontamentoHistorico';
     import ApontamentoSimplesForm from '@/components/producao/apontamento-simples/ApontamentoSimplesForm';
     import OPTabGeral from '@/components/producao/formulario-op/OPTabGeral';
@@ -58,6 +59,12 @@ test('Componentes extras de producao renderizam em Chrome real', async () => {
           <ProducaoTabEstoque formData={cfg} setFormData={setCfg} isDisabled={false} produtos={[]} />
           <ProducaoTabPerdas formData={cfg} setFormData={setCfg} isDisabled={false} />
           <ApontamentoSimplesForm form={aptForm} setForm={setAptForm} itensDisponiveis={[{ elemento: 'V1', tipo_peca: 'Viga' }]} onSubmit={(e) => e.preventDefault()} isPending={false} />
+          <div id="apontamento-mobile">
+            <ApontamentoFormView opSelecionada={{ numero_op: 'OP-100' }}
+              itemSelecionado={{ elemento: 'V1', tipo_peca: 'Viga' }} apontamento={aptForm}
+              setApontamento={setAptForm} onSubmit={(e) => e.preventDefault()}
+              onVoltar={() => {}} onCancel={() => {}} isSaving={false} podeApontar />
+          </div>
           <ApontamentoHistorico apontamentos={[{ item_elemento: 'V1', setor: 'Em Corte', data_hora: new Date().toISOString(), quantidade_produzida: 10, peso_produzido_kg: 50 }]} />
           <OPTabGeral formData={opForm} setFormData={setOpForm} pedidos={[]} empresas={[]} onGerarIA={() => {}} />
           <OPTabMateriaPrima formData={opForm} produtosProducao={[]} produtosInsuficientes={[]} seletorProdutoAberto={false} setSeletorProdutoAberto={() => {}} adicionarProduto={() => {}} atualizarQuantidadeItem={() => {}} removerItem={() => {}} />
@@ -115,4 +122,7 @@ test('Componentes extras de producao renderizam em Chrome real', async () => {
   assert.match(html, /Apontar Produção/);
   assert.match(html, /Histórico de Apontamentos/);
   assert.match(html, /Seleção de Matéria-Prima/);
+  assert.match(html, /role="status">[^]*?O anexo de fotos está indisponível/);
+  assert.doesNotMatch(html, /foto-input|Tirar \/ Anexar Foto/);
+  assert.match(html, /type="submit"[^>]*>[^<]*Registrar/);
 });
