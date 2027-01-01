@@ -36,8 +36,8 @@ const SEARCH_FIELDS = {
   Representante: ['nome', 'cpf', 'cnpj', 'email'],
   SegmentoCliente: ['nome', 'nome_segmento', 'descricao', 'tipo_segmento'],
   RegiaoAtendimento: ['nome', 'nome_regiao', 'descricao', 'tipo_regiao'],
-  PerfilAcesso: ['nome_perfil', 'nome', 'descricao', 'nivel_perfil'],
-  ConfiguracaoDespesaRecorrente: ['descricao', 'nome', 'periodicidade'],
+  PerfilAcesso: ['nome_perfil', 'nome', 'descricao'],
+  ConfiguracaoDespesaRecorrente: ['descricao', 'nome'],
   SetorAtividade: ['nome', 'descricao', 'codigo'],
   TabelaPreco: ['nome', 'descricao', 'codigo_tabela_legado'],
   UnidadeMedida: ['sigla', 'nome', 'descricao'],
@@ -66,8 +66,6 @@ const SEARCH_FIELDS = {
   JobAgendado: ['nome', 'descricao'],
   ConfiguracaoNFe: ['nome', 'ambiente', 'descricao'],
   EventoNotificacao: ['nome', 'descricao', 'tipo'],
-  PerfilAcesso: ['nome_perfil', 'nome', 'descricao'],
-  ConfiguracaoDespesaRecorrente: ['descricao', 'nome'],
   default: ['nome', 'descricao', 'codigo', 'razao_social', 'nome_completo', 'nome_grupo', 'nome_segmento', 'nome_regiao', 'nome_banco', 'nome_fantasia', 'sigla']
 };
 

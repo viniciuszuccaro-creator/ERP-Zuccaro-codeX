@@ -1,4 +1,4 @@
-import { notify } from '../notificationService.js';
+import { notify } from '../../notificationService/entry.ts';
 
 // Emite notificação padrão quando movimentos/reservas são gerados a partir do Pedido
 export async function emitPedidoMovementsGenerated(base44, { pedido, movimentos, validation }) {

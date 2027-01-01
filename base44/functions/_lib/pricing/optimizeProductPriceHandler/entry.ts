@@ -1,5 +1,5 @@
-import { getTabelaPrecosIAConfig, fetchExternalQuotes, computeOptimizedPrice } from '../priceUtils.js';
-import { audit } from '../guard.js';
+import { getTabelaPrecosIAConfig, fetchExternalQuotes, computeOptimizedPrice } from '../../priceUtils/entry.ts';
+import { audit } from '../../guard/entry.ts';
 
 // Handler pequeno e reutilizável para otimização de preço de produto
 export async function optimizeProductPrice(base44, ctx, { entityId, payload, user }) {

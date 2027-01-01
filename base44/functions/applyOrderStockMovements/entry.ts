@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { getUserAndPerfil, backendHasPermission, assertContextPresence, ensureContextFields } from './_lib/guard.js';
-import { buildReservaMov, updateProdutoReservado } from './_lib/orderReservationUtils.js';
+import { getUserAndPerfil, backendHasPermission, assertContextPresence, ensureContextFields } from '../_lib/guard/entry.ts';
+import { buildReservaMov, updateProdutoReservado } from '../_lib/orderReservationUtils/entry.ts';
 
 function buildOrderStockAuditPayload(pedido = {}, movimentos = []) {
   const list = Array.isArray(movimentos) ? movimentos : [];

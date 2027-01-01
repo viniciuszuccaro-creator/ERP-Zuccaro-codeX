@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { completeGuardCallScope, recordMatchesGuardScope, requireEntityGuard } from './_lib/security/guardCallPolicy.js';
+import { completeGuardCallScope, recordMatchesGuardScope, requireEntityGuard } from '../_lib/security/guardCallPolicy/entry.ts';
 
 const reportPaymentFailure = (operation, error, context = {}) => {
   console.error(`[paymentStatusManager] ${operation}`, { error: error?.message || String(error), ...context });

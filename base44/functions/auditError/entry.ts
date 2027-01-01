@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { validateGuardContext } from './_lib/security/entityGuardPolicy.js';
-import { evaluateMfaScopeAccess } from './_lib/security/totpVerificationPolicy.js';
+import { validateGuardContext } from '../_lib/security/entityGuardPolicy/entry.ts';
+import { evaluateMfaScopeAccess } from '../_lib/security/totpVerificationPolicy/entry.ts';
 
 const ERROR_LABELS = {
   query: 'Falha de consulta',

@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import XLSX from 'npm:xlsx@0.18.5';
-import { getUserAndPerfil, assertPermission, audit } from './_lib/guard';
-import { completeGuardCallScope } from './_lib/security/guardCallPolicy.js';
+import { getUserAndPerfil, assertPermission, audit } from '../_lib/guard/entry.ts';
+import { completeGuardCallScope } from '../_lib/security/guardCallPolicy/entry.ts';
 
 const MAX_SPREADSHEET_BYTES = 10 * 1024 * 1024;
 
