@@ -111,7 +111,8 @@ test('fechamento com reserva incompleta para antes de criar títulos ou entrega'
   const writers = [];
   const errors = [];
   const run = new Function('normalizarContextoOperacao', 'reservarEstoqueItemAprovacao', 'createScoped',
-    `${fluxo.slice(start, end).replace('export ', '')}
+    `${fluxo.slice(fluxo.indexOf('function agruparItensParaReserva('), fluxo.indexOf('async function reservarEstoqueItemAprovacao('))}
+${fluxo.slice(start, end).replace('export ', '')}
 return executarFechamentoCompleto;`)(
     () => ({ empresaId: 'empresa-teste', groupId: 'grupo-teste' }),
     async (item) => {
@@ -122,7 +123,7 @@ return executarFechamentoCompleto;`)(
   );
   const result = await run({
     id: 'pedido-teste',
-    itens_revenda: [{ produto_id: 'com-saldo' }, { produto_id: 'sem-saldo' }],
+    itens_revenda: [{ produto_id: 'com-saldo', quantidade: 1 }, { produto_id: 'sem-saldo', quantidade: 1 }],
   }, 'empresa-teste', { onError: error => errors.push(error.message) });
   assert.deepEqual(result.estoque.itens, [{ produto_id: 'com-saldo' }]);
   assert.equal(result.estoque.sucesso, false);
@@ -159,13 +160,13 @@ test('reserva rejeita quantidade ou saldo inválido antes de movimentar estoque'
 
 test('fechamento retoma estoque, financeiro e logística após falhas intermediárias', async () => {
   const fluxo = await readFile(new URL('../src/components/lib/useFluxoPedido.jsx', import.meta.url), 'utf8');
-  const reserveStart = fluxo.indexOf('async function reservarEstoqueItemAprovacao(');
-  const reserveEnd = fluxo.indexOf('\nasync function ', reserveStart + 1);
+  const reserveStart = fluxo.indexOf('function agruparItensParaReserva(');
+  const reserveEnd = fluxo.indexOf('\nasync function gerarOPAutomatica(', reserveStart);
   const closeStart = fluxo.indexOf('export async function executarFechamentoCompleto(');
   const closeEnd = fluxo.indexOf('export async function validarEstoqueCompleto(', closeStart);
   const scope = { groupId: 'grupo-teste', empresaId: 'empresa-teste' };
   const products = new Map([
-    ['disponivel', { id: 'disponivel', estoque_atual: 1, estoque_reservado: 0 }],
+    ['disponivel', { id: 'disponivel', estoque_atual: 2, estoque_reservado: 0 }],
     ['repor', { id: 'repor', estoque_atual: 0, estoque_reservado: 0 }],
   ]);
   const records = [];
@@ -202,11 +203,18 @@ test('fechamento retoma estoque, financeiro e logística após falhas intermedi�
     valor_total: 20,
     numero_parcelas: 2,
     itens_revenda: [{ produto_id: 'disponivel', quantidade: 1 }, { produto_id: 'repor', quantidade: 1 }],
+    itens_armado_padrao: [{ produto_id: 'disponivel', quantidade: 1 }],
   };
 
   const interrupted = await run(order, scope.empresaId);
   assert.equal(interrupted.estoque.sucesso, false);
   assert.deepEqual(records.map(row => row.entity), ['MovimentacaoEstoque']);
+  assert.equal(records[0].quantidade, 2);
+  records[0].quantidade = 1;
+  const priorPartial = await run(order, scope.empresaId);
+  assert.match(priorPartial.estoque.erros[0], /reserva existente difere/);
+  assert.equal(priorPartial.financeiro.sucesso, false);
+  records[0].quantidade = 2;
   products.get('repor').estoque_atual = 1;
 
   failEntity = 'ContaReceber';
@@ -236,5 +244,5 @@ test('fechamento retoma estoque, financeiro e logística após falhas intermedi�
   assert.deepEqual(statusUpdates, ['Pronto para Faturar']);
   assert.deepEqual(records.map(row => row.entity), ['MovimentacaoEstoque', 'MovimentacaoEstoque', 'ContaReceber', 'ContaReceber', 'Entrega']);
   assert.deepEqual(records.filter(row => row.entity === 'MovimentacaoEstoque').map(row => row.produto_id), ['disponivel', 'repor']);
-  assert.deepEqual([...products.values()].map(row => row.estoque_reservado), [1, 1]);
+  assert.deepEqual([...products.values()].map(row => row.estoque_reservado), [2, 1]);
 });
