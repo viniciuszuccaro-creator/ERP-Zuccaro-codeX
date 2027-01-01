@@ -2712,7 +2712,16 @@ const functions = {
           throw new Error('Convite bloqueado por escopo ou permissao.');
         }
 
-        const user = await entities.User.create({
+        const existente = getEntityStore(loadDb(), 'User').find((registro) =>
+          normalizeInvitationEmail(registro.email) === email
+          && String(registro.group_id || registro.grupo_id || '') === groupId
+          && (String(registro.empresa_id || '').trim() || null) === empresaId
+        );
+        if (existente && (existente.convite_local !== true || existente.role !== role)) {
+          throw new Error('Já existe um usuário para este endereço no contexto selecionado.');
+        }
+
+        const user = existente || await entities.User.create({
           email,
           role,
           full_name: email,
@@ -2727,6 +2736,7 @@ const functions = {
             ok: true,
             local: true,
             enviado: false,
+            reutilizado: Boolean(existente),
             user_id: user.id,
             role,
             group_id: groupId,

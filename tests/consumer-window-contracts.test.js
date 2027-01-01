@@ -556,6 +556,32 @@ test('invitation requires backend confirmation for its original company and supp
  assert.deepEqual(calls, [['usuarios', 'original-scope'], 'Usuário criado no modo local. Nenhum e-mail foi enviado.']);
 });
 
+test('invite local reuses an identical account only in the authorized context', async () => {
+ const source = read('src/api/localBase44Client.js');
+ const start = source.indexOf("        const existente = getEntityStore(loadDb(), 'User').find");
+ const end = source.indexOf("      case 'verifyTotp':", start);
+ assert.ok(start > source.indexOf("case 'adminInviteUser'") && end > start);
+ const evaluate = new Function('getEntityStore', 'loadDb', 'entities', 'normalizeInvitationEmail',
+  'email', 'groupId', 'empresaId', 'role', 'return (async () => {' + source.slice(start, end).trimEnd() + ')();');
+ const rows = [{ id: 'other', email: 'pessoa@example.test', role: 'user', group_id: 'g', empresa_id: 'b', convite_local: true }];
+ let writes = 0;
+ const entities = { User: { create: async (record) => {
+  const row = { id: 'new', ...record };
+  rows.push(row);
+  writes++;
+  return row;
+ } } };
+ const run = (role = 'user') => evaluate(() => rows, () => ({}), entities, normalizeInvitationEmail,
+  'pessoa@example.test', 'g', 'a', role);
+ assert.equal((await run()).data.reutilizado, false);
+ const repeat = (await run()).data;
+ assert.equal(repeat.reutilizado, true);
+ assert.equal(repeat.user_id, 'new');
+ assert.equal(repeat.enviado, false);
+ await assert.rejects(run('admin'), /Já existe/);
+ assert.equal(writes, 1);
+});
+
 test('configuração multiempresa distingue falha total de uma lista vazia', async () => {
   const offline = new Error('Configuração indisponível');
   const filterResults = [];
