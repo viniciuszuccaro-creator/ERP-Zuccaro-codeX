@@ -1,3 +1,4 @@
+import { normalizeInvitationEmail } from "../../../../base44/functions/_lib/security/guardCallPolicy/invitationEmail.js";
 import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -32,13 +33,6 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
   const scopeKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaId]);
   React.useLayoutEffect(() => () => { revisaoConvite.current += 1; }, [scopeKey, podeConvidar]);
   if (selecaoUsuario && selecaoUsuario.scopeKey !== scopeKey) setSelecaoUsuario(null);
-  const sanitizeEmail = (value) => String(value || "")
-    .replace(/[<>"'`;\\]/g, "")
-    .replace(/\s+/g, "")
-    .trim()
-    .toLowerCase()
-    .slice(0, 254);
-  const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
   const dadosContextoConvite = (extras = {}) => ({
     contexto,
     group_id: grupoAtivoId || null,
@@ -95,9 +89,9 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
     }
 
     const emailInformado = prompt("E-mail do novo usuário:");
-    const email = sanitizeEmail(emailInformado);
-    if (!email) return;
-    if (!isValidEmail(email)) {
+    if (!emailInformado?.trim()) return;
+    const email = normalizeInvitationEmail(emailInformado);
+    if (!email) {
       toast.error("E-mail inválido para convite.");
       await auditarUsuario({
         acao: "Bloqueio email inválido",

@@ -1,3 +1,4 @@
+import { normalizeInvitationEmail } from '../base44/functions/_lib/security/guardCallPolicy/invitationEmail.js';
 import { buildIaConfigQueryKey } from '../src/components/lib/iaInvocationPolicy.js';
 import { QueryClient } from '@tanstack/react-query';
 import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
@@ -524,16 +525,15 @@ test('invitation requires backend confirmation for its original company and supp
  const end = source.indexOf('  const filtered =', start);
  assert.ok(start >= 0 && end > start);
  const build = new Function('convitePendente', 'podeConvidar', 'contextoValido',
-  'toast', 'auditarUsuario', 'dadosContextoConvite', 'prompt', 'sanitizeEmail',
-  'isValidEmail', 'revisaoConvite', 'contexto', 'empresaId', 'setConvidando', 'base44',
+  'toast', 'auditarUsuario', 'dadosContextoConvite', 'prompt', 'normalizeInvitationEmail', 'revisaoConvite', 'contexto', 'empresaId', 'setConvidando', 'base44',
   'grupoAtivoId', 'qc', 'scopeKey', source.slice(start, end) + '\nreturn handleInvite;');
  const calls = [];
  const inflight = { current: false };
  const revision = { current: 0 };
  const run = (invoke) => build(inflight, true, true,
   { success: () => calls.push('success'), error: () => calls.push('error'), warning: () => calls.push('warning') },
-  async () => calls.push('audit'), x => x, () => 'fixture@example.test', x => x,
-  () => true, revision, 'empresa', 'e', () => {}, { functions: { invoke } }, 'g',
+  async () => calls.push('audit'), x => x, () => 'fixture@example.test', normalizeInvitationEmail,
+  revision, 'empresa', 'e', () => {}, { functions: { invoke } }, 'g',
   { invalidateQueries: ({ queryKey }) => calls.push(queryKey) }, 'original-scope')();
 
  await run(async () => ({ data: { ok: true, group_id: 'g', empresa_id: 'outside' } }));
@@ -607,4 +607,11 @@ test('TabelaReceber only offers simulation when the current parent scope permits
     if (button) button.props.onClick();
   }
   assert.deepEqual(effects, [row]);
+});
+
+test('convite só normaliza maiúsculas e espaços externos', () => {
+ assert.equal(normalizeInvitationEmail('  Pessoa+erp@Empresa.Test  '), 'pessoa+erp@empresa.test');
+ for (const value of [42, 'pess oa@empresa.test', '<pessoa@empresa.test>', 'pessoa@empresa.test,', 'pessoa@empresa.' + 'x'.repeat(250)]) {
+  assert.equal(normalizeInvitationEmail(value), null);
+ }
 });

@@ -1,8 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { completeGuardCallScope, requireEntityGuard } from '../_lib/security/guardCallPolicy/entry.ts';
 
-const normalizeEmail = (value) => String(value || '').trim().toLowerCase().slice(0, 254);
-const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+import { normalizeInvitationEmail } from '../_lib/security/guardCallPolicy/invitationEmail.js';
 
 const hashEmail = async (email) => {
   const bytes = new TextEncoder().encode(email);
@@ -29,9 +28,9 @@ Deno.serve(async (req) => {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
-    const email = normalizeEmail(body?.email);
+    const email = normalizeInvitationEmail(body?.email);
     const role = body?.role === 'admin' ? 'admin' : 'user';
-    if (!isValidEmail(email)) return Response.json({ error: 'email invalido' }, { status: 400 });
+    if (!email) return Response.json({ error: 'email invalido' }, { status: 400 });
     if (role === 'admin' && user?.role !== 'admin') {
       return Response.json({ error: 'Forbidden: convite administrativo restrito' }, { status: 403 });
     }

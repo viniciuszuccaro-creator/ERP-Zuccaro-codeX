@@ -1,3 +1,4 @@
+import { normalizeInvitationEmail } from "../../base44/functions/_lib/security/guardCallPolicy/invitationEmail.js";
 import {
   buildMultiempresaReadFilter,
   entityRequiresEmpresaOnWrite,
@@ -2673,8 +2674,8 @@ const functions = {
           });
         }
       case 'adminInviteUser': {
-        const email = String(payload.email || '').trim().toLowerCase().slice(0, 254);
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        const email = normalizeInvitationEmail(payload.email);
+        if (!email) {
           throw new Error('E-mail invalido para convite.');
         }
 
