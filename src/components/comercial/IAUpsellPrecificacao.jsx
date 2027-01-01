@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Target, Brain } from 'lucide-react';
 import { toast } from 'sonner';
+import { useUser } from '@/components/lib/UserContext';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import {
   assertIaUiContext,
@@ -15,46 +16,57 @@ import {
  * Analisa histórico no contexto e apenas sugere (Gate 16).
  */
 export default function IAUpsellPrecificacao({ clienteId, pedidoAtual, onApplySuggestion = null }) {
-  const [sugestoes, setSugestoes] = useState([]);
-  const [analisando, setAnalisando] = useState(false);
-  const [erro, setErro] = useState('');
-  const { filterInContext, empresaAtual, grupoAtual, estaNoGrupo } = useContextoVisual();
+  const { user } = useUser();
+  const { filterInContext, empresaAtual, grupoAtual, estaNoGrupo, filtroEmpresa, contextoValido, isLoading } = useContextoVisual();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
   const scopeType = estaNoGrupo ? 'grupo' : 'empresa';
 
+  if (!clienteId || !user?.id || isLoading || !contextoValido) return null;
+
+  return (
+    <AssistenteUpsell
+      key={JSON.stringify([user.id, clienteId, groupId, empresaId, scopeType, filtroEmpresa])}
+      clienteId={clienteId}
+      pedidoAtual={pedidoAtual}
+      onApplySuggestion={onApplySuggestion}
+      scope={{ groupId, empresaId, scopeType }}
+      filterInContext={filterInContext}
+    />
+  );
+}
+
+function AssistenteUpsell({ clienteId, pedidoAtual, onApplySuggestion, scope, filterInContext }) {
+  const [pedidos, setPedidos] = useState(null);
+  const [erro, setErro] = useState('');
+
   useEffect(() => {
-    if (!clienteId) return;
-    analisarCliente();
-  }, [clienteId, groupId, empresaId, scopeType]);
+    let ativo = true;
 
-  const analisarCliente = async () => {
-    setAnalisando(true);
-    setErro('');
-    try {
-      assertIaUiContext({ groupId, empresaId, scopeType });
-      const pedidosAnteriores = await filterInContext('Pedido', {
-        cliente_id: clienteId,
-        status: 'Entregue',
-      }, '-data_pedido', 20);
-
-      const resultado = buildUpsellSuggestions({
-        pedidos: pedidosAnteriores,
-        pedidoAtual,
-      });
-      setSugestoes((resultado.sugestoes || []).map((sug) => ({
-        ...sug,
-        icone: sug.tipo === 'reposicao' ? Target : sug.tipo === 'precificacao' ? TrendingUp : Sparkles,
-        cor: sug.tipo === 'reposicao' ? 'green' : sug.tipo === 'precificacao' ? 'blue' : 'purple',
-      })));
-    } catch (error) {
-      console.error('Erro ao analisar cliente:', error);
-      setErro(String(error?.message || 'Falha na analise de upsell.'));
-      setSugestoes([]);
-    } finally {
-      setAnalisando(false);
+    async function analisarCliente() {
+      try {
+        assertIaUiContext(scope);
+        const historico = await filterInContext('Pedido', {
+          cliente_id: clienteId,
+          status: 'Entregue',
+        }, '-data_pedido', 20);
+        if (ativo) setPedidos(historico ?? []);
+      } catch {
+        if (ativo) setErro('Não foi possível analisar o histórico do cliente.');
+      }
     }
-  };
+
+    analisarCliente();
+    return () => { ativo = false; };
+    // A chave do componente reinicia a consulta quando o escopo ou o cliente muda.
+  }, []);
+
+  const analisando = pedidos === null && !erro;
+  const sugestoes = pedidos === null ? [] : buildUpsellSuggestions({ pedidos, pedidoAtual }).sugestoes.map((sug) => ({
+    ...sug,
+    icone: sug.tipo === 'reposicao' ? Target : sug.tipo === 'precificacao' ? TrendingUp : Sparkles,
+    cor: sug.tipo === 'reposicao' ? 'green' : sug.tipo === 'precificacao' ? 'blue' : 'purple',
+  }));
 
   const handleSuggestionAction = async (sug) => {
     if (typeof onApplySuggestion === 'function') {
@@ -73,8 +85,6 @@ export default function IAUpsellPrecificacao({ clienteId, pedidoAtual, onApplySu
     }
     toast.message(`${sug.acao}: ${sug.descricao}`);
   };
-
-  if (!clienteId) return null;
 
   return (
     <Card className="border-0 shadow-md bg-gradient-to-br from-purple-50 to-blue-50 w-full">
