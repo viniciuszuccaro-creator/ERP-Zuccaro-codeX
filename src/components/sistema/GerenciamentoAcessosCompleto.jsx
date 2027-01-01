@@ -1,3 +1,4 @@
+import { perfilNoContextoDeExclusao } from './central-perfis-acesso/perfilExclusaoScope.js';
 import { z } from "zod";
 import { buildPerfilDeleteBlock, buildPerfilSaveBlock, normalizeEmpresaIds, toggleGlobalPermissoesState, togglePermissaoState, usuarioNoEscopo } from "./central-perfis-acesso/rbacScopeUtils";
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
@@ -410,6 +411,10 @@ export default function GerenciamentoAcessosCompleto() {
 
   useLayoutEffect(() => () => { revisaoPerfil.current += 1; }, [perfilContextKey]);
 
+  const exclusaoPerfilPendente = useRef(false);
+  const perfilExclusivelNoContexto = (perfil) =>
+    perfilNoContextoDeExclusao(perfil, { groupId: grupoAtivoId, empresaId: empresaAtivaId, contexto });
+
   const registrarAuditoriaAcesso = async ({ acao, entidade = "PerfilAcesso", registro_id, descricao, dados_anteriores, dados_novos }) => {
     try {
       await createInContext('AuditLog', {
@@ -675,7 +680,9 @@ export default function GerenciamentoAcessosCompleto() {
       const bloqueio = buildPerfilDeleteBlock({ contexto, contextoValido, podeExcluirPerfil, perfilId: id });
       if (bloqueio) throw new Error(bloqueio.mensagem);
       const perfil = perfis.find((p) => p.id === id);
-      if (!perfil) throw new Error("O perfil não está disponível no contexto ativo.");
+      if (!perfilExclusivelNoContexto(perfil) || usuarios.some((usuario) => usuario.perfil_acesso_id === id)) {
+        throw new Error("O perfil não está disponível para exclusão neste contexto.");
+      }
       const deleted = await deleteInContext('PerfilAcesso', id);
       await registrarAuditoriaAcesso({
         acao: "Exclusao",
@@ -690,6 +697,7 @@ export default function GerenciamentoAcessosCompleto() {
       if (revisao !== revisaoPerfil.current) return;
       toast.success("🗑️ Perfil excluído com sucesso!");
     },
+    onSettled: () => { exclusaoPerfilPendente.current = false; },
     onError: (error, _variables, revisao) => {
       if (revisao !== revisaoPerfil.current) return;
       toast.error("❌ Erro ao excluir: " + error.message);
@@ -1807,6 +1815,8 @@ Forneça recomendações práticas de segurança.`,
                 <TableBody>
                   {perfisFiltrados.map(perfil => {
                     const usuariosDoPerfil = usuarios.filter(u => u.perfil_acesso_id === perfil.id);
+                    const exclusaoDisponivel = contextoValido && podeExcluirPerfil
+                      && perfilExclusivelNoContexto(perfil) && usuariosDoPerfil.length === 0;
                     const temConflitos = perfil.conflitos_sod_detectados?.length > 0;
                     
                     return (
@@ -1914,22 +1924,16 @@ Forneça recomendações práticas de segurança.`,
                               variant="ghost"
                               size="sm"
                               onClick={() => {
-                                if (!contextoValido) {
-                                  toast.error("Selecione um grupo ou empresa antes de excluir perfil.");
-                                  return;
-                                }
-                                const usuariosUsando = usuarios.filter(u => u.perfil_acesso_id === perfil.id);
-                                if (usuariosUsando.length > 0) {
-                                  toast.error(`❌ Não é possível excluir: ${usuariosUsando.length} usuário(s) usando este perfil`);
-                                  return;
-                                }
-                                if (confirm(`⚠️ Confirma exclusão permanente do perfil "${perfil.nome_perfil}"?`)) {
+                                if (!exclusaoDisponivel || exclusaoPerfilPendente.current) return;
+                                if (confirm(`Confirma exclusão permanente do perfil "${perfil.nome_perfil}"?`)) {
+                                  exclusaoPerfilPendente.current = true;
                                   excluirPerfilMutation.mutate(perfil.id);
                                 }
                               }}
-                              title={usuariosDoPerfil.length > 0 ? "Perfil em uso, não pode ser excluído" : "Excluir perfil"}
+                              title={usuariosDoPerfil.length > 0 ? "Perfil em uso" : "Excluir perfil"}
+                              aria-label="Excluir perfil"
                               className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                              disabled={!contextoValido || !podeExcluirPerfil || excluirPerfilMutation.isPending}
+                              disabled={!exclusaoDisponivel || excluirPerfilMutation.isPending}
                               data-action="RBAC.Perfil.excluir"
                             >
                               <Trash2 className="w-4 h-4" />

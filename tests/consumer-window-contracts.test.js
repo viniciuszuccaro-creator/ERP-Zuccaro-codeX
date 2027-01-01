@@ -677,3 +677,21 @@ test('local invitation checks the active company before authorization and persis
  assert.deepEqual(scope({ empresa_id: null }, () => ({ groupId: 'g', empresaId: null, contexto: 'grupo' })),
   { groupId: 'g', empresaId: null });
 });
+
+test('advanced access panel stops deletion before API for foreign or assigned profiles', async () => {
+ const source = read('src/components/sistema/GerenciamentoAcessosCompleto.jsx');
+ const start = source.indexOf('  const excluirPerfilMutation =');
+ const end = source.indexOf('  // Reset form', start);
+ assert.ok(start >= 0 && end > start);
+ const bind = new Function('useMutation', 'buildPerfilDeleteBlock', 'contexto', 'contextoValido',
+  'podeExcluirPerfil', 'perfis', 'perfilExclusivelNoContexto', 'usuarios', 'deleteInContext', 'registrarAuditoriaAcesso',
+  source.slice(start, end) + '\nreturn excluirPerfilMutation.mutationFn;');
+ const writes = [];
+ const run = (usuarios) => bind(x => x, () => null, 'empresa', true, true, [{ id: 'local' }, { id: 'fora' }],
+  p => p?.id === 'local', usuarios, async (_entity, id) => writes.push(id), async () => {});
+ await assert.rejects(run([])('fora'), /não está disponível/);
+ await assert.rejects(run([{ perfil_acesso_id: 'local' }])('local'), /não está disponível/);
+ assert.deepEqual(writes, []);
+ await run([])('local');
+ assert.deepEqual(writes, ['local']);
+});
