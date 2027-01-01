@@ -1,12 +1,16 @@
-import React, { useRef } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Download, Upload, CheckCircle, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
-export default function ImportarExportarPerfis({ perfis, onImportar }) {
+export default function ImportarExportarPerfis({ perfis, onImportar, contextoChave, podeImportar = false }) {
   const fileInputRef = useRef(null);
+  const revisaoImportacao = useRef(0);
+  const importacaoPendente = useRef(false);
+  const [importando, setImportando] = useState(false);
+  useLayoutEffect(() => () => { revisaoImportacao.current += 1; }, [contextoChave, podeImportar]);
 
   const exportarPerfis = () => {
     const dados = {
@@ -32,33 +36,31 @@ export default function ImportarExportarPerfis({ perfis, onImportar }) {
     toast.success(`${perfis.length} perfis exportados!`);
   };
 
-  const importarPerfis = (event) => {
+  const importarPerfis = async (event) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    event.target.value = "";
+    if (!file || !podeImportar || !onImportar || importacaoPendente.current) return;
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const dados = JSON.parse(e.target?.result);
-        
-        if (!dados.perfis || !Array.isArray(dados.perfis)) {
-          throw new Error("Formato inválido");
-        }
-
-        if (onImportar) {
-          onImportar(dados.perfis);
-        }
-
-        toast.success(`${dados.perfis.length} perfis importados!`);
-      } catch (error) {
-        toast.error("Erro ao importar: " + error.message);
+    const revisao = revisaoImportacao.current;
+    importacaoPendente.current = true;
+    setImportando(true);
+    try {
+      const dados = JSON.parse(await file.text());
+      if (revisao !== revisaoImportacao.current) return;
+      if (!Array.isArray(dados?.perfis) || !dados.perfis.length
+        || dados.perfis.some((perfil) => typeof perfil?.nome_perfil !== "string" || !perfil.nome_perfil.trim())) {
+        throw new Error("Arquivo sem perfis válidos para importar.");
       }
-    };
-    reader.readAsText(file);
-    
-    // Reset input
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
+
+      const confirmados = await onImportar(dados.perfis);
+      if (revisao !== revisaoImportacao.current || confirmados === null) return;
+      if (confirmados === dados.perfis.length) toast.success(`${confirmados} perfis importados.`);
+      else toast.warning(`Importação interrompida. ${confirmados} de ${dados.perfis.length} perfis confirmados.`);
+    } catch (error) {
+      if (revisao === revisaoImportacao.current) toast.error("Erro ao importar: " + error.message);
+    } finally {
+      importacaoPendente.current = false;
+      setImportando(false);
     }
   };
 
@@ -88,6 +90,8 @@ export default function ImportarExportarPerfis({ perfis, onImportar }) {
 
           <Button
             onClick={() => fileInputRef.current?.click()}
+            disabled={!podeImportar || importando}
+            aria-busy={importando || undefined}
             variant="outline"
             className="w-full justify-start"
             data-action="RBAC.Perfil.importar.abrirArquivo"

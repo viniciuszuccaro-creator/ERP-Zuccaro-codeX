@@ -695,3 +695,30 @@ test('advanced access panel stops deletion before API for foreign or assigned pr
  await run([])('local');
  assert.deepEqual(writes, ['local']);
 });
+
+test('profile import counts confirmed writes and interrupts on failure or context change', async () => {
+ const source = read('src/components/sistema/GerenciamentoAcessosCompleto.jsx');
+ const start = source.indexOf('  const importarPerfisNoContexto =');
+ const end = source.indexOf('  // Submit do formulário de perfil', start);
+ assert.ok(start >= 0 && end > start);
+ const bind = new Function('contextoValido', 'podeCriarPerfil', 'importacaoPerfilPendente',
+  'salvarPerfilMutation', 'revisaoPerfil', 'grupoAtivoId', 'empresaAtivaId',
+  source.slice(start, end) + '\nreturn importarPerfisNoContexto;');
+ const pending = { current: false };
+ const revision = { current: 0 };
+ const requests = [];
+ const payloads = ['Primeiro', 'Segundo', 'Terceiro'].map((nome_perfil) => ({ nome_perfil, group_id: 'externo' }));
+ const run = (mutateAsync) => bind(true, true, pending, { mutateAsync }, revision, 'g', 'e')(payloads);
+ assert.equal(await run(async (payload) => {
+  requests.push(payload);
+  if (payload.nome_perfil === 'Segundo') throw new Error('sem confirmação');
+ }), 1);
+ assert.deepEqual(requests.map((p) => [p.nome_perfil, p.group_id, p.empresa_id]), [
+  ['Primeiro', 'g', 'e'], ['Segundo', 'g', 'e'],
+ ]);
+ assert.equal(pending.current, false);
+ requests.length = 0;
+ assert.equal(await run(async (payload) => { requests.push(payload); revision.current++; }), null);
+ assert.equal(requests.length, 1);
+ assert.equal(pending.current, false);
+});

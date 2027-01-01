@@ -347,6 +347,7 @@ export default function GerenciamentoAcessosCompleto() {
   const analiseIAAtiva = useRef(null);
   const concessaoContextoAtual = useRef(null);
   const revisaoPerfil = useRef(0);
+  const importacaoPerfilPendente = useRef(false);
   const concessaoSalvando = useRef(false);
   const [permissoesGranularesContext, setPermissoesGranularesContext] = useState(null);
   const [perfilParaGranular, setPerfilParaGranular] = useState(null);
@@ -410,7 +411,7 @@ export default function GerenciamentoAcessosCompleto() {
     return () => { concessaoContextoAtual.current = null; };
   }, [perfilContextKey, permissaoDialogOpen, podeCriarPerfil, podeEditarPerfil]);
 
-  useLayoutEffect(() => () => { revisaoPerfil.current += 1; }, [perfilContextKey]);
+  useLayoutEffect(() => () => { revisaoPerfil.current += 1; }, [perfilContextKey, contextoValido, podeCriarPerfil, podeEditarPerfil, podeExcluirPerfil]);
 
   const exclusaoPerfilPendente = useRef(false);
   const perfilGravavelNoContexto = (perfil) =>
@@ -550,17 +551,17 @@ export default function GerenciamentoAcessosCompleto() {
       });
       return { registroId, acao };
     },
-    onSuccess: ({ registroId, acao }, _variables, revisao) => {
+    onSuccess: ({ registroId, acao }, variables, revisao) => {
       void invalidarConsultasPerfil(registroId);
       queryClient.invalidateQueries({ queryKey: ['audit-config'] });
-      if (revisao !== revisaoPerfil.current) return;
+      if (revisao !== revisaoPerfil.current || variables?.origem_configuracao === "importacao") return;
       setPerfilDialogContext(null);
       setEditingPerfil(null);
       resetFormPerfil();
       toast.success(acao === "Edicao" ? "✅ Perfil atualizado!" : "✅ Perfil criado!");
     },
-    onError: (error, _variables, revisao) => {
-      if (revisao !== revisaoPerfil.current) return;
+    onError: (error, variables, revisao) => {
+      if (revisao !== revisaoPerfil.current || variables?.origem_configuracao === "importacao") return;
       console.error("❌❌❌ ERRO AO SALVAR:", error);
       toast.error("Erro ao salvar perfil: " + error.message);
     }
@@ -897,10 +898,37 @@ export default function GerenciamentoAcessosCompleto() {
     validarSOD(permissoes);
   };
 
+  const importarPerfisNoContexto = async (perfisImportados) => {
+    if (!contextoValido || !podeCriarPerfil || importacaoPerfilPendente.current
+      || salvarPerfilMutation.isPending) return null;
+
+    importacaoPerfilPendente.current = true;
+    const revisao = revisaoPerfil.current;
+    let confirmados = 0;
+    try {
+      for (const perfil of perfisImportados) {
+        if (revisao !== revisaoPerfil.current) return null;
+        await salvarPerfilMutation.mutateAsync({
+          ...perfil,
+          id: undefined,
+          group_id: grupoAtivoId || null,
+          empresa_id: empresaAtivaId || null,
+          origem_configuracao: "importacao",
+        });
+        confirmados += 1;
+      }
+    } catch {
+      // A contagem inclui apenas gravações já confirmadas.
+    } finally {
+      importacaoPerfilPendente.current = false;
+    }
+    return revisao === revisaoPerfil.current ? confirmados : null;
+  };
+
   // Submit do formulário de perfil
   const handleSubmitPerfil = (e) => {
     e.preventDefault();
-    if (!perfilDialogOpen || salvarPerfilMutation.isPending) return;
+    if (!perfilDialogOpen || salvarPerfilMutation.isPending || importacaoPerfilPendente.current) return;
 
     if (!formPerfil.nome_perfil) {
       toast.error("Informe o nome do perfil");
@@ -1376,17 +1404,9 @@ Forneça recomendações práticas de segurança.`,
                   
                   <ImportarExportarPerfis
                     perfis={perfis}
-                    onImportar={(perfisImportados) => {
-                      perfisImportados.forEach(p => {
-                        salvarPerfilMutation.mutate({
-                          ...p,
-                          id: undefined,
-                          group_id: grupoAtivoId || null,
-                          empresa_id: empresaAtivaId || null,
-                          origem_configuracao: "importacao"
-                        });
-                      });
-                    }}
+                    onImportar={importarPerfisNoContexto}
+                    contextoChave={perfilContextKey}
+                    podeImportar={contextoValido && podeCriarPerfil}
                   />
                 </div>
               </CardContent>
@@ -2508,7 +2528,7 @@ Forneça recomendações práticas de segurança.`,
         perfil={perfilParaGranular}
         disabled={!contextoValido || !podeEditarPerfil}
         onSave={(perfilAtualizado) => {
-          if (!permissoesGranularesOpen || salvarPerfilMutation.isPending) return;
+          if (!permissoesGranularesOpen || salvarPerfilMutation.isPending || importacaoPerfilPendente.current) return;
           salvarPerfilMutation.mutate(perfilAtualizado);
         }}
       />
@@ -2545,7 +2565,7 @@ Forneça recomendações práticas de segurança.`,
         perfilOriginal={perfilParaClonar}
         disabled={!contextoValido || !podeCriarPerfil}
         onClonar={(novoPerfil) => {
-          if (!clonarPerfilOpen || salvarPerfilMutation.isPending) return;
+          if (!clonarPerfilOpen || salvarPerfilMutation.isPending || importacaoPerfilPendente.current) return;
           salvarPerfilMutation.mutate({
             ...novoPerfil,
             id: undefined,
