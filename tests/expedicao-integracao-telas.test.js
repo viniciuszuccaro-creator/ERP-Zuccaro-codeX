@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 
 import {
   assertEntregaOnUpdate,
@@ -20,6 +21,30 @@ import {
   resolveSeparacaoConclusion,
   selectEntregasParaRomaneio,
 } from '../src/components/lib/expedicaoFluxoOperacionalPolicy.js';
+
+test('RomaneioForm envia todas as entregas e exige confirmação HTTP antes do sucesso', async () => {
+  const arquivo = new URL('../src/components/expedicao/RomaneioForm.jsx', import.meta.url);
+  const trecho = readFileSync(arquivo, 'utf8').match(/if \(isHttpExpedicaoMode\) \{([\s\S]*?return romaneioHttp;)/);
+  assert.ok(trecho);
+  const executar = new Function(
+    'entregasSelecionadas', 'effectiveEmpresaId', 'httpApiClient', 'fluxo', 'motoristaNome', 'checklist', 'auditRomaneio',
+    `return (async () => {${trecho[1]}})();`,
+  );
+  const entregas = Array.from({ length: 3 }, (_, i) => ({ id: `00000000-0000-4000-8000-00000000000${i}` }));
+  const chamadas = [];
+  const auditoria = [];
+  const enviar = (selecionadas, resposta) => executar(selecionadas, entregas[0].id, {
+    expedicao: { criarRomaneio: async (payload) => { chamadas.push(payload); return resposta; } },
+  }, { romaneioRecord: {} }, 'Motorista', {}, async (evento) => { auditoria.push(evento); });
+
+  const romaneio = { id: 'romaneio-confirmado' };
+  assert.equal(await enviar(entregas, { romaneio }), romaneio);
+  assert.deepEqual(chamadas[0].entregas_ids, entregas.map(({ id }) => id));
+  assert.equal(Object.hasOwn(chamadas[0], 'idempotency_key'), false);
+  await assert.rejects(() => enviar(entregas.slice(0, 1), {}), /não confirmou/);
+  assert.ok(chamadas[1].idempotency_key.length <= 120);
+  assert.equal(auditoria.length, 1);
+});
 
 const checklistOk = {
   conferiu_quantidade: true,

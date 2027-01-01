@@ -211,6 +211,9 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
       }
 
       if (isHttpExpedicaoMode) {
+        const entregasIds = entregasSelecionadas.map((entrega) => entrega.id);
+        const chave = `rom-form:${effectiveEmpresaId}:${[...entregasIds].sort().join(",")}`;
+        // A API também deduplica pelo conjunto quando a chave opcional excede o limite.
         const result = await httpApiClient.expedicao.criarRomaneio({
           confirmed: true,
           motorista_nome: fluxo.romaneioRecord.motorista || motoristaNome,
@@ -220,11 +223,14 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
           tipo_veiculo: fluxo.romaneioRecord.tipo_veiculo,
           instrucoes_motorista: fluxo.romaneioRecord.instrucoes_motorista,
           checklist_saida: checklist,
-          entregas_ids: entregasSelecionadas.map((e) => e.id),
+          entregas_ids: entregasIds,
           despachar: true,
-          idempotency_key: `rom-form:${effectiveEmpresaId}:${entregasSelecionadas.map((e) => e.id).sort().join(",")}`,
+          ...(chave.length <= 120 ? { idempotency_key: chave } : {}),
         });
         const romaneioHttp = result?.romaneio || result;
+        if (typeof romaneioHttp?.id !== "string" || !romaneioHttp.id.trim()) {
+          throw new Error("A API não confirmou o número de identificação do romaneio.");
+        }
         await auditRomaneio({
           acao: result?.reused ? "Romaneio.gerar.retry" : "Romaneio.gerar",
           sucesso: true,
