@@ -1344,3 +1344,63 @@ da transação; histórico/auditoria/tenant/RBAC e snapshots preservados.
 Contraprova anterior reproduzida; serviço+HTTP15PASS e checks do pacote
 registrados em HANDOFF/STATUS e recibo344/342. Nenhuma integração downstream
 ou gate operacional é considerado concluído por esta mudança.
+
+## Roteiro de evolução da Central de Vendas 360° e integração de canais
+
+Este roteiro reúne as próximas capacidades e seus critérios de aceite. A Central
+de Vendas 360° é o ponto de trabalho do vendedor. Ela mostra o contexto e
+encaminha as ações para os serviços e telas oficiais de cada módulo. A composição
+visual e as decisões vigentes permanecem em [Comercial 360](COMERCIAL_360.md).
+
+### Reaproveitamento e escopo funcional
+
+| Frente | Onde evoluir | Capacidades e aceite |
+| --- | --- | --- |
+| Central de Vendas 360° | Central atual e serviços de orçamento e pedido | Consultar cliente, contatos, últimas vendas, compras recorrentes, disponibilidade, tabela e condições comerciais. Criar, revisar e converter orçamento em pedido pelos fluxos existentes. Exibir histórico de atendimento, margem com frete, comissão, desconto e taxas, pendências de aprovação, situação fiscal, financeira e de entrega. Validar teclado e toque. |
+| Cadastros, estoque e compras | Cadastros Gerais, Estoque e Compras | Usar identificadores mestres de cliente, produto, SKU e variante. Revisar duplicidades com prévia dos vínculos antes de consolidar. Reservar estoque ao vender, liberar ao cancelar, sugerir reposição por giro e prazo e usar leitura de código de barras no inventário. |
+| Site, loja e B2B | [Site CPA Ferro e Aço](https://github.com/viniciuszuccaro-creator/cpa-ferro-e-a-o) e [plano CPA](PLANO_CPA_B2B_MARKETPLACE_ERP.md) | Integrar catálogo, saldo, preço, checkout, Pix, cartão, boleto, frete, cupons, pedidos e rastreio. Incluir orçamento B2B, preço por cliente e recompra. |
+| Marketplaces | Administração do Sistema → Integrações → Marketplaces e fluxo de Pedidos | Mapear SKU, anúncios e variantes. Sincronizar preço e estoque. Receber pedidos, acompanhar despacho, cancelamentos, devoluções, comissões, taxas e repasses. Mostrar falhas operacionais com reprocessamento. |
+| Atendimento e comunicação | Atendimento, cadastro do cliente e abas atuais de Integrações | WhatsApp Business oficial com consentimento, modelos e histórico. GoTo Connect para telefonia com associação de chamadas ao cliente conforme permissão. E-mail, filas, prazos e chamadas acessíveis pela Central conforme o perfil. |
+| Governo e serviços fiscais | Fiscal, NF-e e certificado A1 existentes | SEFAZ por empresa, emissão, consulta, eventos fiscais, cancelamento e vencimento de certificado. Avaliar outros serviços governamentais conforme operação e autorização. |
+| Bancos, pagamentos e financeiro | Financeiro e Boletos/PIX existentes | Integrar PSPs, adquirentes e bancos autorizados. Conciliar Pix, boleto, cartão, extratos, liquidações e repasses. Tratar estornos, chargebacks e divergências com revisão humana. |
+| Expedição e logística | Expedição, Transportadoras e Maps existentes | Cotar frete, gerar despacho, rastrear entrega e registrar ocorrências. Vincular devoluções ao pedido, ao estoque e ao financeiro. |
+| Portal do cliente e aplicativo | Portais e clientes existentes, após inventário | Cliente aprova orçamento, acompanha pedido, baixa documentos, repete compra ou abre chamado. Equipe consulta estoque, vende em campo, aprova, confere expedição e registra visitas. Avaliar modo offline por fluxo e sincronizar com tratamento de conflito. |
+| Pendências, automações e documentos | Tarefas, notificações, aprovações e Documentação existentes | Reunir proposta sem retorno, desconto em aprovação, cobrança e documento vencendo. Configurar regras por empresa. Ler PDFs, sugerir vínculos e preservar versões. |
+| IA e gestão | IA, Dashboard e Relatórios existentes | Responder com fontes e links autorizados. Preparar resumo diário, proposta ou ação para revisão. Consolidar indicadores por empresa e permitir detalhamento, filtros salvos e relatórios programados. |
+| Gestão de Acessos | RBAC e auditoria existentes | Revisar permissões efetivas, delegação temporária, revogação e autenticação reforçada em operações sensíveis. Validar duas empresas com sessões reais e perfis distintos. |
+
+Antes de abrir uma implementação, localizar rota, consumidores, permissões,
+entidades e serviço oficial. Registrar o motivo quando for indispensável criar
+uma estrutura. Preservar links existentes, histórico e efeitos de faturamento.
+
+### API, MCP e ingestão rápida
+
+- Evoluir a API existente com contratos versionados, documentação e credenciais
+  por parceiro ou serviço, com escopo de empresa e operação. Usar webhooks para
+  pedidos, pagamento, estoque e expedição com validação de origem e reenvio.
+- Aproveitar importações existentes para enviar lotes pelo ERP ou pela API.
+  Validar origem, esquema, empresa e duplicidades, mostrar prévia,
+  registrar o resultado e permitir retomar registros com erro.
+- Usar o MCP como interface das mesmas operações autorizadas da API.
+  Começar com consulta e rascunho. Exigir confirmação explícita para publicar
+  preços, movimentar estoque, cancelar pedidos ou alterar o financeiro.
+- Proteger segredos no servidor, auditar ator e empresa, aplicar limites
+  de volume e acompanhar falhas, atrasos e tentativas. Um pedido recebido
+  duas vezes deve resultar em um único pedido, uma reserva e uma cobrança.
+
+### Ordem de entrega e homologação
+
+1. Inventariar conectores no gerenciamento existente e registrar por empresa a
+   configuração, escopos, teste e evidência. Usar os atalhos oficiais para
+   WhatsApp, Marketplaces, NF-e, Boletos/PIX, Transportadoras e Maps.
+2. Homologar o mesmo SKU no site CPA e em um marketplace, da publicação à
+   conciliação. Exercitar última unidade com vendas simultâneas, reenvio,
+   cancelamento e devolução.
+3. Completar a Central de Vendas 360° para o vendedor operar esse fluxo e
+   validar os pontos de entrada do portal e do aplicativo.
+4. Incorporar as primeiras automações, importação rápida, IA e MCP. Medir
+   erros, demora e duplicidade antes de expandir canais e parceiros.
+
+Registrar cada entrega com PR, versão, teste e pendências. O ERP ZUCCARO -
+HD Externo aplica o pacote em `D:\ERP-Zuccaro-Homologacao-Local`.
+A publicação na VPS final aguarda o OK do proprietário.
