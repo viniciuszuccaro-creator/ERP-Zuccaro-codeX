@@ -2,9 +2,6 @@ import assert from 'node:assert/strict';
 
 // Reconcile the reviewed additions only when checking the historical publication proof.
 const reviewedPublicationProofHunks = {
-  'tests/cursor-identidade-consolidacao.test.js': [
-    ["  const path = 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx';\n  let source = clienteNavigationRemainder(perfilViewerRemainder(scopeListCacheRemainder(read(path))));\n  // Reconhece somente as classes do modal alteradas na #1292.\n  const reviewedModalLayout = [\n    [\"              className=\\\"bg-white rounded-xl w-full max-w-5xl h-[90vh] max-h-[92vh] overflow-hidden shadow-2xl pointer-events-auto flex flex-col\\\"\\n\", \"              className=\\\"bg-white rounded-xl w-full max-w-4xl max-h-[92vh] overflow-auto shadow-2xl pointer-events-auto flex flex-col\\\"\\n\"],\n    [\"              <div className=\\\"p-6 flex-1 min-h-0 overflow-auto flex flex-col\\\">\\n\", \"              <div className=\\\"p-6 flex-1 overflow-auto\\\">\\n\"],\n  ];\n  for (const [current, previous] of reviewedModalLayout) {\n    assert.equal(source.split(current).length, 2, 'exact visualizer modal layout change');\n    source = source.replace(current, () => previous);\n  }\n  const ast = tree(path, source);\n", "  const path = 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx', source = clienteNavigationRemainder(perfilViewerRemainder(scopeListCacheRemainder(read(path)))), ast = tree(path, source);\n"],
-  ],
   'tests/cursor-residual-independent.test.js': [
   ["import { centroOperacaoReviewedRemainder } from './helpers/centroOperacaoReviewedRemainder.js';\n", ""],
   ["  if (name === 'CentroOperacao') source = centroOperacaoReviewedRemainder(source.replace(/\\r\\n/g, '\\n'));\n", ""],
