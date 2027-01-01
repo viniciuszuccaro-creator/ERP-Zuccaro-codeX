@@ -104,7 +104,7 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
           results.openTimingMs = Math.round(performance.now() - openStartedAt);
           await new Promise((r) => setTimeout(r, 80));
 
-          // 1) Entrada limpa: selecao vazia, 0 chamadas de listagem (Cliente ou contagens) antes do clique
+          // 1) Entrada limpa: selecao vazia, totais dos módulos sem listagem antes do clique
           results.initialEntry = {
             selectionState: rootEl.querySelector('[data-cadastros-selection-state]')?.getAttribute('data-cadastros-selection-state'),
             callsBeforeClick: __getCalls().slice(),
@@ -334,10 +334,11 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
     const res = await report;
     assert.equal(res.error, undefined, JSON.stringify(res));
 
-    // 1) Entrada limpa: selecao vazia, 0 blocos expandidos, 0 consultas antes do clique
+    // 1) Entrada limpa: selecao vazia, 0 blocos expandidos, somente os totais antes do clique
     assert.equal(res.initialEntry.selectionState, "vazio");
     assert.equal(res.initialEntry.expandedBlocks, 0);
-    assert.deepEqual(res.initialEntry.callsBeforeClick, []);
+    const initialCounts = ["COUNTS:bloco1,bloco2,bloco3,bloco4,bloco5,bloco6"];
+    assert.deepEqual(res.initialEntry.callsBeforeClick, initialCounts);
     assert.equal(typeof res.openTimingMs, "number");
     assert.ok(res.openTimingMs >= 0 && res.openTimingMs < 15000, `tempo de abertura Cadastros fora da faixa: ${res.openTimingMs}ms`);
     t.diagnostic(`Cadastros Gerais openTimingMs=${res.openTimingMs}`);
@@ -347,7 +348,7 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
     assert.equal(res.keyboardAndSearch.hadEmptySearch, true);
     assert.equal(res.keyboardAndSearch.clearedByEscape, true);
     assert.equal(res.keyboardAndSearch.expandedByKeyboard, true);
-    assert.deepEqual([...new Set(res.keyboardAndSearch.callsAfterExpandBlock)], ["COUNTS:bloco1"]);
+    assert.deepEqual([...new Set(res.keyboardAndSearch.callsAfterExpandBlock)], initialCounts);
 
     // 3) AcoesRapidasGlobal abre sem consultar Cliente e sem criar pedido fora da Central 360
     assert.equal(res.acoesRapidas.menuOpened, true);
