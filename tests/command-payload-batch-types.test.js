@@ -44,6 +44,10 @@ function payload(kind,name){
 const reviewedPresentation = {
   com: [
     [
+      "      sonnerToast.success('Comissão aprovada para pagamento! Título criado no Financeiro.');",
+      "      alert('Comissão aprovada para pagamento!\\n\\nTítulo criado no Financeiro.');",
+    ],
+    [
       "    } catch (error) {\r\n      console.warn('Falha ao auditar comissão:', error);\r\n    }",
       "    } catch (error) {\r\n      console.warn('Falha ao auditar comissao:', error);\r\n    }",
     ],
