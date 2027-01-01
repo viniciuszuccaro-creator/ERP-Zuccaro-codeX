@@ -3,6 +3,7 @@ import {attendanceListPresentationHunks} from './helpers/attendanceListPresentat
 import {purchaseOrderPresentationHunks} from './helpers/purchaseOrderPresentationHunks.js';
 import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
 import {empresaFormPresentationRemainder} from './helpers/empresaFormPresentationRemainder.js';
+import { attendanceRbacRemainder } from './helpers/biometricRbacRemainder.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
 const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, fs.readFileSync(file, ...args));
 import { portalReadRemainder } from './helpers/portalReadRemainder.js';
@@ -207,7 +208,10 @@ test('date arithmetic cohort is fixed at 28 modules and 79 proven native Date op
   assert.equal(new Set(fixtures.map(f=>f.file)).size,28);
 });
 for(const fixture of fixtures) test(`${fixture.file}: exact timestamp edits preserve all remaining executable code`,()=>{
-  const currentSource = runtimeProofSource(fixture.file);
+  const sourceWithPermissions = runtimeProofSource(fixture.file);
+  const currentSource = fixture.file === "src/components/rh/PontoTab.jsx"
+    ? attendanceRbacRemainder(sourceWithPermissions.replace(/\r\n/g, '\n')).replace(/\n/g, '\r\n')
+    : sourceWithPermissions;
   let historicalSource = fixture.file === "src/components/cadastros/EmpresaForm.jsx"
     ? empresaFormPresentationRemainder(currentSource) : currentSource;
   if (fixture.file === "src/components/portal/DocumentosCliente.jsx") {
