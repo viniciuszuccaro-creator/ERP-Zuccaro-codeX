@@ -60,6 +60,9 @@ export default function DetalhesEntregaView({
   const dataEntregaCliente = resolveEntregaClienteCalendarDay(entrega);
   const canUpdateEntrega = hasPermission("Expedicao", "Entrega", "editar") || hasPermission("Expedicao", "Entregas", "editar") || hasPermission("Expedicao", "Painel Logistico", "editar");
   const canEntregar = hasPermission("Expedicao", "Entrega", "entregar") || hasPermission("Expedicao", "Entregas", "entregar") || hasPermission("Expedicao", "Entrega", "confirmar");
+  const statusAtual = String(entrega?.status_code || entrega?.status || "").trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const entregaEncerrada = ["entregue", "cancelado", "cancelada", "devolvido", "devolvida"].includes(statusAtual);
   const canOcorrencia = hasPermission("Expedicao", "Entrega", "ocorrencia") || hasPermission("Expedicao", "Ocorrencias", "criar") || canUpdateEntrega;
   const canLogisticaReversa = hasPermission("Expedicao", "Logistica Reversa", "editar")
     || hasPermission("Expedicao", "LogisticaReversa", "editar")
@@ -120,6 +123,10 @@ export default function DetalhesEntregaView({
     }
 
     let motivoOcorrencia = '';
+    if (precisaOcorrencia && entregaEncerrada) {
+      toast.error("A entrega está encerrada. Não é possível registrar uma nova ocorrência.");
+      return;
+    }
     let quantidadeParcial = null;
     if (precisaOcorrencia) {
       if (!canOcorrencia) {
@@ -532,7 +539,7 @@ export default function DetalhesEntregaView({
               </Button>
               <Button
                 onClick={() => handleStatusChangeLocal("Entrega Frustrada")}
-                disabled={!contextoValido || !canOcorrencia || ["Entregue", "Cancelado", "Aguardando Separacao", "Devolvido"].includes(entrega.status)}
+                disabled={!contextoValido || !canOcorrencia || entregaEncerrada || ["aguardando separacao", "aguardando_separacao"].includes(statusAtual)}
                 size="sm"
                 variant="destructive"
                 data-permission="Expedicao.Entrega.ocorrencia" data-context-required="true" data-sensitive

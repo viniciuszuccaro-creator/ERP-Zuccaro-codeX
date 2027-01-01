@@ -67,6 +67,9 @@ const reviewedPresentationHunks = {
     ],
   ],
   'src/components/expedicao/DetalhesEntregaView.jsx': [
+    ["  const statusAtual = String(entrega?.status_code || entrega?.status || \"\").trim().toLowerCase()\n    .normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\");\n  const entregaEncerrada = [\"entregue\", \"cancelado\", \"cancelada\", \"devolvido\", \"devolvida\"].includes(statusAtual);\n  const canOcorrencia = hasPermission","  const canOcorrencia = hasPermission"],
+    ["    let motivoOcorrencia = '';\n    if (precisaOcorrencia && entregaEncerrada) {\n      toast.error(\"A entrega está encerrada. Não é possível registrar uma nova ocorrência.\");\n      return;\n    }","    let motivoOcorrencia = '';"],
+    ["disabled={!contextoValido || !canOcorrencia || entregaEncerrada || [\"aguardando separacao\", \"aguardando_separacao\"].includes(statusAtual)}","disabled={!contextoValido || !canOcorrencia || [\"Entregue\", \"Cancelado\", \"Aguardando Separacao\", \"Devolvido\"].includes(entrega.status)}"],
     ["                <AssinaturaDigitalEntrega\n                  key={JSON.stringify([user?.id, groupId, empresaId, entrega?.id])}\n","                <AssinaturaDigitalEntrega\n"],
     ["  const auditarEntrega = async ({ acao, descricao, sucesso = true, dadosNovos = {}, dadosAnteriores = entrega }) => {\n    const semComprovante = (dados) => {\n      if (!dados) return dados;\n      const snapshot = { ...dados };\n      delete snapshot.comprovante_entrega;\n      return snapshot;\n    };","  const auditarEntrega = async ({ acao, descricao, sucesso = true, dadosNovos = {}, dadosAnteriores = entrega }) => {"],
     ["        dados_anteriores: semComprovante(dadosAnteriores),\n        dados_novos: semComprovante(dadosNovos),","        dados_anteriores: dadosAnteriores,\n        dados_novos: dadosNovos,"],
