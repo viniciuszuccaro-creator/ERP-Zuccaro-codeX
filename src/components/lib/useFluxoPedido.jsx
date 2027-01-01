@@ -133,7 +133,7 @@ export async function aprovarPedidoCompleto(pedido, empresaId) {
 
     const baixasEstoque = [];
     if (pedido.itens_revenda?.length > 0) {
-      for (const item of pedido.itens_revenda) {
+      for (const item of agruparItensParaReserva(pedido.itens_revenda)) {
         try {
           // Aprovacao apenas RESERVA; saida fisica ocorre no faturamento
           const baixa = await reservarEstoqueItemAprovacao(item, pedido, contextoOperacao.empresaId);
@@ -211,6 +211,30 @@ export async function validarLimiteCredito(pedido, contextoOperacao = null, { pe
   return evaluatePedidoCredito({ pedido, cliente, permitirOverride });
 }
 
+function agruparItensParaReserva(itens) {
+  const porProduto = new Map();
+  for (const item of itens) {
+    const quantidade = Number(item.quantidade ?? 0);
+    if (!Number.isFinite(quantidade) || quantidade <= 0) {
+      throw new Error('Quantidade invalida para reserva');
+    }
+
+    const anterior = porProduto.get(item.produto_id);
+    if (!anterior) {
+      porProduto.set(item.produto_id, item);
+      continue;
+    }
+
+    const valor = linha => Number(linha.valor_total || Number(linha.quantidade) * Number(linha.preco_unitario || 0));
+    porProduto.set(item.produto_id, {
+      ...anterior,
+      quantidade: Number(anterior.quantidade) + quantidade,
+      valor_total: valor(anterior) + valor(item),
+    });
+  }
+  return [...porProduto.values()];
+}
+
 async function reservarEstoqueItemAprovacao(item, pedido, empresaId) {
   const contextoOperacao = normalizarContextoOperacao(pedido, empresaId);
   const produtos = await filterScoped('Produto', { id: item.produto_id }, contextoOperacao);
@@ -220,21 +244,28 @@ async function reservarEstoqueItemAprovacao(item, pedido, empresaId) {
     throw new Error('Produto não encontrado no estoque');
   }
 
+  const qtd = Number(item.quantidade ?? 0);
+  if (!Number.isFinite(qtd) || qtd <= 0) {
+    throw new Error('Quantidade invalida para reserva');
+  }
+
   const movimentosExistentes = await filterScoped('MovimentacaoEstoque', {
     origem_documento_id: pedido.id,
     produto_id: item.produto_id,
   }, contextoOperacao);
   if (pedidoJaTemReservaEstoque({ movimentos: movimentosExistentes, pedidoId: pedido.id, produtoId: item.produto_id })) {
-    return movimentosExistentes.find((mov) => String(mov.tipo_movimento || '').toLowerCase() === 'reserva') || { skipped: true, produto_id: item.produto_id };
+    const reserva = movimentosExistentes.find((mov) => String(mov.tipo_movimento || '').toLowerCase() === 'reserva');
+    if (Number(reserva?.quantidade) !== qtd) {
+      throw new Error('Quantidade da reserva existente difere do total do produto no pedido');
+    }
+    return reserva;
   }
 
-  const estoqueAtual = Number(produto.estoque_atual || 0);
-  const reservadoAtual = Number(produto.estoque_reservado || 0);
+  const estoqueAtual = Number(produto.estoque_atual ?? 0);
+  const reservadoAtual = Number(produto.estoque_reservado ?? 0);
   const disponivel = estoqueAtual - reservadoAtual;
-  const qtd = Number(item.quantidade || 0);
-
-  if (qtd <= 0) {
-    throw new Error('Quantidade invalida para reserva');
+  if (!Number.isFinite(estoqueAtual) || !Number.isFinite(reservadoAtual) || estoqueAtual < 0 || reservadoAtual < 0) {
+    throw new Error('Saldo de estoque invalido para reserva');
   }
   if (disponivel < qtd) {
     throw new Error(`Estoque insuficiente para reserva. Disponivel: ${disponivel} ${item.unidade || ''}`);
@@ -742,7 +773,7 @@ export async function executarFechamentoCompleto(pedido, empresaId, callbacks = 
         ...(pedido.itens_corte_dobra || [])
       ];
 
-      for (const item of itens) {
+      for (const item of agruparItensParaReserva(itens.filter(item => item.produto_id))) {
         if (item.produto_id) {
           try {
             const baixa = await reservarEstoqueItemAprovacao(item, pedido, contextoOperacao.empresaId);
@@ -779,26 +810,34 @@ export async function executarFechamentoCompleto(pedido, empresaId, callbacks = 
         const intervalo = pedido.intervalo_parcelas || 30;
         dataVencimento.setDate(dataVencimento.getDate() + (i * intervalo));
 
-        const conta = await createScoped('ContaReceber', {
-           empresa_id: contextoOperacao.empresaId,
-           group_id: contextoOperacao.groupId,
-          origem_tipo: 'pedido',
-          origem_documento_id: `${pedido.id}:${i}`,
-          descricao: `Venda - Pedido ${pedido.numero_pedido} - Parcela ${i}/${numeroParcelas}`,
-          cliente: pedido.cliente_nome,
-          cliente_id: pedido.cliente_id,
+        const origemDocumentoId = `${pedido.id}:${i}`;
+        let [conta] = await filterScoped('ContaReceber', {
           pedido_id: pedido.id,
-          valor: valorParcela,
-          data_emissao: dataEmissao.toISOString().split('T')[0],
-          data_vencimento: dataVencimento.toISOString().split('T')[0],
-          status: 'Pendente',
-          forma_recebimento: pedido.forma_pagamento || 'À Vista',
-          numero_documento: pedido.numero_pedido,
-          numero_parcela: `${i}/${numeroParcelas}`,
-          visivel_no_portal: true
+          origem_tipo: 'pedido',
+          origem_documento_id: origemDocumentoId
         }, contextoOperacao);
+        if (!conta) {
+          conta = await createScoped('ContaReceber', {
+             empresa_id: contextoOperacao.empresaId,
+             group_id: contextoOperacao.groupId,
+            origem_tipo: 'pedido',
+            origem_documento_id: origemDocumentoId,
+            descricao: `Venda - Pedido ${pedido.numero_pedido} - Parcela ${i}/${numeroParcelas}`,
+            cliente: pedido.cliente_nome,
+            cliente_id: pedido.cliente_id,
+            pedido_id: pedido.id,
+            valor: valorParcela,
+            data_emissao: dataEmissao.toISOString().split('T')[0],
+            data_vencimento: dataVencimento.toISOString().split('T')[0],
+            status: 'Pendente',
+            forma_recebimento: pedido.forma_pagamento || 'À Vista',
+            numero_documento: pedido.numero_pedido,
+            numero_parcela: `${i}/${numeroParcelas}`,
+            visivel_no_portal: true
+          }, contextoOperacao);
 
-        await auditar('Financeiro', 'ContaReceber', 'create', conta.id, `CR gerada do Pedido ${pedido.numero_pedido} - Parcela ${i}/${numeroParcelas}`, contextoOperacao.empresaId, null, conta, contextoOperacao.groupId);
+          await auditar('Financeiro', 'ContaReceber', 'create', conta.id, `CR gerada do Pedido ${pedido.numero_pedido} - Parcela ${i}/${numeroParcelas}`, contextoOperacao.empresaId, null, conta, contextoOperacao.groupId);
+        }
         resultados.financeiro.contas.push(conta);
         onLog(`✅ Parcela ${i}/${numeroParcelas}: R$ ${valorParcela.toFixed(2)} - Venc: ${dataVencimento.toLocaleDateString('pt-BR')}`, 'success');
       }
@@ -809,6 +848,10 @@ export async function executarFechamentoCompleto(pedido, empresaId, callbacks = 
     } catch (error) {
       resultados.financeiro.erros.push(error.message);
       onLog(`❌ Erro ao gerar financeiro: ${error.message}`, 'error');
+    }
+
+    if (!resultados.financeiro.sucesso) {
+      throw new Error('Financeiro incompleto; pedido nao marcado como pronto para faturar.');
     }
 
     // ETAPA 3: Criar Logística
@@ -822,32 +865,35 @@ export async function executarFechamentoCompleto(pedido, empresaId, callbacks = 
         }, contextoOperacao);
         onLog(`✅ Pedido marcado para RETIRADA`, 'success');
       } else {
-        const user = await getUsuarioAtual();
-        const entrega = await createScoped('Entrega', {
-          empresa_id: contextoOperacao.empresaId,
-          group_id: contextoOperacao.groupId,
-          pedido_id: pedido.id,
-          numero_pedido: pedido.numero_pedido,
-          cliente_id: pedido.cliente_id,
-          cliente_nome: pedido.cliente_nome,
-          endereco_entrega_completo: pedido.endereco_entrega_principal || {},
-          contato_entrega: {
-            nome: pedido.cliente_nome,
-            telefone: pedido.contatos_cliente?.[0]?.valor || ''
-          },
-          data_previsao: pedido.data_prevista_entrega || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-          tipo_frete: tipoFrete,
-          valor_mercadoria: pedido.valor_total,
-          valor_frete: pedido.valor_frete || 0,
-          peso_total_kg: pedido.peso_total_kg || 0,
-          volumes: 1,
-          status: 'Aguardando Separação',
-          prioridade: pedido.prioridade || 'Normal',
-          usuario_responsavel: (user?.full_name || user?.email || 'Sistema'),
-          usuario_responsavel_id: user?.id
-        }, contextoOperacao);
+        let [entrega] = await filterScoped('Entrega', { pedido_id: pedido.id }, contextoOperacao);
+        if (!entrega) {
+          const user = await getUsuarioAtual();
+          entrega = await createScoped('Entrega', {
+            empresa_id: contextoOperacao.empresaId,
+            group_id: contextoOperacao.groupId,
+            pedido_id: pedido.id,
+            numero_pedido: pedido.numero_pedido,
+            cliente_id: pedido.cliente_id,
+            cliente_nome: pedido.cliente_nome,
+            endereco_entrega_completo: pedido.endereco_entrega_principal || {},
+            contato_entrega: {
+              nome: pedido.cliente_nome,
+              telefone: pedido.contatos_cliente?.[0]?.valor || ''
+            },
+            data_previsao: pedido.data_prevista_entrega || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+            tipo_frete: tipoFrete,
+            valor_mercadoria: pedido.valor_total,
+            valor_frete: pedido.valor_frete || 0,
+            peso_total_kg: pedido.peso_total_kg || 0,
+            volumes: 1,
+            status: 'Aguardando Separação',
+            prioridade: pedido.prioridade || 'Normal',
+            usuario_responsavel: (user?.full_name || user?.email || 'Sistema'),
+            usuario_responsavel_id: user?.id
+          }, contextoOperacao);
 
-        await auditar('Expedição', 'Entrega', 'create', entrega.id, `Entrega criada do Pedido ${pedido.numero_pedido}`, contextoOperacao.empresaId, null, entrega, contextoOperacao.groupId);
+          await auditar('Expedição', 'Entrega', 'create', entrega.id, `Entrega criada do Pedido ${pedido.numero_pedido}`, contextoOperacao.empresaId, null, entrega, contextoOperacao.groupId);
+        }
         resultados.logistica.entrega = entrega;
         onLog(`✅ Entrega criada - Previsão: ${pedido.data_prevista_entrega || 'A definir'}`, 'success');
       }
@@ -858,6 +904,10 @@ export async function executarFechamentoCompleto(pedido, empresaId, callbacks = 
     } catch (error) {
       resultados.logistica.erros.push(error.message);
       onLog(`❌ Erro ao criar logística: ${error.message}`, 'error');
+    }
+
+    if (!resultados.logistica.sucesso) {
+      throw new Error('Logistica incompleta; pedido nao marcado como pronto para faturar.');
     }
 
     // ETAPA 4: Atualizar Status
