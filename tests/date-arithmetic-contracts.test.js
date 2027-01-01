@@ -67,6 +67,8 @@ const reviewedPresentationHunks = {
     ],
   ],
   'src/components/expedicao/DetalhesEntregaView.jsx': [
+    ["  const auditarEntrega = async ({ acao, descricao, sucesso = true, dadosNovos = {}, dadosAnteriores = entrega }) => {\n    const semComprovante = (dados) => {\n      if (!dados) return dados;\n      const snapshot = { ...dados };\n      delete snapshot.comprovante_entrega;\n      return snapshot;\n    };","  const auditarEntrega = async ({ acao, descricao, sucesso = true, dadosNovos = {}, dadosAnteriores = entrega }) => {"],
+    ["        dados_anteriores: semComprovante(dadosAnteriores),\n        dados_novos: semComprovante(dadosNovos),","        dados_anteriores: dadosAnteriores,\n        dados_novos: dadosNovos,"],
     ["            ...(dadosAssinatura.foto_url ? { foto_comprovante: dadosAssinatura.foto_url } : {}),","            foto_comprovante: dadosAssinatura.assinatura_base64,"],
     ["            latitude_entrega: dadosAssinatura.latitude ?? null,","            latitude_entrega: dadosAssinatura.latitude || null,"],
     ["            longitude_entrega: dadosAssinatura.longitude ?? null,","            longitude_entrega: dadosAssinatura.longitude || null,"],

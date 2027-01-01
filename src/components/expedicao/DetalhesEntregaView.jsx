@@ -69,6 +69,12 @@ export default function DetalhesEntregaView({
   const elegivelReversa = isEntregaElegivelLogisticaReversa(entrega?.status);
 
   const auditarEntrega = async ({ acao, descricao, sucesso = true, dadosNovos = {}, dadosAnteriores = entrega }) => {
+    const semComprovante = (dados) => {
+      if (!dados) return dados;
+      const snapshot = { ...dados };
+      delete snapshot.comprovante_entrega;
+      return snapshot;
+    };
     try {
       await base44.entities.AuditLog.create({
         usuario: user?.full_name || user?.email || "Usuario",
@@ -83,8 +89,8 @@ export default function DetalhesEntregaView({
         group_id: groupId,
         grupo_id: groupId,
         sucesso,
-        dados_anteriores: dadosAnteriores,
-        dados_novos: dadosNovos,
+        dados_anteriores: semComprovante(dadosAnteriores),
+        dados_novos: semComprovante(dadosNovos),
         data_hora: new Date().toISOString(),
       });
     } catch (auditError) {
