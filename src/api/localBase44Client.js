@@ -2685,9 +2685,16 @@ const functions = {
           throw new Error('Convite administrativo restrito.');
         }
 
-        const groupId = String(payload.group_id || payload.grupo_id || getCurrentGroupId() || '').trim();
-        const empresaSolicitada = Object.hasOwn(payload, 'empresa_id') ? payload.empresa_id : getCurrentEmpresaId();
+        const contextoAtivo = getCurrentContext();
+        const grupoAtivo = String(contextoAtivo.groupId || '').trim();
+        const empresaAtiva = String(contextoAtivo.empresaId || '').trim() || null;
+        const groupId = String(payload.group_id || payload.grupo_id || grupoAtivo).trim();
+        const empresaSolicitada = Object.hasOwn(payload, 'empresa_id') ? payload.empresa_id : empresaAtiva;
         const empresaId = String(empresaSolicitada ?? '').trim() || null;
+        if (!grupoAtivo || groupId !== grupoAtivo || empresaId !== empresaAtiva
+          || (contextoAtivo.contexto !== 'grupo' && !empresaAtiva)) {
+          throw new Error('Selecione o contexto de destino antes de cadastrar o usuário.');
+        }
         const guard = runLocalEntityGuard({
           module: 'Sistema',
           section: 'Controle de Acesso',

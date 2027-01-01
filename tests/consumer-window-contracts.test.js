@@ -644,3 +644,18 @@ test('convite só normaliza maiúsculas e espaços externos', () => {
   assert.equal(normalizeInvitationEmail(value), null);
  }
 });
+
+test('local invitation checks the active company before authorization and persistence', () => {
+ const source = read('src/api/localBase44Client.js');
+ const start = source.indexOf('        const contextoAtivo = getCurrentContext();', source.indexOf("case 'adminInviteUser'"));
+ const end = source.indexOf('        const guard =', start);
+ assert.ok(start >= 0 && end > start);
+ const scope = new Function('payload', 'getCurrentContext', source.slice(start, end) + '\nreturn { groupId, empresaId };');
+ const company = () => ({ groupId: 'g', empresaId: 'a', contexto: 'empresa' });
+ assert.deepEqual(scope({}, company), { groupId: 'g', empresaId: 'a' });
+ assert.throws(() => scope({ empresa_id: null }, company), /contexto de destino/);
+ assert.throws(() => scope({ empresa_id: 'b' }, company), /contexto de destino/);
+ assert.throws(() => scope({ group_id: 'outro' }, company), /contexto de destino/);
+ assert.deepEqual(scope({ empresa_id: null }, () => ({ groupId: 'g', empresaId: null, contexto: 'grupo' })),
+  { groupId: 'g', empresaId: null });
+});
