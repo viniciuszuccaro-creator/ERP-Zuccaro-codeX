@@ -8,6 +8,7 @@ export const SITE_CPA_CATALOG_LIST_OPERATION = 'siteCatalogoList';
 
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 100;
+const MAX_SITE_SEARCH_LENGTH = 120;
 const MAX_SCAN = 5000;
 const CACHE_TTL_SECONDS = 60;
 const SPEC_FIELDS = {
@@ -25,8 +26,9 @@ const SPEC_FIELDS = {
 };
 
 const text = (value) => String(value ?? '').trim();
+const searchKey = (value) => text(value).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const numberOrNull = (value) => {
-  if (value === null || value === undefined || value === '') return null;
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
 };
@@ -54,7 +56,11 @@ export const normalizeCatalogFilters = (payload = {}) => {
   const data = payload?.data && typeof payload.data === 'object' ? payload.data : payload;
   const filters = data?.filters && typeof data.filters === 'object' ? data.filters : data;
   const page = Number(filters?.page ?? 1);
-  const pageSize = Number(filters?.pageSize ?? DEFAULT_PAGE_SIZE);
+  const siteLimit = filters?.limit === undefined ? DEFAULT_PAGE_SIZE : Number(filters.limit);
+  if (filters?.pageSize === undefined && (!Number.isInteger(siteLimit) || siteLimit < 1)) {
+    throw new SiteCpaCatalogError(400, 'site_cpa_catalog_page_invalid');
+  }
+  const pageSize = Number(filters?.pageSize ?? Math.min(siteLimit, MAX_PAGE_SIZE));
   if (!Number.isInteger(page) || page < 1 || page > Math.ceil(MAX_SCAN / DEFAULT_PAGE_SIZE)) {
     throw new SiteCpaCatalogError(400, 'site_cpa_catalog_page_invalid');
   }
@@ -90,6 +96,10 @@ export const normalizeCatalogFilters = (payload = {}) => {
   const productIds = Array.isArray(filters?.productIds)
     ? [...new Set(filters.productIds.map(text).filter(Boolean))]
     : [];
+  const query = filters?.q;
+  if (query != null && (typeof query !== 'string' || query.length > MAX_SITE_SEARCH_LENGTH)) {
+    throw new SiteCpaCatalogError(400, 'site_cpa_catalog_filter_invalid');
+  }
   const categoryId = text(filters?.categoryId);
   const sku = text(filters?.sku);
   if (categoryId.length > 160 || sku.length > 160) {
@@ -101,6 +111,7 @@ export const normalizeCatalogFilters = (payload = {}) => {
     active,
     updatedSince: updatedSince || null,
     categoryId: categoryId || null,
+    query: searchKey(query) || null,
     sku: sku || null,
     productIds,
     erpCustomerId: text(data?.erpCustomerId) || null,
@@ -420,6 +431,9 @@ export const resolveSiteCpaCatalog = async ({
       };
     })
     .filter((product) => filters.active === null || product.active === filters.active)
+    .filter((product) => !filters.query || [
+      product.sku, product.code, product.name, product.description, product.categoryName, product.brand,
+    ].some((value) => searchKey(value).includes(filters.query)))
     .sort((left, right) => (
       timestamp({ updated_date: right.updatedAt }) - timestamp({ updated_date: left.updatedAt })
       || text(left.erpProductId).localeCompare(text(right.erpProductId))
