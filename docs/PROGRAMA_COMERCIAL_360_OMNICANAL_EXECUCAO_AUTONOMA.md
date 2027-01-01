@@ -1404,3 +1404,35 @@ uma estrutura. Preservar links existentes, histórico e efeitos de faturamento.
 Registrar cada entrega com PR, versão, teste e pendências. O ERP ZUCCARO -
 HD Externo aplica o pacote em `D:\ERP-Zuccaro-Homologacao-Local`.
 A publicação na VPS final aguarda o OK do proprietário.
+
+### Primeira entrega — inventário e conferência por empresa
+
+A entrada oficial é **Administração do Sistema → Integrações**. O endereço legado
+de Integrações usa o mesmo componente e preserva o acesso granular. A lista
+abaixo reúne as abas e os fluxos existentes. A situação de conexão precisa ser
+conferida na empresa selecionada.
+
+| Canal | Entrada ou fluxo existente | Evidência de homologação por empresa |
+| --- | --- | --- |
+| WhatsApp Business | WhatsApp e Status | Conta e número de teste autorizados. Mensagem para destinatário de teste e confirmação registrada no atendimento. |
+| Marketplaces | Marketplaces e Status | Conta de homologação, canal ativo e vínculo de SKU. Importar pedido, repetir o evento e confirmar o mesmo pedido e a mesma reserva. |
+| Governo / NF-e | NF-e e Status | Ambiente fiscal de homologação e certificado da empresa. Consultar status e registrar retorno sem emitir em produção. |
+| Bancos / pagamentos | Boletos/PIX, Financeiro e Status | Conta de teste por empresa. Conferir cobrança, retorno, baixa única e conciliação. |
+| Transportadoras e mapas | Transportadoras e Maps | Cotação e rota de teste com endereço permitido. Conferir retorno no fluxo de expedição. |
+| Site CPA | Gateway do ERP e [repositório do site](https://github.com/viniciuszuccaro-creator/cpa-ferro-e-a-o) | URL do gateway da homologação, credenciais de serviço e empresa autorizada. Validar catálogo e pedido no site real. A prova externa exige configurar os dois lados. |
+| GoTo Connect | Atendimento e cadastro do cliente são os pontos de reutilização | Confirmar a conta GoTo e o contrato disponível de eventos de chamada. Registrar teste de associação ao cliente antes de declarar conexão operacional. |
+| API, MCP e parceiros | APIs já existentes e Gestão de Acessos | Inventariar rotas, escopos e credenciais por operação. Validar consultas autorizadas e rejeição entre empresas antes de liberar uma ferramenta a parceiros. |
+
+**Repasse ao ERP ZUCCARO - HD Externo.** Na versão instalada em
+`D:\ERP-Zuccaro-Homologacao-Local`, abrir Integrações com duas sessões reais de
+empresas distintas. Para cada linha aplicável, registrar SHA servido, empresa,
+canal, ambiente do provedor, perfil, operação, resultado, horário e
+identificador de correlação. Registrar o requisito exato quando a configuração
+estiver pendente. Usar identificadores de teste no recibo e manter credenciais
+fora do relatório. O ensaio combinado do mesmo SKU só pode ser aceito depois
+dos retornos externos do site e do marketplace.
+
+No ensaio da base `97535d996`, passaram 85 testes focados de navegação de
+Integrações, gateway do site CPA, catálogo, pedidos, pagamentos e contratos de
+marketplace. O ensaio usou dados sintéticos, sem contas externas conectadas.
+O CI geral da homologação e o recibo do Windows condicionam o pacote aplicável.
