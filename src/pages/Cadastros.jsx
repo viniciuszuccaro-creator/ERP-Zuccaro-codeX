@@ -45,14 +45,6 @@ export default function Cadastros() {
   const cadastroSelecionado = Boolean(entidadeSelecionada);
   const { isAdmin, hasPermission } = usePermissions();
   const podeVerCadastros = isAdmin?.() || hasPermission("Cadastros", null, "visualizar") || hasPermission("Cadastros", null, "ver") || hasPermission("Cadastros", "Cadastros Gerais", "visualizar") || hasPermission("Cadastros", "Cadastros Gerais", "ver");
-  const {
-    counts: allCounts,
-    totals,
-    isLoading: countsLoading,
-    countsUnavailable,
-    countsPartial,
-    missing: countsMissing,
-  } = useCadastrosAllCounts(podeVerCadastros && abaGerenciamento === "cadastros" ? acordeonAberto : [], entidadeSelecionada);
   const { empresaAtual, grupoAtual, contexto, isLoading: loadingContexto = false, createInContext, contextoValido: contextoInformado } = useContextoVisual();
   const contextoAtivo = typeof contextoInformado === "boolean"
     ? contextoInformado
@@ -80,6 +72,18 @@ export default function Cadastros() {
     )
   );
   const contextoCarregando = Boolean(loadingContexto || httpSessionSwitching);
+  const podeConsultarContagens = podeVerCadastros && contextoAtivo && !contextoCarregando && abaGerenciamento === "cadastros";
+  const {
+    counts: allCounts,
+    totals,
+    isLoading: countsLoading,
+    countsUnavailable,
+    countsPartial,
+    missing: countsMissing,
+  } = useCadastrosAllCounts(
+    podeConsultarContagens ? acordeonAberto : [],
+    podeConsultarContagens ? entidadeSelecionada : undefined
+  );
   const escopoLabel = contextoCarregando
     ? "Carregando contexto…"
     : contexto === "grupo"

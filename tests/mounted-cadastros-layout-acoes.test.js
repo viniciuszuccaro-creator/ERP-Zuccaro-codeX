@@ -347,7 +347,7 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
     assert.equal(res.keyboardAndSearch.hadEmptySearch, true);
     assert.equal(res.keyboardAndSearch.clearedByEscape, true);
     assert.equal(res.keyboardAndSearch.expandedByKeyboard, true);
-    assert.deepEqual(res.keyboardAndSearch.callsAfterExpandBlock, []);
+    assert.deepEqual([...new Set(res.keyboardAndSearch.callsAfterExpandBlock)], ["COUNTS:bloco1"]);
 
     // 3) AcoesRapidasGlobal abre sem consultar Cliente e sem criar pedido fora da Central 360
     assert.equal(res.acoesRapidas.menuOpened, true);

@@ -620,21 +620,23 @@ export function ChatbotIntentsSimulator() {
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
   return (
-    <div className="w-full h-full" data-permission="CRM.Atendimento.visualizar">
-      <ChatbotAtendimentoContent
-        key={JSON.stringify([groupId, empresaId])}
-        groupId={groupId}
-        empresaId={empresaId}
-        createInContext={createInContext}
-        filterInContext={filterInContext}
-      />
-    </div>
+    <ProtectedSection module="CRM" section="Atendimento" action="visualizar">
+      <div className="w-full h-full" data-permission="CRM.Atendimento.visualizar">
+        <ChatbotAtendimentoContent
+          key={JSON.stringify([groupId, empresaId])}
+          groupId={groupId}
+          empresaId={empresaId}
+          createInContext={createInContext}
+          filterInContext={filterInContext}
+        />
+      </div>
+    </ProtectedSection>
   );
 }
 
 export default function ChatbotAtendimento(props) {
   return (
-    <React.Suspense fallback={<div className="p-6 text-sm text-slate-500">Carregando Hub de Atendimento…</div>}>
+    <React.Suspense fallback={<div role="status" className="p-6 text-sm text-slate-500">Carregando Hub de Atendimento…</div>}>
       <HubAtendimento {...props} initialTab="bot-intents" />
     </React.Suspense>
   );

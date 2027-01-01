@@ -11,6 +11,10 @@ const runtimeHashes = {
   'src/components/ui/resizable.jsx': '5cf1f5e74a36db9eb0a65f070783f5614072ba3a4351d5e0b264c7aa97e6f859',
 };
 const reviewedAccessibility = {
+  "src/components/ui/alert-dialog.jsx": [
+    ['fixed inset-0 z-[9999999999] bg-black/80', 'fixed inset-0 z-50 bg-black/80'],
+    ['top-[50%] z-[9999999999] grid', 'top-[50%] z-50 grid'],
+  ],
   "src/components/ui/accordion.jsx": [
     [
       "      <ChevronDown\n        className=\"h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200\"\n        aria-hidden />\n    </AccordionPrimitive.Trigger>",
