@@ -15,6 +15,8 @@ import { createPageUrl } from "@/utils";
 import { displayScalar } from "@/lib/utils";
 import ChatbotWidget from "@/components/chatbot/ChatbotWidget";
 import OrcamentoAutomaticoIA from "@/components/site/OrcamentoAutomaticoIA";
+import usePermissions from "@/components/lib/usePermissions";
+import ProtectedSection from "@/components/security/ProtectedSection";
 import {
   assertSiteCheckout,
   buildSiteLeadPayload,
@@ -30,7 +32,18 @@ import {
 
 export default function OrcamentoSite() {
   const queryClient = useQueryClient();
+  const { hasPermission, isLoading: loadingPermissions } = usePermissions();
   const { empresaAtual, grupoAtual, filterInContext, createInContext } = useContextoVisual();
+  const canView = !loadingPermissions && (
+    hasPermission("Comercial", "orcamento", "visualizar")
+    || hasPermission("Comercial", "pedido", "visualizar")
+    || hasPermission("Comercial", null, "visualizar")
+  );
+  const canCreate = !loadingPermissions && (
+    hasPermission("Comercial", "orcamento", "criar")
+    || hasPermission("Comercial", "pedido", "criar")
+    || hasPermission("Comercial", null, "criar")
+  );
 
   const [busca, setBusca] = React.useState("");
   const [tabelaId, setTabelaId] = React.useState("auto");
@@ -41,7 +54,7 @@ export default function OrcamentoSite() {
   const { data: tabelas = [] } = useQuery({
     queryKey: ["tabelas", empresaAtual?.id],
     queryFn: async () => filterInContext("TabelaPreco", {}, undefined, 50),
-    enabled: !!empresaAtual?.id,
+    enabled: !!empresaAtual?.id && canView,
     staleTime: 60000,
   });
 
@@ -54,7 +67,7 @@ export default function OrcamentoSite() {
       if (!tid) return [];
       return await filterInContext("TabelaPrecoItem", { tabela_preco_id: tid }, undefined, 2000);
     },
-    enabled: !!empresaAtual?.id && (tabelaId === "auto" ? tabelas?.length > 0 : !!tabelaId),
+    enabled: !!empresaAtual?.id && canView && (tabelaId === "auto" ? tabelas?.length > 0 : !!tabelaId),
     staleTime: 60000,
   });
 
@@ -75,7 +88,7 @@ export default function OrcamentoSite() {
       ]);
       return { produtos, catalogos };
     },
-    enabled: !!empresaAtual?.id,
+    enabled: !!empresaAtual?.id && canView,
     staleTime: 30000,
   });
 
@@ -85,7 +98,7 @@ export default function OrcamentoSite() {
       const cfgs = await filterInContext("ConfiguracaoGatewayPagamento", { ativo: true }, undefined, 1);
       return cfgs?.[0] || null;
     },
-    enabled: !!empresaAtual?.id,
+    enabled: !!empresaAtual?.id && canView,
     staleTime: 120000,
   });
 
@@ -133,6 +146,9 @@ export default function OrcamentoSite() {
 
   const checkoutMutation = useMutation({
     mutationFn: async () => {
+      if (!canCreate) {
+        throw new Error("Sem permissão para criar orçamento ou pedido pelo site.");
+      }
       assertSiteCheckout({
         empresaId: empresaAtual?.id,
         itens: cartItems,
@@ -279,7 +295,8 @@ export default function OrcamentoSite() {
   });
 
   return (
-    <div className="w-full h-full min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 lg:p-6">
+    <ProtectedSection module="Comercial" action="visualizar">
+    <div className="w-full h-full min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 lg:p-6" data-permission="Comercial.orcamento.visualizar">
       <div className="max-w-7xl mx-auto space-y-4">
         <header className="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
           <div>
@@ -429,7 +446,12 @@ export default function OrcamentoSite() {
                 <div className="w-full flex items-center gap-2 text-xs text-slate-600">
                   <ShieldCheck className="w-4 h-4"/> Antifraude básico ativo • <Truck className="w-4 h-4"/> Frete a combinar
                 </div>
-                <Button disabled={!cartItems.length || checkoutMutation.isPending} onClick={() => checkoutMutation.mutate()} className="w-full bg-emerald-600 hover:bg-emerald-700">
+                <Button
+                  disabled={!canCreate || !cartItems.length || checkoutMutation.isPending}
+                  data-permission="Comercial.orcamento.criar"
+                  onClick={() => checkoutMutation.mutate()}
+                  className="w-full bg-emerald-600 hover:bg-emerald-700"
+                >
                   <CreditCard className="w-4 h-4 mr-2"/> Finalizar Checkout
                 </Button>
                 {!cfgGateway && (
@@ -462,5 +484,6 @@ export default function OrcamentoSite() {
         <ChatbotWidget canal="Site" exibirBotaoFlutuante />
       </div>
     </div>
+    </ProtectedSection>
   );
 }

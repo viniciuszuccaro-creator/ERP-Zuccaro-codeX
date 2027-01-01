@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
+import usePermissions from "@/components/lib/usePermissions";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
+import ProtectedSection from "@/components/security/ProtectedSection";
 import {
   Factory,
   Clock,
@@ -20,9 +24,10 @@ import {
   Send,
   Package,
   User,
-  TrendingUp,
   QrCode
 } from "lucide-react";
+
+const STATUS_ATIVOS_OP = new Set(['Liberada', 'Em Corte', 'Em Dobra', 'Em Armação', 'Aguardando Matéria-Prima']);
 
 /**
  * Tela Mobile/Tablet para Apontamento de Produção
@@ -31,38 +36,61 @@ import {
 export default function ProducaoMobile() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useUser();
+  const { hasPermission, isAdmin, isLoading: loadingPermissions } = usePermissions();
+  const { filtrarPorContexto, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
 
-  const [user, setUser] = useState(null);
+  const canViewProducao = !loadingPermissions && (
+    isAdmin() ||
+    hasPermission('Produção', null, 'visualizar') ||
+    hasPermission('Produção', null, 'ver') ||
+    hasPermission('Producao', null, 'visualizar') ||
+    hasPermission('Producao', null, 'ver')
+  );
+  const canApontarProducao = !loadingPermissions && (
+    isAdmin() ||
+    hasPermission('Produção', 'Apontamento', 'editar') ||
+    hasPermission('Produção', 'Apontamento', 'criar') ||
+    hasPermission('Produção', 'Ordens Produção', 'editar') ||
+    hasPermission('Producao', 'Apontamento', 'editar') ||
+    hasPermission('Producao', 'OrdemProducao', 'editar')
+  );
+  const canExpedirProducao = !loadingPermissions && (
+    isAdmin() ||
+    hasPermission('Produção', 'Ordens Produção', 'editar') ||
+    hasPermission('Producao', 'OrdemProducao', 'editar') ||
+    hasPermission('Expedição', null, 'criar') ||
+    hasPermission('Expedicao', null, 'criar')
+  );
+
   const [opSelecionada, setOpSelecionada] = useState(null);
   const [itemSelecionado, setItemSelecionado] = useState(null);
-  const [apontamentoAberto, setApontamentoAberto] = useState(false); // NOVO: Estado para controlar se o formulário de apontamento está aberto
 
   const [apontamento, setApontamento] = useState({
     setor: "Em Corte",
     quantidade_produzida: 0,
     peso_produzido_kg: 0,
     tempo_minutos: 0,
-    observacoes: ""
+    observacoes: "",
+    foto_nome: "",
+    foto_url: ""
   });
 
-  useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => {});
-  }, []);
-
   const { data: ops = [], isLoading } = useQuery({
-    queryKey: ['ops-mobile', user?.empresa_atual_id],
+    queryKey: ['ops-mobile', groupId, empresaId, scopeType, user?.id],
     queryFn: async () => {
-      const todas = await base44.entities.OrdemProducao.list('-created_date');
-      return todas.filter(op => 
-        op.empresa_id === user?.empresa_atual_id &&
-        ['Liberada', 'Em Corte', 'Em Dobra', 'Em Armação', 'Aguardando Matéria-Prima'].includes(op.status)
-      );
+      const todas = await filtrarPorContexto('OrdemProducao', {}, '-created_date', 100);
+      return (todas || []).filter(op => STATUS_ATIVOS_OP.has(op.status));
     },
-    enabled: !!user?.empresa_atual_id,
+    enabled: canViewProducao && contextoValido && !loadingPermissions && !carregandoContexto,
   });
 
   const apontarMutation = useMutation({
     mutationFn: async (/** @type {typeof apontamento} */ dados) => {
+      if (!canApontarProducao) {
+        throw new Error('Sem permissão para registrar apontamento de produção.');
+      }
       const novoApontamento = {
         data_hora: new Date().toISOString(),
         operador: user?.full_name || "Operador",
@@ -73,6 +101,8 @@ export default function ProducaoMobile() {
         peso_produzido_kg: dados.peso_produzido_kg,
         tempo_minutos: dados.tempo_minutos,
         observacoes: dados.observacoes,
+        ...(dados.foto_nome ? { foto_nome: dados.foto_nome } : {}),
+        ...(dados.foto_url ? { foto_url: dados.foto_url } : {}),
         tipo: "Andamento"
       };
 
@@ -105,9 +135,6 @@ export default function ProducaoMobile() {
         data_inicio_real: opSelecionada.data_inicio_real || new Date().toISOString()
       });
 
-      // Baixa de estoque (se configurado)
-      // TODO: implementar quando configuração estiver ativa
-
       return { sucesso: true };
     },
     onSuccess: () => {
@@ -118,23 +145,38 @@ export default function ProducaoMobile() {
         quantidade_produzida: 0,
         peso_produzido_kg: 0,
         tempo_minutos: 0,
-        observacoes: ""
+        observacoes: "",
+        foto_nome: "",
+        foto_url: ""
       });
       toast({
         title: "✅ Apontamento registrado!",
         description: "Produção atualizada com sucesso"
       });
     },
+    onError: (err) => {
+      toast({
+        title: "Erro ao registrar apontamento",
+        description: err?.message || "Não foi possível salvar o apontamento.",
+        variant: "destructive"
+      });
+    },
   });
 
   const finalizarEEnviarMutation = useMutation({
     mutationFn: async (/** @type {string} */ opId) => {
+      if (!canExpedirProducao) {
+        throw new Error('Sem permissão para finalizar e expedir OP.');
+      }
       const op = ops.find(o => o.id === opId);
+      if (!op) {
+        throw new Error('Ordem de produção não encontrada no contexto atual.');
+      }
 
       // Criar entrega
       const novaEntrega = await base44.entities.Entrega.create({
-        group_id: op.group_id,
-        empresa_id: op.empresa_id,
+        group_id: op.group_id || groupId,
+        empresa_id: op.empresa_id || empresaId,
         pedido_id: op.pedido_id,
         numero_pedido: op.numero_pedido,
         op_id: op.id,
@@ -168,11 +210,26 @@ export default function ProducaoMobile() {
         description: "OP finalizada com sucesso"
       });
     },
+    onError: (err) => {
+      toast({
+        title: "Erro ao finalizar OP",
+        description: err?.message || "Não foi possível enviar para expedição.",
+        variant: "destructive"
+      });
+    },
   });
 
   const handleSubmitApontamento = (e) => {
     e.preventDefault();
-    
+    if (!canApontarProducao) {
+      toast({
+        title: "Acesso negado",
+        description: "Seu perfil não possui permissão para apontar produção.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     if (!apontamento.quantidade_produzida || apontamento.quantidade_produzida <= 0) {
       toast({
         title: "⚠️ Informe a quantidade",
@@ -194,6 +251,7 @@ export default function ProducaoMobile() {
     });
   };
 
+  const renderConteudo = () => {
   // TELA: Lista de OPs
   if (!opSelecionada) {
     return (
@@ -368,7 +426,14 @@ export default function ProducaoMobile() {
                     ? 'bg-green-50 border-2 border-green-300' 
                     : 'bg-white/95 hover:bg-white cursor-pointer'
                 } transition-all`}
-                onClick={() => !item.apontado && setItemSelecionado(item)}
+                onClick={() => {
+                  if (item.apontado) return;
+                  if (!canApontarProducao) {
+                    toast({ title: "Acesso negado", description: "Sem permissão para apontar produção.", variant: "destructive" });
+                    return;
+                  }
+                  setItemSelecionado(item);
+                }}
               >
                 <CardContent className="p-5">
                   <div className="flex justify-between items-start mb-2">
@@ -404,7 +469,8 @@ export default function ProducaoMobile() {
             <Button
               className="w-full h-16 bg-green-600 hover:bg-green-700 text-lg"
               onClick={() => finalizarEEnviarMutation.mutate(opSelecionada.id)}
-              disabled={finalizarEEnviarMutation.isPending}
+              disabled={!canExpedirProducao || finalizarEEnviarMutation.isPending}
+              data-permission="Produção.OrdemProducao.editar"
             >
               <Send className="w-6 h-6 mr-3" />
               {finalizarEEnviarMutation.isPending ? 'Enviando...' : 'Finalizar e Enviar p/ Expedição'}
@@ -467,7 +533,7 @@ export default function ProducaoMobile() {
                 <Input id="producaomobile-quantidade-produzida"
                   type="number" inputMode="numeric"
                   value={apontamento.quantidade_produzida}
-                  onChange={(e) => setApontamento({ ...apontamento, quantidade_produzida: parseInt(e.target.value) })}
+                  onChange={(e) => setApontamento({ ...apontamento, quantidade_produzida: parseInt(e.target.value, 10) || 0 })}
                   className="h-14 text-2xl font-bold text-center"
                   placeholder="0"
                   required
@@ -483,7 +549,7 @@ export default function ProducaoMobile() {
                   type="number" inputMode="decimal"
                   step="0.1"
                   value={apontamento.peso_produzido_kg}
-                  onChange={(e) => setApontamento({ ...apontamento, peso_produzido_kg: parseFloat(e.target.value) })}
+                  onChange={(e) => setApontamento({ ...apontamento, peso_produzido_kg: parseFloat(e.target.value) || 0 })}
                   className="h-14 text-2xl font-bold text-center"
                   placeholder="0.0"
                 />
@@ -497,7 +563,7 @@ export default function ProducaoMobile() {
                 <Input id="producaomobile-tempo-gasto-minutos"
                   type="number" inputMode="numeric"
                   value={apontamento.tempo_minutos}
-                  onChange={(e) => setApontamento({ ...apontamento, tempo_minutos: parseInt(e.target.value) })}
+                  onChange={(e) => setApontamento({ ...apontamento, tempo_minutos: parseInt(e.target.value, 10) || 0 })}
                   className="h-14 text-xl text-center"
                   placeholder="0"
                 />
@@ -514,15 +580,56 @@ export default function ProducaoMobile() {
                 />
               </div>
 
-              {/* Foto (preparado) */}
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <Button type="button" variant="outline" className="w-full h-12" disabled>
+              {/* Foto do apontamento */}
+              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg space-y-2">
+                <input
+                  id="producaomobile-foto-input"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      setApontamento((prev) => ({
+                        ...prev,
+                        foto_nome: file.name,
+                        foto_url: typeof reader.result === 'string' ? reader.result : '',
+                      }));
+                    };
+                    reader.readAsDataURL(file);
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full h-12 bg-white"
+                  onClick={() => document.getElementById('producaomobile-foto-input')?.click()}
+                >
                   <Camera className="w-5 h-5 mr-2" />
-                  Tirar Foto (em breve)
+                  {apontamento?.foto_nome ? 'Trocar Foto' : 'Tirar / Anexar Foto'}
                 </Button>
-                <p className="text-xs text-blue-700 text-center mt-2">
-                  Função de foto em desenvolvimento
-                </p>
+                {apontamento?.foto_url ? (
+                  <div className="flex items-center justify-between gap-2 rounded bg-white p-2 border border-blue-100">
+                    <span className="text-xs text-slate-700 truncate">{apontamento.foto_nome || 'Foto anexada'}</span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 text-xs text-red-600"
+                      onClick={() => setApontamento((prev) => ({ ...prev, foto_nome: '', foto_url: '' }))}
+                    >
+                      Remover
+                    </Button>
+                  </div>
+                ) : (
+                  <p className="text-xs text-blue-700 text-center">
+                    Anexe uma foto do apontamento (até 5 MB)
+                  </p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -540,7 +647,8 @@ export default function ProducaoMobile() {
             <Button
               type="submit"
               className="flex-1 h-14 bg-green-600 hover:bg-green-700 text-lg"
-              disabled={apontarMutation.isPending}
+              disabled={!canApontarProducao || apontarMutation.isPending}
+              data-permission="Produção.Apontamento.editar"
             >
               {apontarMutation.isPending ? 'Salvando...' : 'Registrar'}
             </Button>
@@ -562,5 +670,12 @@ export default function ProducaoMobile() {
         </Card>
       </div>
     </div>
+  );
+  };
+
+  return (
+    <ProtectedSection module="Produção" action="visualizar">
+      {renderConteudo()}
+    </ProtectedSection>
   );
 }

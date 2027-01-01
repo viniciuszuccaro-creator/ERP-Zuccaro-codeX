@@ -40,14 +40,21 @@ const ColaboradoresWindow = () => (
 );
 
 export default function RH() {
-  const { hasPermission, isLoading: loadingPermissions } = usePermissions();
-  const canSeeRH = hasPermission('RH', null, 'ver');
-  const { filterInContext, getFiltroContexto, empresaAtual } = useContextoVisual();
+  const { hasPermission, isAdmin, isLoading: loadingPermissions } = usePermissions();
+  const { filterInContext, getFiltroContexto, empresaAtual, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
   const { openWindow } = useWindow();
   const { user } = useUser();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextKey = JSON.stringify([groupId, empresaId, scopeType, user?.id]);
+  const canSeeRH = !loadingPermissions && (
+    isAdmin() ||
+    hasPermission('RH', null, 'visualizar') ||
+    hasPermission('RH', null, 'ver')
+  );
+  const queryEnabled = canSeeRH && contextoValido && !carregandoContexto;
 
   const { data: colaboradores = [] } = useQuery({
-    queryKey: ['colaboradores', empresaAtual?.id],
+    queryKey: ['colaboradores', contextKey],
     queryFn: async () => {
       try {
         return await filterInContext('Colaborador', {}, '-created_date', 100, 'empresa_alocada_id');
@@ -58,11 +65,11 @@ export default function RH() {
     },
     staleTime: 30000,
     retry: 2,
-    enabled: canSeeRH
+    enabled: queryEnabled
   });
 
   const { data: totalColaboradores = 0 } = useQuery({
-    queryKey: ['colaboradores-count-rh', empresaAtual?.id],
+    queryKey: ['colaboradores-count-rh', contextKey],
     queryFn: async () => {
       try {
         const response = await base44.functions.invoke('countEntities', {
@@ -76,12 +83,12 @@ export default function RH() {
     },
     staleTime: 60000,
     retry: 1,
-    enabled: canSeeRH
+    enabled: queryEnabled
   });
 
   // Contagem confiável de colaboradores ATIVOS (não limitada a 100 registros)
   const { data: colaboradoresAtivosCount = null } = useQuery({
-    queryKey: ['colaboradores-ativos-count-rh', empresaAtual?.id],
+    queryKey: ['colaboradores-ativos-count-rh', contextKey],
     queryFn: async () => {
       try {
         const filtroBase = getFiltroContexto('empresa_alocada_id', true);
@@ -97,11 +104,11 @@ export default function RH() {
     },
     staleTime: 60000,
     retry: 1,
-    enabled: canSeeRH
+    enabled: queryEnabled
   });
 
   const { data: pontos = [] } = useQuery({
-    queryKey: ['pontos', empresaAtual?.id],
+    queryKey: ['pontos', contextKey],
     queryFn: async () => {
         try {
           return await filterInContext('Ponto', {}, '-data', 100);
@@ -112,11 +119,11 @@ export default function RH() {
       },
       staleTime: 30000,
       retry: 1,
-    enabled: canSeeRH
+    enabled: queryEnabled
     });
 
   const { data: ferias = [] } = useQuery({
-    queryKey: ['ferias', empresaAtual?.id],
+    queryKey: ['ferias', contextKey],
     queryFn: async () => {
         try {
           return await filterInContext('Ferias', {}, '-created_date', 50);
@@ -127,7 +134,7 @@ export default function RH() {
       },
       staleTime: 30000,
       retry: 1,
-    enabled: canSeeRH
+    enabled: queryEnabled
     });
 
   // Dados já vêm filtrados do servidor
