@@ -318,11 +318,11 @@ export default function DetalhesEntregaView({
           comprovante: {
             nome_recebedor: nomeRecebedor,
             documento_recebedor: documentoRecebedor,
-            foto_comprovante: dadosAssinatura.assinatura_base64,
+            ...(dadosAssinatura.foto_url ? { foto_comprovante: dadosAssinatura.foto_url } : {}),
             assinatura_digital: dadosAssinatura.assinatura_base64,
             data_hora_recebimento: dadosAssinatura.data_hora_assinatura,
-            latitude_entrega: dadosAssinatura.latitude || null,
-            longitude_entrega: dadosAssinatura.longitude || null,
+            latitude_entrega: dadosAssinatura.latitude ?? null,
+            longitude_entrega: dadosAssinatura.longitude ?? null,
           },
           idempotency_key: `assinatura:${entrega.id}:${dadosAssinatura.data_hora_assinatura || Date.now()}`,
         });

@@ -67,6 +67,9 @@ const reviewedPresentationHunks = {
     ],
   ],
   'src/components/expedicao/DetalhesEntregaView.jsx': [
+    ["            ...(dadosAssinatura.foto_url ? { foto_comprovante: dadosAssinatura.foto_url } : {}),","            foto_comprovante: dadosAssinatura.assinatura_base64,"],
+    ["            latitude_entrega: dadosAssinatura.latitude ?? null,","            latitude_entrega: dadosAssinatura.latitude || null,"],
+    ["            longitude_entrega: dadosAssinatura.longitude ?? null,","            longitude_entrega: dadosAssinatura.longitude || null,"],
     ['Seu perfil não tem permissão para alterar entregas.', 'Seu perfil nao tem permissao para alterar entregas.'],
     ['>Observações</Label>', '>Observacoes</Label>'],
     [' role="status" aria-live="polite">Nenhum histórico disponível</p>', '>Nenhum historico disponivel</p>'],
