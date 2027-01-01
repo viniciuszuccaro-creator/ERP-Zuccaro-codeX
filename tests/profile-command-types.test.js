@@ -257,3 +257,19 @@ test('Gestão de Acessos validates all panel lists before rendering and guards d
  assert.equal(await read('Empresa', 'nome_fantasia'), records);
  assert.deepEqual(await createReader(true, async () => [])('User', 'full_name'), []);
 });
+
+test('edição de acesso exige confirmação do usuário antes de auditar sucesso', async () => {
+  const source = fs.readFileSync('src/components/sistema/GestaoUsuariosAvancada.jsx', 'utf8');
+  const start = source.indexOf("      const result = await updateInContext('User'");
+  const end = source.indexOf('      return result;', start) + '      return result;'.length;
+  assert.ok(start >= 0 && end > start);
+  const confirm = new Function('updateInContext', 'usuario', 'payload', 'auditarAlteracaoUsuario', 'auditSnapshot', 'antes',
+    'return (async () => {' + source.slice(start, end) + '})();');
+  let audits = 0;
+  const run = (result) => confirm(async () => result, { id: 'user-a' }, {}, async () => { audits++; }, x => x, {});
+  await assert.rejects(run(null), /não confirmou/);
+  await assert.rejects(run({ id: 'user-b' }), /não confirmou/);
+  assert.equal(audits, 0);
+  assert.deepEqual(await run({ id: 'user-a' }), { id: 'user-a' });
+  assert.equal(audits, 1);
+});

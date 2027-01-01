@@ -66,6 +66,7 @@ export default function GestaoUsuariosAvancada({
   const controlesDesabilitados = !contextoValido || !canEdit;
   const empresasNoEscopo = contexto === "grupo" ? empresas : empresas.filter((empresa) => empresa.id === empresaId);
   const revisaoEdicao = React.useRef(0);
+  const salvamentoPendente = React.useRef(false);
   React.useLayoutEffect(() => () => { revisaoEdicao.current += 1; }, [origem, contextoValido, canEdit]);
   /** @param {ResolveEmpresasOptions} options */
   const resolveEmpresasVinculadas = ({ escopoAcesso, empresasSelecionadas, empresasPermitidas, acessoEmpresas }) => {
@@ -234,6 +235,9 @@ export default function GestaoUsuariosAvancada({
         ...stampUsuarioPiloto({}, /** @type {{ piloto?: boolean }} */ ({ piloto: data.usuario_piloto === true, papel: data.papel_piloto })),
       };
       const result = await updateInContext('User', usuario.id, payload);
+      if (result?.id !== usuario.id) {
+        throw new Error("O servidor não confirmou a atualização deste usuário.");
+      }
       await auditarAlteracaoUsuario({ antes, depois: auditSnapshot({ ...usuario, ...payload }) });
       return result;
     },
@@ -245,6 +249,7 @@ export default function GestaoUsuariosAvancada({
       if (onSuccess) onSuccess();
       if (onClose) onClose();
     },
+    onSettled: () => { salvamentoPendente.current = false; },
     onError: (error, _variables, revisao) => {
       if (revisao !== revisaoEdicao.current) return;
       toast.error("Erro ao atualizar: " + error.message);
@@ -302,6 +307,7 @@ export default function GestaoUsuariosAvancada({
   /** @param {import('react').FormEvent<HTMLFormElement>} e */
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (salvamentoPendente.current) return;
     if (!contextoValido) {
       toast.error("Selecione um grupo ou uma empresa vinculada ao grupo antes de alterar acesso de usuario.");
       void auditarBloqueioUsuario({
@@ -318,6 +324,7 @@ export default function GestaoUsuariosAvancada({
       });
       return;
     }
+    salvamentoPendente.current = true;
     atualizarUsuarioMutation.mutate(formData);
   };
 
