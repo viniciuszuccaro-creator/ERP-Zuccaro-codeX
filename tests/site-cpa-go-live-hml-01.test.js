@@ -49,6 +49,8 @@ import {
   createHmlHarness,
 } from './helpers/siteCpaHmlHarness.js';
 
+import { buildErpPedidoFromExterno } from '../src/components/lib/marketplacePedidoPolicy.js';
+
 const DECISION = Object.freeze({
   erpPrepared: 'ERP_HML_PREPARED_FOR_EXTERNAL_E2E',
   externalE2e: 'BLOCKED_CONFIGURATION',
@@ -202,6 +204,32 @@ test('catalogo lista produto ativo e nao expoe custo/observacao interna', async 
   const blob = JSON.stringify(catalog.response);
   assert.equal(blob.includes('custo_medio'), false);
   assert.equal(blob.includes('interno-hml-nao-expor'), false);
+});
+
+test('Site CPA e importação de marketplace resolvem o mesmo SKU no catálogo ERP', async () => {
+  const harness = createHmlHarness();
+  const catalog = await harness.route({
+    operation: SITE_CPA_CATALOG_LIST_OPERATION,
+    data: {
+      externalUserId: HML_IDS.externalUserBuyer,
+      erpCustomerId: HML_IDS.customerA,
+      page: 1,
+      pageSize: 20,
+    },
+  });
+  assert.equal(catalog.response.ok, true);
+  const item = catalog.response.data.items.find(({ erpProductId }) => erpProductId === HML_IDS.productActive);
+  assert.ok(item?.sku);
+
+  const products = createSiteCpaHmlDataset().records.Produto;
+  const marketplaceOrder = buildErpPedidoFromExterno({
+    origem: 'Mercado Livre',
+    id_externo: 'hml-marketplace-sku',
+    itens: [{ sku_externo: item.sku, quantidade: 1, preco_unitario: item.price }],
+  }, { produtos: products });
+
+  assert.equal(marketplaceOrder.itens_revenda[0].produto_id, item.erpProductId);
+  assert.equal(marketplaceOrder.origem_externa_id, 'hml-marketplace-sku');
 });
 
 test('pedido create + idempotencia; mass assignment de preco/role e ignorado ou bloqueado', async () => {
