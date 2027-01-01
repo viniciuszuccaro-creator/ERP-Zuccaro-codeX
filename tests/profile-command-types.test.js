@@ -11,7 +11,7 @@ const utils='src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 const central='src/components/sistema/CentralPerfisAcesso.jsx';
 for(const [file,hash] of [
   [utils,'bb920d90f7d2c67916ee89fd35b20f6f1b0f0cb9ffaa2ffecb8bc55c2229520e'],
-  [central,'332cdf55dc767424af33ce019a5cf8ac80e36f4a1282ccbdbbd3dfaf8fdf5721'],
+  [central,'5d4b58ad7d397c3aed158594a95c75528f21680c65b881bdabf5753b54049fa8'],
 ])test(`${file}: executable runtime matches the reviewed revision`,()=>{
   const emitted=ts.transpileModule(producerPresentationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
@@ -76,6 +76,7 @@ function deps(overrides={}){
   return {writes,audits,bindings:{perfilAberto:null,contexto:'empresa',contextoValido:true,podeCriarPerfil:true,podeEditarPerfil:true,
     grupoAtivoId:'synthetic-group',empresaAtivaId:'synthetic-a',empresasGrupoIds:['synthetic-a'],
     buildPerfilSaveBlock,buildPerfilRbacPayload,countPermissoesTotal,
+    perfis:[{id:'synthetic-profile'}],perfilGravavelNoContexto:perfil=>!!perfil,
     auditarPerfil:async p=>audits.push(p),createInContext:async(...args)=>{writes.push(['create',...args]);return {id:'synthetic-profile'};},
     updateInContext:async(...args)=>{writes.push(['update',...args]);return {id:'synthetic-profile'};},...overrides}};
 }
@@ -294,7 +295,7 @@ test('profile deletion checks current panel records and suppresses stale feedbac
  const revision = { current: 0 };
  const build = new Function('useMutation','buildPerfilDeleteBlock','contexto','contextoValido',
   'podeExcluirPerfil','auditarPerfil','perfis','usuarios','deleteInContext','queryClient','scopeKey','toast',
-  'revisaoExclusao','exclusaoPendente','perfilExclusivelNoContexto', source.slice(start,end) + '\nreturn excluirPerfilMutation;');
+  'revisaoExclusao','exclusaoPendente','perfilGravavelNoContexto', source.slice(start,end) + '\nreturn excluirPerfilMutation;');
  const command = (usuarios) => build(x => x, () => null, 'empresa', true, true,
   async () => events.push('audit'), [{ id: 'p' }], usuarios, async () => events.push('delete'),
   { invalidateQueries: ({ queryKey }) => events.push(queryKey) }, 'a',
@@ -309,4 +310,14 @@ test('profile deletion checks current panel records and suppresses stale feedbac
  operation.onSuccess(undefined, 'p', origin);
  operation.onError(new Error('stale'), 'p', origin);
  assert.deepEqual(events, ['delete', 'audit', ['perfis-acesso', 'a']]);
+});
+
+test('profile editor rejects a visible profile outside the writable scope before calling storage', async () => {
+ const { bindings, writes, audits } = deps({
+  perfilAberto: { id: 'synthetic-profile' },
+  perfilGravavelNoContexto: () => false,
+ });
+ await assert.rejects(bind(bindings)({ nome_perfil: 'Synthetic' }), /neste contexto/);
+ assert.deepEqual(writes, []);
+ assert.deepEqual(audits, []);
 });

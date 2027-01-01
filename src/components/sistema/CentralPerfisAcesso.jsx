@@ -1,4 +1,4 @@
-import { perfilNoContextoDeExclusao } from './central-perfis-acesso/perfilExclusaoScope.js';
+import { perfilNoContextoDeEscrita } from './central-perfis-acesso/perfilExclusaoScope.js';
 import React, { useState, useMemo } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -109,6 +109,10 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
         throw new Error(bloqueio.mensagem);
       }
 
+      if (!criando && !perfilGravavelNoContexto(perfis.find((perfil) => perfil.id === perfilId))) {
+        throw new Error("O perfil não está disponível para edição neste contexto.");
+      }
+
       const payload = buildPerfilRbacPayload({ data, contexto, contextoValido, grupoAtivoId, empresaAtivaId, empresasGrupoIds });
 
       const resultado = criando
@@ -147,8 +151,8 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
     },
   });
 
-  const perfilExclusivelNoContexto = (perfil) =>
-    perfilNoContextoDeExclusao(perfil, { groupId: grupoAtivoId, empresaId: empresaAtivaId, contexto });
+  const perfilGravavelNoContexto = (perfil) =>
+    perfilNoContextoDeEscrita(perfil, { groupId: grupoAtivoId, empresaId: empresaAtivaId, contexto });
 
   const exclusaoPendente = React.useRef(false);
   const revisaoExclusao = React.useRef(0);
@@ -174,7 +178,7 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
         throw new Error(bloqueio.mensagem);
       }
       const perfil = perfis.find((item) => item.id === id);
-      if (!perfilExclusivelNoContexto(perfil) || usuarios.some((usuario) => usuario.perfil_acesso_id === id)) {
+      if (!perfilGravavelNoContexto(perfil) || usuarios.some((usuario) => usuario.perfil_acesso_id === id)) {
         throw new Error("O perfil não está disponível para exclusão neste contexto.");
       }
       const resultado = await deleteInContext('PerfilAcesso', id);
@@ -249,6 +253,7 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
   };
 
   const abrirEdicaoPerfil = (perfil) => {
+    if (!podeEditarPerfil || !perfilGravavelNoContexto(perfil)) return;
     setPerfilAberto(perfil);
     setFormPerfil(buildPerfilFormState(perfil));
   };
@@ -256,7 +261,8 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
   const stats = useMemo(() => buildPerfilStats({ perfis, usuarios }), [perfis, usuarios]);
 
   const perfisFiltrados = useMemo(() => filterPerfisByBusca(perfis, busca), [perfis, busca]);
-  const canManageOpenProfile = perfilAberto?.novo ? podeCriarPerfil : podeEditarPerfil;
+  const canManageOpenProfile = perfilAberto?.novo ? podeCriarPerfil
+    : podeEditarPerfil && perfilGravavelNoContexto(perfis.find((perfil) => perfil.id === perfilAberto?.id));
 
   return (
     <div className="w-full h-full min-h-0 space-y-4">
@@ -310,7 +316,7 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {perfisFiltrados.map(perfil => {
               const cardInfo = buildPerfilCardInfo({ perfil, usuarios });
-              const exclusaoDisponivel = podeExcluirPerfil && perfilExclusivelNoContexto(perfil)
+              const exclusaoDisponivel = podeExcluirPerfil && perfilGravavelNoContexto(perfil)
                 && cardInfo.usuariosVinculadosTotal === 0;
               return (
                 <Card key={perfil.id} className="hover:shadow-md transition-all">
@@ -334,7 +340,7 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <Badge className="bg-purple-100 text-purple-700 text-xs">{cardInfo.usuariosVinculadosTotal} usuários</Badge>
                       <div className="flex gap-1">
-                        <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={!contextoValido || !podeEditarPerfil} onClick={() => abrirEdicaoPerfil(perfil)} data-action="RBAC.Perfil.editar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
+                        <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={!podeEditarPerfil || !perfilGravavelNoContexto(perfil)} onClick={() => abrirEdicaoPerfil(perfil)} data-action="RBAC.Perfil.editar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
                           <Edit className="w-3 h-3 mr-1" />Editar
                         </Button>
                         <Button size="sm" variant="destructive" className="h-7 px-2" disabled={excluirPerfilMutation.isPending || !exclusaoDisponivel} aria-label="Excluir perfil" data-action="RBAC.Perfil.excluir" data-permission="Sistema.Controle de Acesso.excluir" data-sensitive="true" onClick={() => {
@@ -434,7 +440,7 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
                 <Badge className="bg-slate-100 text-slate-700 text-xs">{countPermissoesTotal(formPerfil.permissoes)} perm. • {Object.keys(formPerfil.permissoes).length} módulos</Badge>
                 <div className="flex gap-2">
                   <Button type="button" variant="outline" onClick={() => setPerfilAberto(null)} data-action="RBAC.Perfil.cancelar">Cancelar</Button>
-                  <Button type="submit" disabled={salvarPerfilMutation.isPending || !formPerfil.nome_perfil || !contextoValido || !(perfilAberto?.novo ? podeCriarPerfil : podeEditarPerfil)} className="bg-blue-600 hover:bg-blue-700" data-action="RBAC.Perfil.salvar" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-sensitive="true">
+                  <Button type="submit" disabled={salvarPerfilMutation.isPending || !formPerfil.nome_perfil || !canManageOpenProfile} className="bg-blue-600 hover:bg-blue-700" data-action="RBAC.Perfil.salvar" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-sensitive="true">
                     {salvarPerfilMutation.isPending ? <><RefreshCw className="w-4 h-4 mr-1 animate-spin" />Salvando...</> : <><CheckCircle className="w-4 h-4 mr-1" />Salvar</>}
                   </Button>
                 </div>

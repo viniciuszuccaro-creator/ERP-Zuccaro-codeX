@@ -684,7 +684,7 @@ test('advanced access panel stops deletion before API for foreign or assigned pr
  const end = source.indexOf('  // Reset form', start);
  assert.ok(start >= 0 && end > start);
  const bind = new Function('useMutation', 'buildPerfilDeleteBlock', 'contexto', 'contextoValido',
-  'podeExcluirPerfil', 'perfis', 'perfilExclusivelNoContexto', 'usuarios', 'deleteInContext', 'registrarAuditoriaAcesso',
+  'podeExcluirPerfil', 'perfis', 'perfilGravavelNoContexto', 'usuarios', 'deleteInContext', 'registrarAuditoriaAcesso',
   source.slice(start, end) + '\nreturn excluirPerfilMutation.mutationFn;');
  const writes = [];
  const run = (usuarios) => bind(x => x, () => null, 'empresa', true, true, [{ id: 'local' }, { id: 'fora' }],

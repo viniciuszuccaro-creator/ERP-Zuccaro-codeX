@@ -1,4 +1,4 @@
-import { perfilNoContextoDeExclusao } from './central-perfis-acesso/perfilExclusaoScope.js';
+import { perfilNoContextoDeEscrita } from './central-perfis-acesso/perfilExclusaoScope.js';
 import { z } from "zod";
 import { buildPerfilDeleteBlock, buildPerfilSaveBlock, normalizeEmpresaIds, toggleGlobalPermissoesState, togglePermissaoState, usuarioNoEscopo } from "./central-perfis-acesso/rbacScopeUtils";
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
@@ -412,8 +412,8 @@ export default function GerenciamentoAcessosCompleto() {
   useLayoutEffect(() => () => { revisaoPerfil.current += 1; }, [perfilContextKey]);
 
   const exclusaoPerfilPendente = useRef(false);
-  const perfilExclusivelNoContexto = (perfil) =>
-    perfilNoContextoDeExclusao(perfil, { groupId: grupoAtivoId, empresaId: empresaAtivaId, contexto });
+  const perfilGravavelNoContexto = (perfil) =>
+    perfilNoContextoDeEscrita(perfil, { groupId: grupoAtivoId, empresaId: empresaAtivaId, contexto });
 
   const registrarAuditoriaAcesso = async ({ acao, entidade = "PerfilAcesso", registro_id, descricao, dados_anteriores, dados_novos }) => {
     try {
@@ -524,7 +524,7 @@ export default function GerenciamentoAcessosCompleto() {
       });
       if (bloqueio) throw new Error(bloqueio.mensagem);
       const perfilAnterior = perfilId ? perfis.find((perfil) => perfil.id === perfilId) : null;
-      if (perfilId && !perfilAnterior) {
+      if (perfilId && !perfilGravavelNoContexto(perfilAnterior)) {
         throw new Error("O perfil não está disponível no contexto ativo.");
       }
       const payload = {
@@ -680,7 +680,7 @@ export default function GerenciamentoAcessosCompleto() {
       const bloqueio = buildPerfilDeleteBlock({ contexto, contextoValido, podeExcluirPerfil, perfilId: id });
       if (bloqueio) throw new Error(bloqueio.mensagem);
       const perfil = perfis.find((p) => p.id === id);
-      if (!perfilExclusivelNoContexto(perfil) || usuarios.some((usuario) => usuario.perfil_acesso_id === id)) {
+      if (!perfilGravavelNoContexto(perfil) || usuarios.some((usuario) => usuario.perfil_acesso_id === id)) {
         throw new Error("O perfil não está disponível para exclusão neste contexto.");
       }
       const deleted = await deleteInContext('PerfilAcesso', id);
@@ -930,6 +930,7 @@ export default function GerenciamentoAcessosCompleto() {
 
   // Abrir edição de perfil
   const abrirEdicaoPerfil = (perfil) => {
+    if (!podeEditarPerfil || !perfilGravavelNoContexto(perfil)) return;
     setEditingPerfil(perfil);
     setFormPerfil({
       nome_perfil: perfil.nome_perfil || "",
@@ -1459,6 +1460,7 @@ Forneça recomendações práticas de segurança.`,
                           variant="ghost"
                           className="w-full mt-2 text-red-600"
                           onClick={() => abrirEdicaoPerfil(p)}
+                          disabled={!podeEditarPerfil || !perfilGravavelNoContexto(p)}
                         >
                           <Edit className="w-3 h-3 mr-1" />
                           Corrigir
@@ -1780,7 +1782,7 @@ Forneça recomendações práticas de segurança.`,
                       </Button>
                       <Button
                         type="submit"
-                        disabled={!(editingPerfil ? podeEditarPerfil : podeCriarPerfil) || salvarPerfilMutation.isPending || conflitosSOD.some(c => c.severidade === "Crítica")}
+                        disabled={!(editingPerfil ? podeEditarPerfil && perfilGravavelNoContexto(perfis.find((perfil) => perfil.id === editingPerfil.id)) : podeCriarPerfil) || salvarPerfilMutation.isPending || conflitosSOD.some(c => c.severidade === "Crítica")}
                         className="bg-blue-600 hover:bg-blue-700"
                       >
                         {salvarPerfilMutation.isPending ? (
@@ -1816,7 +1818,7 @@ Forneça recomendações práticas de segurança.`,
                   {perfisFiltrados.map(perfil => {
                     const usuariosDoPerfil = usuarios.filter(u => u.perfil_acesso_id === perfil.id);
                     const exclusaoDisponivel = contextoValido && podeExcluirPerfil
-                      && perfilExclusivelNoContexto(perfil) && usuariosDoPerfil.length === 0;
+                      && perfilGravavelNoContexto(perfil) && usuariosDoPerfil.length === 0;
                     const temConflitos = perfil.conflitos_sod_detectados?.length > 0;
                     
                     return (
@@ -1873,7 +1875,7 @@ Forneça recomendações práticas de segurança.`,
                               variant="ghost"
                               size="sm"
                               onClick={() => abrirEdicaoPerfil(perfil)}
-                              disabled={!contextoValido}
+                              disabled={!podeEditarPerfil || !perfilGravavelNoContexto(perfil)}
                               data-action="RBAC.Perfil.editar"
                               title="Editar Perfil"
                             >
