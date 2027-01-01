@@ -14,6 +14,7 @@ function carregarControle(file, name, defaults) {
   }).outputText;
   const React = {
     forwardRef: render => render,
+    useRef: current => ({ current }),
     createElement: (type, props, ...children) => ({ type, props, children }),
   };
   const factory = new Function('React', 'usePermissions', ...Object.keys(defaults), `${source}\nreturn Control;`);
@@ -45,3 +46,27 @@ for (const [name, module, control, props, callback] of [
     assert.equal(allowed.props['data-permission'], undefined);
   });
 }
+
+test('Botão protegido informa o mesmo estado no controle e no tooltip', () => {
+  const load = carregarControle('src/components/ui/button.jsx', 'Button', {
+    TooltipProvider: 'TooltipProvider',
+    Tooltip: 'Tooltip',
+    TooltipTrigger: 'TooltipTrigger',
+    TooltipContent: 'TooltipContent',
+    cn: () => '',
+    buttonVariants: () => '',
+  });
+  for (const [isLoading, message] of [[true, 'Verificando permissão'], [false, 'Acesso negado']]) {
+    const result = load({ isLoading, hasPermissionKey: () => false })({
+      'data-permission': 'Sistema.Configuracoes.editar',
+      onClick: () => assert.fail('A ação bloqueada não deve ser chamada'),
+    });
+    const [trigger, content] = result.children[0].children;
+    const [button] = trigger.children;
+    assert.equal(button.props['aria-disabled'], 'true');
+    assert.equal(button.props['aria-busy'], isLoading || undefined);
+    assert.equal(button.props.onClick, undefined);
+    assert.equal(button.children[0], message);
+    assert.equal(content.children[0], message);
+  }
+});
