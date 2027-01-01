@@ -16,6 +16,17 @@ export function formatExpedicaoHttpError(error) {
   const status = Number(source.status || 0);
   const message = String(source.message || detail.message || '').trim();
 
+  const mensagemTransporte = code === 'INVALID_JSON' ? 'Os dados enviados à API estão em um formato inválido.'
+    : code === 'PAYLOAD_TOO_LARGE' || status === 413 ? 'O envio excedeu o tamanho permitido.'
+    : code === 'RATE_LIMIT_EXCEEDED' || status === 429 ? 'O limite de requisições foi atingido. Aguarde e tente novamente.'
+    : null;
+  if (mensagemTransporte) {
+    const id = source.requestId || detail.requestId;
+    return typeof id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(id)
+      ? `${mensagemTransporte} Referência: ${id}.`
+      : mensagemTransporte;
+  }
+
   const byCode = {
     ESTOQUE_SIDE_EFFECT_FAILED: 'Falha no side-effect de estoque. Nenhuma expedicao foi confirmada (rollback).',
     ENTREGA_NOT_FOUND: 'Entrega nao encontrada neste grupo/empresa.',
