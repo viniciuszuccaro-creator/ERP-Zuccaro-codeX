@@ -818,8 +818,11 @@ export const PEDIDOS_STATUS_ELEGIVEIS_ROMANEIO = Object.freeze([
 ]);
 
 /** @param {unknown} status */
-export const isPedidoStatusElegivelRomaneio = (status) =>
-  correspondeStatusPedido(normalizePedidoStatus(status), PEDIDOS_STATUS_ELEGIVEIS_ROMANEIO);
+export const isPedidoStatusElegivelRomaneio = (status) => {
+  const normalizado = normalizePedidoStatus(status);
+  if (['cancel', 'entregue', 'rejeit', 'frustr'].some((termo) => normalizado.includes(termo))) return false;
+  return correspondeStatusPedido(normalizado, PEDIDOS_STATUS_ELEGIVEIS_ROMANEIO);
+};
 
 /**
  * Status de Entrega elegíveis para Logística Reversa (devolução/recusa) na listagem/detalhe.
@@ -916,11 +919,7 @@ export const selectPedidosParaRomaneio = (pedidos = [], {
     const rowGroup = firstText(row.group_id, row.grupo_id);
     if (firstText(groupId) && rowGroup && rowGroup !== firstText(groupId)) return false;
     if (!permitirRetirada && String(row.tipo_frete || '').toLowerCase().includes('retir')) return false;
-    const st = normalizePedidoStatus(row.status);
-    if (st.includes('cancel') || st.includes('entregue') || st.includes('rejeit') || st.includes('frustr')) {
-      return false;
-    }
-    if (!correspondeStatusPedido(st, PEDIDOS_STATUS_ELEGIVEIS_ROMANEIO)) return false;
+    if (!isPedidoStatusElegivelRomaneio(row.status)) return false;
     if (selectedSet && !selectedSet.has(String(row.id))) return false;
     return true;
   });

@@ -583,6 +583,15 @@ test('separação e romaneio rejeitam status ausente sem afetar pedidos faturado
   }
 });
 
+test('romaneio aplica a mesma exclusão de estados finais na interface e na seleção', () => {
+  const contexto = { empresaId: 'emp-a', groupId: 'g1' };
+  for (const status of ['Faturado - cancelado', 'Faturado - entregue', 'Faturado - rejeitado', 'Faturado - frustrado']) {
+    const pedido = { id: 'pedido', empresa_id: 'emp-a', group_id: 'g1', status };
+    assert.equal(isPedidoStatusElegivelRomaneio(status), false);
+    assert.deepEqual(selectPedidosParaRomaneio([pedido], contexto), []);
+  }
+});
+
 test('selectPedidosParaRomaneio: isolamento grupo∧empresa e exclusão de retirada', () => {
   const pedidos = [
     { id: 'p1', empresa_id: 'emp-a', group_id: 'g1', status: 'Faturado', tipo_frete: 'CIF' },
