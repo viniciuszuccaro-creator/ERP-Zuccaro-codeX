@@ -2726,6 +2726,7 @@ const functions = {
           data: {
             ok: true,
             local: true,
+            enviado: false,
             user_id: user.id,
             role,
             group_id: groupId,

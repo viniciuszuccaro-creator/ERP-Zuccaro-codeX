@@ -531,7 +531,7 @@ test('invitation requires backend confirmation for its original company and supp
  const inflight = { current: false };
  const revision = { current: 0 };
  const run = (invoke) => build(inflight, true, true,
-  { success: () => calls.push('success'), error: () => calls.push('error'), warning: () => calls.push('warning') },
+  { success: (message) => calls.push(message), error: () => calls.push('error'), warning: () => calls.push('warning') },
   async () => calls.push('audit'), x => x, () => 'fixture@example.test', normalizeInvitationEmail,
   revision, 'empresa', 'e', () => {}, { functions: { invoke } }, 'g',
   { invalidateQueries: ({ queryKey }) => calls.push(queryKey) }, 'original-scope')();
@@ -551,6 +551,9 @@ test('invitation requires backend confirmation for its original company and supp
  await run(async () => ({ data: { ok: true, audit_recorded: false, group_id: 'g', empresa_id: 'e' } }));
  assert.deepEqual(calls, [['usuarios', 'original-scope'], 'warning']);
  assert.equal(inflight.current, false);
+ calls.length = 0;
+ await run(async () => ({ data: { ok: true, local: true, enviado: false, group_id: 'g', empresa_id: 'e' } }));
+ assert.deepEqual(calls, [['usuarios', 'original-scope'], 'Usuário criado no modo local. Nenhum e-mail foi enviado.']);
 });
 
 test('configuração multiempresa distingue falha total de uma lista vazia', async () => {

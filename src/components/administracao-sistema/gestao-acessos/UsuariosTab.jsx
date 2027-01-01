@@ -120,6 +120,10 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
       }
       void qc.invalidateQueries({ queryKey: ["usuarios", scopeKey] });
       if (revisaoConvite.current !== revisao) return;
+      if (resultado.local === true && resultado.enviado !== true) {
+        toast.success("Usuário criado no modo local. Nenhum e-mail foi enviado.");
+        return;
+      }
       if (resultado.audit_recorded === false) {
         toast.warning("Convite enviado. O registro de auditoria falhou. Evite reenviar.");
         return;
