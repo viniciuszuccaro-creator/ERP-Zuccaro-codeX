@@ -231,10 +231,11 @@ test('convite Base44 consulta a empresa exata depois de autorizar e antes de env
   const effects = [];
   let companyGroup = 'g';
   let denied = false;
+  let receipt;
   let handler;
   const base44 = {
     auth: { me: async () => ({ id: 'operator' }) },
-    users: { inviteUser: async () => { effects.push('invite'); } },
+    users: { inviteUser: async () => { effects.push('invite'); return receipt; } },
     asServiceRole: { entities: {
       Empresa: { filter: async (...args) => {
         assert.deepEqual(args, [{ id: 'e' }, undefined, 1]);
@@ -256,6 +257,13 @@ test('convite Base44 consulta a empresa exata depois de autorizar e antes de env
   }));
   assert.equal((await run()).status, 200);
   assert.deepEqual(effects.splice(0), ['guard', 'company', 'invite', 'audit']);
+  for (const refusal of [false, { ok: false }, { success: false, error: 'internal fixture' }]) {
+    receipt = refusal;
+    const response = await run();
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: 'O serviço recusou o convite' });
+    assert.deepEqual(effects.splice(0), ['guard', 'company', 'invite']);
+  }
   companyGroup = 'outro';
   assert.equal((await run()).status, 403);
   assert.deepEqual(effects.splice(0), ['guard', 'company']);

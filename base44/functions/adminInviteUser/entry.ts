@@ -62,7 +62,10 @@ Deno.serve(async (req) => {
       }
     }
 
-    await base44.users.inviteUser(email, role);
+    const receipt = await base44.users.inviteUser(email, role);
+    if (receipt === false || receipt?.ok === false || receipt?.success === false) {
+      return Response.json({ error: 'O serviço recusou o convite' }, { status: 502 });
+    }
 
     try {
       await base44.asServiceRole.entities.AuditLog.create({
