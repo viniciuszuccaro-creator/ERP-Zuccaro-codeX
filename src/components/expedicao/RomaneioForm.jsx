@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { base44, isHttpExpedicaoMode } from "@/api/base44Client";
 import { httpApiClient } from "@/api/httpApiClient";
+import { formatExpedicaoHttpError } from "@/components/lib/expedicaoHttpErrors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -338,7 +339,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
     onError: (error) => {
       toast({
         title: "Erro ao gerar romaneio",
-        description: error?.message || "Nao foi possivel gerar o romaneio.",
+        description: formatExpedicaoHttpError(error),
         variant: "destructive"
       });
     },

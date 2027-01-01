@@ -31,6 +31,7 @@ export function formatExpedicaoHttpError(error) {
   const byCode = {
     ESTOQUE_SIDE_EFFECT_FAILED: 'Falha no side-effect de estoque. Nenhuma expedicao foi confirmada (rollback).',
     ENTREGA_NOT_FOUND: 'Entrega nao encontrada neste grupo/empresa.',
+    ROMANEIO_IDEMPOTENCY_CONFLICT: 'A confirmação anterior usou outra seleção ou opção de despacho. Atualize a lista antes de tentar novamente.',
     ROMANEIO_NOT_FOUND: 'Romaneio nao encontrado neste grupo/empresa.',
     ENTREGA_STATE_CONFLICT: 'Estado da entrega nao permite esta acao.',
     SEPARACAO_QTY_INVALID: 'Quantidade separada invalida.',
