@@ -76,8 +76,10 @@ const sheetPresentationHunks = [
   ],
 ];
 
+import {attendanceRbacRemainder} from './helpers/biometricRbacRemainder.js';
+
 for(const [file,hash] of [[sheet,'a48d3917ab035f0e064064cc01f774a6b31a6d9ce438e72bcdc6d33d06b9bc59'],[clock,'1ae0829a4660085f9d02013c44f5d038072f1bdd957779ee0a5340ab693f2237']])test(`${file}: full prior source retained outside exact partial-input hunks`,()=>{
- let source=read(file);
+ let source=file === clock ? attendanceRbacRemainder(read(file)) : read(file);
  if (file === clock || file === sheet) {
   for (const [current, previous] of file === clock ? attendanceListPresentationHunks : sheetPresentationHunks) {
    assert.equal(source.split(current).length - 1, 1, current);
@@ -163,7 +165,8 @@ test('actual mapping state annotation preserves text headers and rejects non-tex
  const lines=source.trimEnd().split('\n').length;assert.deepEqual(errors.map(error=>error.file.getLineAndCharacterOfPosition(error.start).line),[lines-2,lines-1]);
 });
 function attendance(before=false){const writes=[];const source=before?partialInputRemainder(clock,read(clock)):read(clock);
- const run=bind(clock,'createMutation',{base44:{entities:{Ponto:{create:async data=>{writes.push(data);return data;}}}}},source,true);return {run,writes};
+ const create=async data=>{writes.push(data);return data;};
+ const run=bind(clock,'createMutation',{canCreatePonto:true, createInContext:(entity,data)=>{assert.equal(entity,'Ponto');return create(data);},base44:{entities:{Ponto:{create}}}},source,true);return {run,writes};
 }
 const point=patch=>({colaborador_id:'synthetic-person',entrada_manha:'08:00',saida_tarde:'17:00',saida_almoco:'12:00',retorno_almoco:'13:00',...patch});
 test('missing start/end produces the same undefined hours payload as before, not zero or a payroll rule',async()=>{
@@ -179,6 +182,6 @@ test('complete shifts preserve actual arithmetic including measured zero and exi
  const zero=await attendance().run(point({entrada_manha:'08:00',saida_tarde:'08:00',saida_almoco:'',retorno_almoco:''}));assert.equal(zero.horas_trabalhadas,0);
 });
 test('attendance persistence failure still propagates without success or fallback persistence',async()=>{
- let calls=0;const run=bind(clock,'createMutation',{base44:{entities:{Ponto:{create:async()=>{calls++;throw Error('synthetic persistence failure');}}}}},read(clock),true);
+ let calls=0;const run=bind(clock,'createMutation',{canCreatePonto:true,createInContext:async()=>{calls++;throw Error('synthetic persistence failure');}},read(clock),true);
  await assert.rejects(()=>run(point({})),/synthetic persistence failure/);assert.equal(calls,1);
 });
