@@ -149,3 +149,10 @@ test('delivery date suggestion saves the date and reports both lead times', () =
   assert.deepEqual(saved, { ...formData, data_prevista_entrega: expected.toISOString().split('T')[0] });
   assert.match(message, /7 dias de produção \+ 3 dias de frete/);
 });
+
+test('reviewed local RBAC exception leaves unrelated adapter edits visible', () => {
+  const source = read('src/api/localBase44Client.js');
+  const checked = httpMirrorAnnotationRemainder(source);
+  assert.notEqual(httpMirrorAnnotationRemainder(source + '\n// unrelated edit\n'), checked);
+  assert.notEqual(httpMirrorAnnotationRemainder(source.replace('reutilizado: Boolean(existente)', 'reutilizado: false')), checked);
+});

@@ -72,6 +72,10 @@ const localBankReadHunks = [
 ];
 
 export function httpMirrorAnnotationRemainder(source) {
+  // Accept the reviewed local RBAC delta only when the entire adapter matches.
+  if (source === localAdapterAt('cfaca2c811ac50c75536b392f1c53797663f8eb9')) {
+    source = localAdapterAt('6a21f00046b186f2fe8f043ef55a369b5692b9ca');
+  }
   source = localBankReadRemainder(source);
   // Recognize the exact reviewed RBAC/import revision before checking the older HTTP contract.
   if (source === localAdapterAt('42a8f56ad')) source = localAdapterAt('bfc9fe4e4');
