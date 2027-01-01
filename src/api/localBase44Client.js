@@ -9,6 +9,8 @@ import {
 import { sanitizeAuditPayload, sanitizeOnWrite } from "@/components/lib/sanitizeOnWrite";
 import { assertLocalSelfUpdateContext, selectLocalSelfUpdateFields, buildLocalAccessVersion, buildLocalAuthDeniedAuditRecord, buildLocalSingleSessionRevocations, createAuthDeniedError, evaluateLocalUserSession, markLocalLoggedOut, prepareLocalReauthentication, readLocalAuthState, resolveLocalSessionTimeoutConfig, resolveLocalSingleSessionConfig, writeLocalAuthState, LOCAL_SESSION_ID_KEY } from "@/api/localAuthSessionPolicy";
 import { createLocalStorageAdapter } from "@/api/localStorageAdapter";
+import { bankEntityReadSection } from "../../base44/functions/_lib/security/entityReadPolicy/bankEntityReadPolicy.js";
+import { evaluateMfaScopeAccess } from "../../base44/functions/_lib/security/totpVerificationPolicy/entry";
 import { createLocalEntityProxy, createLocalEntityReadApi, runLocalEntityReadFunction } from "@/api/localEntityReadApi";
 import { runLocalEntityCreatePipeline } from "@/api/localEntityCreatePipeline";
 import { applyLocalEntityUpdateTransitions } from "@/api/localEntityUpdateTransitions";
@@ -1945,6 +1947,35 @@ const applyLocalPortalReadScope = (db, entityName, records) => {
   return applyPortalReadScope({ entityName, records, portalClienteId });
 };
 
+const applyLocalEntityReadScope = (db, entityName, records) => {
+  const section = bankEntityReadSection(entityName);
+  if (!section) return applyLocalPortalReadScope(db, entityName, records);
+
+  const { user, groupId, empresaId, contexto } = getCurrentContext();
+  const scope = validateGuardContext({ groupId, empresaId, contexto });
+  const groups = getEntityStore(db, 'GrupoEmpresarial');
+  const companies = getEntityStore(db, 'Empresa');
+  if (!scope.valid || user?.disabled === true || !evaluateMfaScopeAccess(scope, { user, groups, companies }).allowed) {
+    throw new Error('Contexto inválido para leitura bancária.');
+  }
+
+  const permission = { module: 'Financeiro', section, entityName };
+  if (!evaluateLocalPermission({ ...permission, action: 'visualizar' }).allowed ||
+      !evaluateLocalPermission({ ...permission, action: 'dados-sensiveis.visualizar' }).allowed) {
+    throw new Error('Permissão negada para leitura bancária.');
+  }
+
+  const companyIds = new Set(companies
+    .filter(company => (company.group_id || company.grupo_id || company.grupo_empresarial_id) === scope.groupId)
+    .filter(company => evaluateMfaScopeAccess({ ...scope, scopeType: 'empresa', empresaId: company.id }, { user, groups, companies }).allowed)
+    .map(company => company.id));
+  return applyLocalPortalReadScope(db, entityName, records.filter(record =>
+    (record.group_id || record.grupo_id) === scope.groupId &&
+    companyIds.has(record.empresa_id) &&
+    (scope.scopeType !== 'empresa' || scope.empresaId === record.empresa_id)
+  ));
+};
+
 const mergeSnapshotRecords = (db, entityName, incoming = [], prepareRecord = (raw, _before) => raw) => {
   if (!Array.isArray(incoming) || incoming.length === 0) return { created: 0, updated: 0 };
   const records = getEntityStore(db, entityName);
@@ -2173,7 +2204,8 @@ const createEntityApi = (entityName) => ({
   ...createLocalEntityReadApi(entityName, {
     loadDb,
     expandFilter: expandLocalContextFilter,
-    applyReadScope: applyLocalPortalReadScope,
+    applyReadScope: applyLocalEntityReadScope,
+    scopeEvents: Boolean(bankEntityReadSection(entityName)),
     getStore: getEntityStore,
     matchesFilter,
     sortRecords,

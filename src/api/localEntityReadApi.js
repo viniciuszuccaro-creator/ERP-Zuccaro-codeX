@@ -90,6 +90,7 @@ export const runLocalEntityReadFunction = async (functionName, payload = {}, dep
 
 /**
  * @typedef {{
+ *   scopeEvents?: boolean,
  *   loadDb: () => LocalRecord,
  *   expandFilter: (entityName: string, filter: LocalRecord) => LocalRecord,
  *   applyReadScope: (db: LocalRecord, entityName: string, records: LocalRecord[]) => LocalRecord[],
@@ -153,8 +154,17 @@ export const createLocalEntityReadApi = (entityName, dependencies) => {
       if (!dependencies.listeners.has(entityName)) {
         dependencies.listeners.set(entityName, new Set());
       }
-      dependencies.listeners.get(entityName)?.add(listener);
-      return () => dependencies.listeners.get(entityName)?.delete(listener);
+      const scopedListener = dependencies.scopeEvents ? (event) => {
+        let records;
+        try {
+          records = dependencies.applyReadScope(dependencies.loadDb(), entityName, [event.data]);
+        } catch {
+          return;
+        }
+        if (records.length) listener({ ...event, data: records[0] });
+      } : listener;
+      dependencies.listeners.get(entityName)?.add(scopedListener);
+      return () => dependencies.listeners.get(entityName)?.delete(scopedListener);
     },
   };
 };

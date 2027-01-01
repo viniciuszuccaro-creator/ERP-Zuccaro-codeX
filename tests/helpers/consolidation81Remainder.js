@@ -70,6 +70,16 @@ export const consolidation81Hunks={
   }
 };
 export function consolidation81Remainder(file,text,verify=true){
+ if (file === 'src/api/localEntityReadApi.js') {
+   const hunks = [
+     [' *   scopeEvents?: boolean,\n', ''],
+     ["      const scopedListener = dependencies.scopeEvents ? (event) => {\n        let records;\n        try {\n          records = dependencies.applyReadScope(dependencies.loadDb(), entityName, [event.data]);\n        } catch {\n          return;\n        }\n        if (records.length) listener({ ...event, data: records[0] });\n      } : listener;\n      dependencies.listeners.get(entityName)?.add(scopedListener);\n      return () => dependencies.listeners.get(entityName)?.delete(scopedListener);", "      dependencies.listeners.get(entityName)?.add(listener);\n      return () => dependencies.listeners.get(entityName)?.delete(listener);"],
+   ];
+   for (const [after, before] of hunks) {
+     assert.equal(text.split(after).length, 2, 'exact scoped bank subscription');
+     text = text.replace(after, () => before);
+   }
+ }
   text = cadastroKpiRemainder(file, text);
  if(file==='src/api/base44Client.js')text=produtoCatalogoRemainder(file,text);
  return exactSourceRemainder(file,clienteContatosRemainder(file,text),consolidation81Hunks[file],verify);
