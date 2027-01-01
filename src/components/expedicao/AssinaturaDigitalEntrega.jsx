@@ -14,6 +14,7 @@ import { base44 } from "@/api/base44Client";
 export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoading }) {
   const canvasRef = useRef(null);
   const enviandoRef = useRef(false);
+  const fotoEnviadaRef = useRef(null);
   const [enviando, setEnviando] = useState(false);
   const [erroEnvio, setErroEnvio] = useState("");
   const [isDrawing, setIsDrawing] = useState(false);
@@ -108,14 +109,15 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
     setEnviando(true);
     setErroEnvio("");
     try {
-      // Upload da foto (se houver)
+      const arquivoFoto = dados.foto_comprovante;
       let fotoUrl = null;
-      if (dados.foto_comprovante) {
-        const uploadResult = await base44.integrations.Core.UploadFile({
-          file: dados.foto_comprovante
-        });
-        fotoUrl = uploadResult?.file_url;
-        if (!fotoUrl) throw new Error("Upload sem confirmação da foto.");
+      if (arquivoFoto) {
+        if (fotoEnviadaRef.current?.arquivo !== arquivoFoto) {
+          const uploadResult = await base44.integrations.Core.UploadFile({ file: arquivoFoto });
+          if (!uploadResult?.file_url) throw new Error("Upload sem confirmação da foto.");
+          fotoEnviadaRef.current = { arquivo: arquivoFoto, url: uploadResult.file_url };
+        }
+        fotoUrl = fotoEnviadaRef.current.url;
       }
 
       // Converter assinatura para base64
