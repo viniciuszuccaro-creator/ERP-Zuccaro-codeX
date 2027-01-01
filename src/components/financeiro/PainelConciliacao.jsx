@@ -362,7 +362,7 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
                     || String(t.valor ?? '').includes(q));
                   if (filtrados.length === 0) {
                     return (
-                      <p className="p-6 text-center text-sm text-slate-500">
+                      <p className="p-6 text-center text-sm text-slate-500" role="status">
                         Nenhum título pendente encontrado para conciliação manual.
                       </p>
                     );
