@@ -494,7 +494,12 @@ export class ExpedicaoService {
 
       if (data.idempotency_key) {
         const hist = await this.repo.historyEntrega(scope, entregaId, executor);
-        if (hist.some((h) => h.idempotency_key === data.idempotency_key)) {
+        const previous = hist.find((h) => h.idempotency_key === data.idempotency_key);
+        if (previous) {
+          const expectedStatus = { total: 'ENTREGUE', parcial: 'ENTREGUE_PARCIAL', ocorrencia: 'FRUSTRADA' }[data.modo];
+          if (previous.status_novo !== expectedStatus) {
+            throw new AppError(409, 'ENTREGA_IDEMPOTENCY_CONFLICT', 'Idempotency key belongs to another delivery operation');
+          }
           return { entrega: toSpaEntrega(before), reused: true, action: 'retry' as const };
         }
       }

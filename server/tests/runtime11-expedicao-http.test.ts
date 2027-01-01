@@ -158,6 +158,16 @@ test('HTTP Expedicao (mock in-memory): ciclo separacao → romaneio/despacho →
   assert.equal(parcial.status, 200);
   assert.equal(parcial.body.data.entrega.status, 'Entrega Parcial');
 
+  const conflitoRegistro = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({ confirmed: true, modo: 'ocorrencia', motivo: 'Teste', idempotency_key: 'reg-parcial-1' }),
+  });
+  assert.equal(conflitoRegistro.status, 409);
+  assert.equal(conflitoRegistro.body.error.code, 'ENTREGA_IDEMPOTENCY_CONFLICT');
+  const preservada = await request(runtime.app, `/api/v1/entregas/${id}`, { headers: headers() });
+  assert.equal(preservada.body.data.status, 'Entrega Parcial');
+
   const comprovanteAssinado = {
     nome_recebedor: 'Recebedor',
     assinatura_digital: 'data:image/png;base64,' + 'AAAA'.repeat(600),
