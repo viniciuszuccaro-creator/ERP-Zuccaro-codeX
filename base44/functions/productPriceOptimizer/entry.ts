@@ -1,6 +1,6 @@
 ﻿import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { optimizeProductPrice } from './_lib/pricing/optimizeProductPriceHandler.js';
-import { getUserAndPerfil, assertPermission, audit } from './_lib/guard.js';
+import { optimizeProductPrice } from '../_lib/pricing/optimizeProductPriceHandler/entry.ts';
+import { getUserAndPerfil, assertPermission, audit } from '../_lib/guard/entry.ts';
 
 // === IA Setorial (Ferro & Aço) — helpers locais ===
 function computeSteelSuggestions(produtos = []) {

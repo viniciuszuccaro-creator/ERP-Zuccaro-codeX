@@ -1,5 +1,5 @@
 
-import { audit } from '../guard.js';
+import { audit } from '../../guard/entry.ts';
 
 // Auditoria padronizada para operações de Estoque
 export async function stockAudit(base44, user, { acao, entidade, registro_id, descricao, empresa_id = null, group_id = null, empresa_nome = null, dados_novos = null, duracao_ms = null }, meta = null) {

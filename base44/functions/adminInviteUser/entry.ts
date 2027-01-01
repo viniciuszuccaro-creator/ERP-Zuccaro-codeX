@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { completeGuardCallScope, requireEntityGuard } from './_lib/security/guardCallPolicy.js';
+import { completeGuardCallScope, requireEntityGuard } from '../_lib/security/guardCallPolicy/entry.ts';
 
 const normalizeEmail = (value) => String(value || '').trim().toLowerCase().slice(0, 254);
 const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);

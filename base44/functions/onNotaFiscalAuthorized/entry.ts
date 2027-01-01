@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
-import { completeGuardCallScope, recordMatchesGuardScope, requireEntityGuard } from './_lib/security/guardCallPolicy.js';
+import { completeGuardCallScope, recordMatchesGuardScope, requireEntityGuard } from '../_lib/security/guardCallPolicy/entry.ts';
 
 const reportPostFiscalFailure = (operation, error, context = {}) => {
   console.error(`[onNotaFiscalAuthorized] ${operation}`, { error: error?.message || String(error), ...context });

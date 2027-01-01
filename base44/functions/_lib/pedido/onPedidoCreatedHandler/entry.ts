@@ -1,7 +1,7 @@
-import { buildMovementsFromPedido } from './buildMovementsFromPedido.js';
-import { auditPedidoReserva } from './auditPedidoReserva.js';
-import { validatePedidoForReserva } from './validatePedido.js';
-import { emitPedidoMovementsGenerated } from './pedidoEvents.js';
+import { buildMovementsFromPedido } from '../buildMovementsFromPedido/entry.ts';
+import { auditPedidoReserva } from '../auditPedidoReserva/entry.ts';
+import { validatePedidoForReserva } from '../validatePedido/entry.ts';
+import { emitPedidoMovementsGenerated } from '../pedidoEvents/entry.ts';
 
 // Handler focado e reutilizável para criação de reservas a partir do Pedido
 // Não altera regras de negócio (apenas organiza em pequenos arquivos helpers)

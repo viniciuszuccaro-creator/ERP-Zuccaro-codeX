@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.21';
-import { normalizeGuardAction, resolveGuardPermission, validateGuardContext } from './_lib/security/entityGuardPolicy.js';
+import { normalizeGuardAction, resolveGuardPermission, validateGuardContext } from '../_lib/security/entityGuardPolicy/entry.ts';
 
 // Rate-limit por IP
 const __RL = globalThis.__egRate || (globalThis.__egRate = new Map());
