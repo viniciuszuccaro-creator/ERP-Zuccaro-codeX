@@ -268,10 +268,22 @@ export function validarRotaPickingIA(response, itens) {
   if (!result.success || result.data.rota_otimizada.length !== itens.length) throw new Error(message);
   const routes = result.data.rota_otimizada;
   const key = item => JSON.stringify([item.produto, item.localizacao]);
-  const keys = routes.map(key), orders = routes.map(item => item.ordem);
-  if (new Set(keys).size !== keys.length || new Set(orders).size !== orders.length
-    || orders.some(order => order > routes.length)
-    || routes.some(route => itens.filter(item => key(item) === key(route)).length !== 1)) throw new Error(message);
+  const remaining = new Map();
+  for (const item of itens) {
+    const itemKey = key(item);
+    remaining.set(itemKey, (remaining.get(itemKey) ?? 0) + 1);
+  }
+
+  const orders = new Set();
+  for (const route of routes) {
+    const itemKey = key(route);
+    const count = remaining.get(itemKey) ?? 0;
+    if (count === 0 || orders.has(route.ordem) || route.ordem > routes.length) {
+      throw new Error(message);
+    }
+    remaining.set(itemKey, count - 1);
+    orders.add(route.ordem);
+  }
   return result.data;
 }
 

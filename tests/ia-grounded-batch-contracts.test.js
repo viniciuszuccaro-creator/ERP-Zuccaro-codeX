@@ -92,6 +92,17 @@ test('picking requires unambiguous product/location pairs and a complete order w
   assert.throws(()=>validate(picking(),[pickItems[0],pickItems[0]]));
   assert.throws(()=>validate({...picking(),distancia_total_m:'2'},pickItems));
 });
+test('picking accepts repeated order lines up to their original multiplicity', () => {
+  const [first, second] = picking().rota_otimizada;
+  const itens = [...pickItems, pickItems[0]];
+  const repeated = { ...first, ordem: 3 };
+  const response = { ...picking(), rota_otimizada: [first, second, repeated] };
+
+  assert.deepEqual(policies.validarRotaPickingIA(response, itens), response);
+  assert.throws(() => policies.validarRotaPickingIA(
+    { ...response, rota_otimizada: [first, { ...first, ordem: 2 }, repeated] }, itens,
+  ));
+});
 function environment(response){
   const events=[],calls=[];
   const toast=Object.assign(value=>events.push(['toast',value]),{info:value=>events.push(['info',value]),success:value=>events.push(['success',value]),error:value=>events.push(['error',value])});
