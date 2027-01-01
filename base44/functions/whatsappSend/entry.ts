@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
-import { completeGuardCallScope, requireEntityGuard } from './_lib/security/guardCallPolicy.js';
+import { completeGuardCallScope, recordMatchesGuardScope, requireEntityGuard } from './_lib/security/guardCallPolicy.js';
 import { verifyMfaDeliverySignature } from './_lib/security/totpVerificationPolicy/entry.ts';
 
 const reportWhatsappFailure = (operation, error, context = {}) => {
@@ -85,7 +85,10 @@ Deno.serve(async (req) => {
       try {
         if (pedidoId) {
           const p = await base44.asServiceRole.entities.Pedido.filter({ id: pedidoId }, undefined, 1);
-          empresaId = p?.[0]?.empresa_id || null;
+          if (p?.[0]?.id !== pedidoId || !recordMatchesGuardScope(p[0], { groupId })) {
+            return Response.json({ error: 'Pedido indisponível neste escopo' }, { status: 404 });
+          }
+          empresaId = p[0].empresa_id || null;
         }
       } catch (error) { reportWhatsappFailure('Falha ao resolver Empresa pelo pedido', error, { pedidoId, groupId }); }
     }
@@ -117,21 +120,27 @@ Deno.serve(async (req) => {
     }
     const config = cfgDoc?.integracao_whatsapp || cfgDoc?.whatsapp || null;
 
+    const findScopedContactRecord = async (entity, id) => {
+      const records = await base44.asServiceRole.entities[entity].filter({ id }, undefined, 1);
+      const record = records?.[0];
+      return record?.id === id && recordMatchesGuardScope(record, { empresaId, groupId }) ? record : null;
+    };
+
     // Descobrir destinatário quando não passado
     let destinatario = (numero || '').toString();
     if (!destinatario) {
       try {
         if (pedidoId) {
-          const ped = await base44.asServiceRole.entities.Pedido.filter({ id: pedidoId }, undefined, 1).then(r=>r?.[0]).catch(()=>null);
+          const ped = await findScopedContactRecord('Pedido', pedidoId);
           const fromContatos = Array.isArray(ped?.contatos_cliente) ? ped.contatos_cliente.find(c => /whatsapp|celular|telefone/i.test(c?.tipo || '') && c?.valor) : null;
           destinatario = fromContatos?.valor || '';
           if (!destinatario && ped?.cliente_id) {
-            const cli = await base44.asServiceRole.entities.Cliente.filter({ id: ped.cliente_id }, undefined, 1).then(r=>r?.[0]).catch(()=>null);
+            const cli = await findScopedContactRecord('Cliente', ped.cliente_id);
             const contato = Array.isArray(cli?.contatos) ? cli.contatos.find(c => /whatsapp|celular|telefone/i.test(c?.tipo || '') && c?.valor) : null;
             destinatario = contato?.valor || '';
           }
         } else if (clienteId) {
-          const cli = await base44.asServiceRole.entities.Cliente.filter({ id: clienteId }, undefined, 1).then(r=>r?.[0]).catch(()=>null);
+          const cli = await findScopedContactRecord('Cliente', clienteId);
           const contato = Array.isArray(cli?.contatos) ? cli.contatos.find(c => /whatsapp|celular|telefone/i.test(c?.tipo || '') && c?.valor) : null;
           destinatario = contato?.valor || '';
         }
