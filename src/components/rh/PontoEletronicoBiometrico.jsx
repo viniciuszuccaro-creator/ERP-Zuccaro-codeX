@@ -6,6 +6,10 @@ import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { validarAnomaliasPontoIA } from '@/components/lib/iaResponsePolicy';
+import usePermissions from "@/components/lib/usePermissions";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
+import ProtectedSection from "@/components/security/ProtectedSection";
 import { 
   Clock, 
   CheckCircle, 
@@ -22,24 +26,30 @@ import {
 
 /**
  * ETAPA 7: PONTO ELETRÔNICO BIOMÉTRICO V21.4
- * 
- * Melhorias implementadas:
- * - ✅ Captura de foto facial para validação
- * - ✅ Simulação de biometria digital
- * - ✅ Geolocalização para ponto remoto
- * - ✅ Detecção de anomalias (entrada/saída duplicada, horários)
- * - ✅ Jornada de trabalho inteligente
- * - ✅ Notificação automática de irregularidades
- * - ✅ Relatório de banco de horas em tempo real
- * - ✅ Integração com gamificação de produtividade
- * - ✅ Multiempresa e controle de acesso
- * - ✅ Responsivo e redimensionável (w-full h-full)
  */
 
 export default function PontoEletronicoBiometrico() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const videoRef = useRef(null);
+  const { user } = useUser();
+  const { hasPermission, isAdmin, isLoading: loadingPermissions } = usePermissions();
+  const { filtrarPorContexto, createInContext, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextKey = JSON.stringify([groupId, empresaId, scopeType, user?.id]);
+
+  const canViewPonto = !loadingPermissions && (
+    isAdmin() ||
+    hasPermission('RH', 'Ponto', 'visualizar') ||
+    hasPermission('RH', null, 'visualizar') ||
+    hasPermission('RH', null, 'ver')
+  );
+  const canCreatePonto = !loadingPermissions && contextoValido && (
+    isAdmin() ||
+    hasPermission('RH', 'Ponto', 'criar') ||
+    hasPermission('RH', null, 'criar')
+  );
+  const queryEnabled = canViewPonto && contextoValido && !carregandoContexto;
   
   const [registroPonto, setRegistroPonto] = useState({
     colaborador_id: '',
@@ -58,19 +68,26 @@ export default function PontoEletronicoBiometrico() {
 
   // Fetch colaboradores
   const { data: colaboradores = [] } = useQuery({
-    queryKey: ['colaboradores'],
-    queryFn: () => base44.entities.Colaborador.list()
+    queryKey: ['colaboradores', contextKey],
+    queryFn: () => filtrarPorContexto('Colaborador', {}, '-created_date', 100, 'empresa_alocada_id'),
+    enabled: queryEnabled,
   });
 
   // Fetch pontos do dia
   const { data: pontosHoje = [] } = useQuery({
-    queryKey: ['pontos-hoje'],
-    queryFn: () => base44.entities.Ponto.list()
+    queryKey: ['pontos-hoje', contextKey],
+    queryFn: () => filtrarPorContexto('Ponto', {}, '-created_date', 100),
+    enabled: queryEnabled,
   });
 
   // Mutation para registrar ponto
   const registrarPontoMutation = useMutation({
-    mutationFn: (/** @type {typeof registroPonto & {requer_aprovacao?: boolean, observacoes_ia?: string}} */ data) => base44.entities.Ponto.create(data),
+    mutationFn: (/** @type {typeof registroPonto & {requer_aprovacao?: boolean, observacoes_ia?: string}} */ data) => {
+      if (!canCreatePonto) {
+        throw new Error('Sem permissão ou contexto inválido para registrar ponto.');
+      }
+      return createInContext('Ponto', data);
+    },
     onSuccess: () => {
       toast({ title: "✅ Ponto registrado", description: "Registro efetuado com sucesso!" });
       queryClient.invalidateQueries({ queryKey: ['pontos-hoje'] });
@@ -86,7 +103,14 @@ export default function PontoEletronicoBiometrico() {
         observacoes: ''
       });
       setCameraAtiva(false);
-    }
+    },
+    onError: (err) => {
+      toast({
+        title: "Erro ao registrar ponto",
+        description: err?.message || "Não foi possível salvar o registro de ponto.",
+        variant: "destructive"
+      });
+    },
   });
 
   // Mutation para validação IA
@@ -185,6 +209,10 @@ Detecte anomalias:
 
   // Registrar ponto
   const handleRegistrarPonto = async (tipo) => {
+    if (!canCreatePonto) {
+      toast({ title: "Acesso negado", description: "Sem permissão ou contexto inválido para registrar ponto.", variant: "destructive" });
+      return;
+    }
     if (!colaboradorSelecionado) {
       toast({ title: "⚠️ Selecione um colaborador", variant: "destructive" });
       return;
@@ -229,6 +257,7 @@ Detecte anomalias:
   };
 
   return (
+    <ProtectedSection module="RH" section="Ponto" action="visualizar">
     <div className="w-full h-full overflow-auto p-6 space-y-6">
       {/* Header */}
       <Card className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white">
@@ -488,5 +517,6 @@ Detecte anomalias:
         </CardContent>
       </Card>
     </div>
+    </ProtectedSection>
   );
 }
