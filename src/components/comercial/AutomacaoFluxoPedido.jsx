@@ -332,7 +332,7 @@ export default function AutomacaoFluxoPedido({
             <div>
               <p className="font-semibold text-slate-900">Pronto para executar?</p>
               <p className="text-sm text-slate-600">
-                Este processo irá: baixar estoque, gerar financeiro, criar logística e atualizar status
+                Este processo vai reservar estoque, gerar o financeiro, preparar a entrega e atualizar o status
               </p>
               {!permitido && (
                 <p className="text-xs text-red-600 mt-1">
