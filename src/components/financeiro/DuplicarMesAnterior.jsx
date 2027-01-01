@@ -9,20 +9,32 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/components/ui/use-toast";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Copy, Calendar, CheckCircle2 } from "lucide-react";
+import { Copy, CheckCircle2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+import usePermissions from "@/components/lib/usePermissions";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
 
 /**
  * DUPLICAR MÊS ANTERIOR V21.8
- * 
- * Permite duplicar despesas do mês anterior para o mês atual
- * Útil para despesas recorrentes que ainda não estão configuradas
  */
 export default function DuplicarMesAnterior({ empresaId }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useUser();
+  const { hasPermission, isAdmin, isLoading: loadingPermissions } = usePermissions();
+  const { empresasDoGrupo, filtrarPorContexto, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { groupId, empresaId: empresaContextoId, scopeType } = contextoCanonico;
+
+  const canCreateContaPagar = !loadingPermissions && contextoValido && (
+    isAdmin() ||
+    hasPermission('Financeiro', 'ContaPagar', 'criar') ||
+    hasPermission('Financeiro', 'ContasPagar', 'criar') ||
+    hasPermission('Financeiro', null, 'criar')
+  );
+
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [empresaSelecionada, setEmpresaSelecionada] = useState(empresaId || '');
+  const [empresaSelecionada, setEmpresaSelecionada] = useState(empresaId || empresaContextoId || 'TODAS');
   const [incluirRecorrentes, setIncluirRecorrentes] = useState(false);
   const [mesReferencia, setMesReferencia] = useState(() => {
     const hoje = new Date();
@@ -35,28 +47,26 @@ export default function DuplicarMesAnterior({ empresaId }) {
   });
   const [contasSelecionadas, setContasSelecionadas] = useState([]);
 
-  const { data: empresas = [] } = useQuery({
-    queryKey: ['empresas'],
-    queryFn: () => base44.entities.Empresa.list(),
-  });
+  const empresas = empresasDoGrupo || [];
+  const contextKey = JSON.stringify([groupId, empresaContextoId, scopeType, user?.id]);
 
   const { data: configsRecorrentes = [] } = useQuery({
-    queryKey: ['configs-recorrentes'],
-    queryFn: () => base44.entities.ConfiguracaoDespesaRecorrente.list(),
-    enabled: dialogOpen && !incluirRecorrentes
+    queryKey: ['configs-recorrentes', contextKey],
+    queryFn: () => filtrarPorContexto('ConfiguracaoDespesaRecorrente', {}, '-created_date', 100),
+    enabled: dialogOpen && !incluirRecorrentes && canCreateContaPagar && !carregandoContexto
   });
 
   const { data: contasMesAnterior = [] } = useQuery({
-    queryKey: ['contas-pagar-mes-anterior', empresaSelecionada, mesReferencia, incluirRecorrentes],
+    queryKey: ['contas-pagar-mes-anterior', contextKey, empresaSelecionada, mesReferencia, incluirRecorrentes],
     queryFn: async () => {
       const [ano, mes] = mesReferencia.split('-');
-      const inicio = new Date(parseInt(ano), parseInt(mes) - 1, 1);
-      const fim = new Date(parseInt(ano), parseInt(mes), 0);
+      const inicio = new Date(parseInt(ano, 10), parseInt(mes, 10) - 1, 1);
+      const fim = new Date(parseInt(ano, 10), parseInt(mes, 10), 0);
 
-      const filtro = empresaSelecionada ? { empresa_id: empresaSelecionada } : {};
-      const list = await base44.entities.ContaPagar.filter(filtro);
+      const filtro = empresaSelecionada && empresaSelecionada !== 'TODAS' ? { empresa_id: empresaSelecionada } : {};
+      const list = await filtrarPorContexto('ContaPagar', filtro, '-data_vencimento', 200);
 
-      let contasFiltradas = list.filter(c => {
+      let contasFiltradas = (list || []).filter(c => {
         const dataVenc = new Date(c.data_vencimento);
         return dataVenc >= inicio && dataVenc <= fim;
       });
@@ -68,23 +78,28 @@ export default function DuplicarMesAnterior({ empresaId }) {
 
       return contasFiltradas;
     },
-    enabled: dialogOpen
+    enabled: dialogOpen && canCreateContaPagar && !carregandoContexto
   });
 
   const duplicarMutation = useMutation({
     mutationFn: async () => {
+      if (!canCreateContaPagar) {
+        throw new Error('Sem permissão ou contexto inválido para duplicar despesas.');
+      }
       const contasDuplicar = contasMesAnterior.filter(c => contasSelecionadas.includes(c.id));
       const [anoDestino, mesDestino_] = mesDestino.split('-');
 
       const novasContas = contasDuplicar.map(conta => {
         const diaVencimento = new Date(conta.data_vencimento).getDate();
-        const novaDataVencimento = new Date(parseInt(anoDestino), parseInt(mesDestino_) - 1, diaVencimento);
+        const novaDataVencimento = new Date(parseInt(anoDestino, 10), parseInt(mesDestino_, 10) - 1, diaVencimento);
 
         return {
           ...conta,
           id: undefined,
           created_date: undefined,
           updated_date: undefined,
+          group_id: conta.group_id || groupId,
+          empresa_id: conta.empresa_id || (empresaSelecionada !== 'TODAS' ? empresaSelecionada : empresaContextoId),
           data_emissao: new Date().toISOString().split('T')[0],
           data_vencimento: novaDataVencimento.toISOString().split('T')[0],
           status: "Pendente",
@@ -102,13 +117,25 @@ export default function DuplicarMesAnterior({ empresaId }) {
       toast({ title: `✅ ${novasContas.length} despesa(s) duplicada(s) para ${mesDestino}!` });
       setDialogOpen(false);
       setContasSelecionadas([]);
-    }
+    },
+    onError: (err) => {
+      toast({
+        title: "Erro ao duplicar despesas",
+        description: err?.message || "Não foi possível duplicar as despesas selecionadas.",
+        variant: "destructive"
+      });
+    },
   });
 
   return (
-    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+    <Dialog open={dialogOpen} onOpenChange={(open) => { if (open && !canCreateContaPagar) return; setDialogOpen(open); }}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="border-purple-300 text-purple-700 hover:bg-purple-50">
+        <Button
+          variant="outline"
+          disabled={!canCreateContaPagar}
+          data-permission="Financeiro.ContaPagar.criar"
+          className="border-purple-300 text-purple-700 hover:bg-purple-50"
+        >
           <Copy className="w-4 h-4 mr-2" />
           Duplicar Mês Anterior
         </Button>
@@ -126,7 +153,7 @@ export default function DuplicarMesAnterior({ empresaId }) {
                 <SelectValue placeholder="Todas as empresas" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={null}>Todas as empresas</SelectItem>
+                <SelectItem value="TODAS">Todas as empresas</SelectItem>
                 {empresas.map(emp => (
                   <SelectItem key={emp.id} value={emp.id}>{emp.nome_fantasia || emp.razao_social}</SelectItem>
                 ))}
@@ -233,7 +260,8 @@ export default function DuplicarMesAnterior({ empresaId }) {
           </Button>
           <Button
             onClick={() => duplicarMutation.mutate()}
-            disabled={contasSelecionadas.length === 0 || duplicarMutation.isPending}
+            disabled={!canCreateContaPagar || contasSelecionadas.length === 0 || duplicarMutation.isPending}
+            data-permission="Financeiro.ContaPagar.criar"
             className="bg-purple-600 hover:bg-purple-700"
           >
             <CheckCircle2 className="w-4 h-4 mr-2" />

@@ -475,9 +475,23 @@ const clientePresentationHunks = [
   ],
 ];
 
+// A #1292 alterou apenas as classes do modal e dos contêineres de rolagem.
+const clienteModalLayoutHunks = [
+  ["      <Tabs value={activeTab} onValueChange={setActiveTab} className=\"flex-1 min-h-0 flex flex-col overflow-hidden\">\n", "      <Tabs value={activeTab} onValueChange={setActiveTab} className=\"flex-1 flex flex-col overflow-hidden\">\n"],
+  ["        <ScrollArea className=\"flex-1 min-h-0\">\n", "        <ScrollArea className=\"flex-1\">\n"],
+  ["    return <div className=\"w-full h-full min-h-0 flex flex-col bg-white overflow-hidden\">{content}</div>;\n", "    return <div className=\"w-full h-full flex flex-col bg-white\">{content}</div>;\n"],
+  ["      <DialogContent className=\"w-full max-w-5xl h-[90vh] max-h-[92vh] flex flex-col p-0 overflow-hidden\">\n", "      <DialogContent className=\"max-w-[95vw] max-h-[95vh] w-full h-full flex flex-col p-0 overflow-hidden\">\n"],
+];
+
 export function clienteDocumentoRemainder(text) {
   text = clienteInativacaoRemainder(text);
   let source = text.replace(/\r\n/g, '\n');
+  if (clienteModalLayoutHunks.some(([after]) => source.includes(after))) {
+    for (const [after, before] of clienteModalLayoutHunks) {
+      assert.equal(source.split(after).length, 2, 'exact client modal layout change');
+      source = source.replace(after, () => before);
+    }
+  }
   if (source.includes('aria-label="Abas do cadastro de cliente"')) {
     for (const [after, before] of clientePresentationHunks) {
       assert.equal(source.split(after).length, 2, `exact client presentation: ${after.slice(0, 130)}`);

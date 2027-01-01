@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,11 +12,37 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import PontoForm from "./PontoForm";
 import { useWindow } from "@/components/lib/useWindow";
+import usePermissions from "@/components/lib/usePermissions";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
 import { toast } from "sonner";
 
 export default function PontoTab({ pontos, colaboradores }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { openWindow } = useWindow();
+  const { user } = useUser();
+  const { hasPermission, isAdmin, isLoading: loadingPermissions } = usePermissions();
+  const { createInContext, updateInContext, contextoValido } = useContextoVisual();
+
+  const canCreatePonto = !loadingPermissions && contextoValido && (
+    isAdmin() ||
+    hasPermission('RH', 'Ponto', 'criar') ||
+    hasPermission('RH', null, 'criar')
+  );
+  const canApprovePonto = !loadingPermissions && contextoValido && (
+    isAdmin() ||
+    hasPermission('RH', 'Ponto', 'aprovar') ||
+    hasPermission('RH', 'Ponto', 'editar') ||
+    hasPermission('RH', null, 'aprovar')
+  );
+  const canRejectPonto = !loadingPermissions && contextoValido && (
+    isAdmin() ||
+    hasPermission('RH', 'Ponto', 'rejeitar') ||
+    hasPermission('RH', 'Ponto', 'aprovar') ||
+    hasPermission('RH', 'Ponto', 'editar') ||
+    hasPermission('RH', null, 'rejeitar')
+  );
+
   const [formData, setFormData] = useState({
     colaborador_id: "",
     colaborador_nome: "",
@@ -35,6 +60,9 @@ export default function PontoTab({ pontos, colaboradores }) {
 
   const createMutation = useMutation({
     mutationFn: (/** @type {typeof formData} */ data) => {
+      if (!canCreatePonto) {
+        throw new Error('Sem permissão ou contexto inválido para registrar ponto.');
+      }
       // Calcular horas trabalhadas
       const calcularHoras = () => {
         if (!data.entrada_manha || !data.saida_tarde) return { horas_trabalhadas: undefined, horas_extras: undefined };
@@ -56,7 +84,7 @@ export default function PontoTab({ pontos, colaboradores }) {
 
       const { horas_trabalhadas, horas_extras } = calcularHoras();
 
-      return base44.entities.Ponto.create({
+      return createInContext('Ponto', {
         ...data,
         horas_trabalhadas,
         horas_extras
@@ -67,24 +95,46 @@ export default function PontoTab({ pontos, colaboradores }) {
       setIsDialogOpen(false);
       resetForm();
     },
+    onError: (err) => {
+      toast.error(err?.message || 'Erro ao registrar ponto');
+    },
   });
 
   const aprovarMutation = useMutation({
-    mutationFn: (/** @type {{id: string}} */ { id }) => base44.entities.Ponto.update(id, {
-      status: 'Aprovado',
-      aprovado_por: 'Sistema'
-    }),
+    mutationFn: (/** @type {{id: string}} */ { id }) => {
+      if (!canApprovePonto) {
+        throw new Error('Sem permissão para aprovar ponto.');
+      }
+      return updateInContext('Ponto', id, {
+        status: 'Aprovado',
+        aprovado_por: user?.full_name || user?.email || 'Usuário'
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pontos'] });
+      toast.success('Ponto aprovado');
+    },
+    onError: (err) => {
+      toast.error(err?.message || 'Erro ao aprovar ponto');
     },
   });
 
   const rejeitarMutation = useMutation({
-    mutationFn: (/** @type {{id: string}} */ { id }) => base44.entities.Ponto.update(id, {
-      status: 'Rejeitado'
-    }),
+    mutationFn: (/** @type {{id: string}} */ { id }) => {
+      if (!canRejectPonto) {
+        throw new Error('Sem permissão para rejeitar ponto.');
+      }
+      return updateInContext('Ponto', id, {
+        status: 'Rejeitado',
+        rejeitado_por: user?.full_name || user?.email || 'Usuário'
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pontos'] });
+      toast.success('Ponto rejeitado');
+    },
+    onError: (err) => {
+      toast.error(err?.message || 'Erro ao rejeitar ponto');
     },
   });
 
@@ -152,6 +202,8 @@ export default function PontoTab({ pontos, colaboradores }) {
 
         <Button 
           className="bg-pink-600 hover:bg-pink-700"
+          disabled={!canCreatePonto}
+          data-permission="RH.Ponto.criar"
           onClick={() => openWindow(PontoForm, {
             windowMode: true,
             onSubmit: async (data) => {
@@ -350,6 +402,8 @@ export default function PontoTab({ pontos, colaboradores }) {
                         <Button
                           variant="ghost"
                           size="icon"
+                          disabled={!canApprovePonto || aprovarMutation.isPending}
+                          data-permission="RH.Ponto.aprovar"
                           onClick={() => aprovarMutation.mutate({ id: ponto.id })}
                           className="text-green-600 hover:text-green-700 hover:bg-green-50"
                           aria-label="Aprovar ponto"
@@ -359,6 +413,8 @@ export default function PontoTab({ pontos, colaboradores }) {
                         <Button
                           variant="ghost"
                           size="icon"
+                          disabled={!canRejectPonto || rejeitarMutation.isPending}
+                          data-permission="RH.Ponto.rejeitar"
                           onClick={() => rejeitarMutation.mutate({ id: ponto.id })}
                           className="text-red-600 hover:text-red-700 hover:bg-red-50"
                           aria-label="Rejeitar ponto"

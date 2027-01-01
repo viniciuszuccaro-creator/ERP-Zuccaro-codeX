@@ -23,10 +23,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import EmpresaForm from "@/components/cadastros/EmpresaForm";
+import usePermissions from "@/components/lib/usePermissions";
+import ProtectedSection from "@/components/security/ProtectedSection";
 
 export default function Empresas() {
+  const { hasPermission, isLoading: loadingPermissions } = usePermissions();
   const { filterInContext, createInContext, updateInContext, grupoAtual, empresaAtual } = useContextoVisual();
   const groupIdCadastro = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const canView = !loadingPermissions && (hasPermission('Cadastros', 'Empresa', 'visualizar') || hasPermission('Cadastros', 'organizacional', 'visualizar'));
+  const canCreate = !loadingPermissions && (hasPermission('Cadastros', 'Empresa', 'criar') || hasPermission('Cadastros', 'organizacional', 'criar'));
+  const canEdit = !loadingPermissions && (hasPermission('Cadastros', 'Empresa', 'editar') || hasPermission('Cadastros', 'organizacional', 'editar'));
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEmpresa, setEditingEmpresa] = useState(null);
@@ -36,7 +42,7 @@ export default function Empresas() {
   const { data: empresas = [] } = useQuery({
     queryKey: ['empresas-cadastro', groupIdCadastro],
     queryFn: () => filterInContext('Empresa', {}, '-created_date', undefined, 'group_id'),
-    enabled: Boolean(groupIdCadastro),
+    enabled: Boolean(groupIdCadastro) && canView,
   });
 
   const invalidateEmpresasQueries = () => {
@@ -73,12 +79,20 @@ export default function Empresas() {
   });
 
   const handleEdit = (empresa) => {
+    if (!canEdit) {
+      toast.error("Sem permissão para editar empresas.");
+      return;
+    }
     setEditingEmpresa(empresa);
     setIsDialogOpen(true);
   };
 
   /** @param {Record<string, unknown>} payload */
   const handleEmpresaFormSubmit = (payload) => {
+    if (editingEmpresa?.id ? !canEdit : !canCreate) {
+      toast.error("Sem permissão para salvar empresa.");
+      return;
+    }
     const groupId = payload?.group_id
       || payload?.grupo_id
       || editingEmpresa?.group_id
@@ -119,7 +133,8 @@ export default function Empresas() {
   const filiais = empresas.filter(e => e.tipo === 'Filial').length;
 
   return (
-    <div className="w-full h-full p-6 lg:p-8 space-y-6">
+    <ProtectedSection module="Cadastros" section="Empresa" action="visualizar">
+    <div className="w-full h-full p-6 lg:p-8 space-y-6" data-permission="Cadastros.Empresa.visualizar">
       <Alert className="border-sky-200 bg-sky-50" data-unify="empresas-cadastros-canonico">
         <AlertDescription className="text-sm text-sky-950">
           Cadastro mestre canônico: <Link className="underline font-medium" to={createPageUrl('Cadastros')}>Cadastros Gerais → Organizacional → Empresas</Link>
@@ -208,7 +223,10 @@ export default function Empresas() {
           type="button"
           className="bg-blue-600 hover:bg-blue-700"
           data-action="empresa-nova"
+          data-permission="Cadastros.Empresa.criar"
+          disabled={!canCreate}
           onClick={() => {
+            if (!canCreate) return;
             setEditingEmpresa(null);
             setIsDialogOpen(true);
           }}
@@ -315,6 +333,8 @@ export default function Empresas() {
                         variant="outline"
                         size="sm"
                         className="h-8 gap-1 px-2"
+                        disabled={!canEdit}
+                        data-permission="Cadastros.Empresa.editar"
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -445,5 +465,6 @@ export default function Empresas() {
         </DialogContent>
       </Dialog>
     </div>
+    </ProtectedSection>
   );
 }
