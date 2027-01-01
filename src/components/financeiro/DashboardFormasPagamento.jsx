@@ -1,71 +1,18 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useQuery } from '@tanstack/react-query';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import { TrendingUp, DollarSign, Zap, AlertTriangle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import HeaderFormasCompacto from './formas-pagamento/HeaderFormasCompacto';
 import KPIsFormas from './formas-pagamento/KPIsFormas';
-import useContextoVisual from '@/components/lib/useContextoVisual';
-import { useUser } from '@/components/lib/UserContext';
-import usePermissions from '@/components/lib/usePermissions';
+import useAnaliseFormasPagamento from './formas-pagamento/useAnaliseFormasPagamento';
 
 export default function DashboardFormasPagamento({ windowMode = false }) {
-  const { user } = useUser();
-  const { filterInContext, contextoCanonico, contextoValido, isLoading, filtroEmpresa } = useContextoVisual();
-  const { hasPermission } = usePermissions();
-  const { groupId, empresaId, scopeType } = contextoCanonico;
-  const contextKey = [user?.id, groupId, empresaId, scopeType, filtroEmpresa];
-  const canViewDashboard = hasPermission('Financeiro', 'Formas de Pagamento', 'visualizar') ||
-    hasPermission('Financeiro', 'Relatorios', 'visualizar') ||
-    hasPermission('Financeiro', null, 'visualizar');
-  const podeLerCatalogo = hasPermission('Cadastros', 'Financeiro', 'visualizar');
-  const podeConsultar = Boolean(user?.id && contextoValido && !isLoading && canViewDashboard && podeLerCatalogo);
-  const podeVerPedidos = hasPermission('Comercial', 'pedido', 'visualizar');
-  const podeVerReceber = hasPermission('Financeiro', 'ContaReceber', 'visualizar');
-  const podeVerCaixa = hasPermission('Financeiro', 'Caixa', 'visualizar') &&
-    hasPermission('Financeiro', 'Caixa', 'dados-sensiveis.visualizar');
-  const podeVerAnalise = podeConsultar && podeVerPedidos && podeVerReceber && podeVerCaixa;
-
-  async function consultarAmostra(entity, order) {
-    const pageSize = 500;
-    const first = await filterInContext(entity, {}, order, pageSize);
-    if (first.length < pageSize) return first;
-    const second = await filterInContext(entity, {}, order, pageSize, 'empresa_id', pageSize);
-    return [...first, ...second];
-  }
-
-  const consultaFormas = useQuery({
-    queryKey: ['formas-pagamento', ...contextKey],
-    queryFn: () => filterInContext('FormaPagamento', {}, 'descricao', 500),
-    enabled: podeConsultar,
-  });
-
-  const consultaPedidos = useQuery({
-    queryKey: ['pedidos-analytics-formas', ...contextKey],
-    queryFn: () => consultarAmostra('Pedido', '-created_date'),
-    enabled: podeVerAnalise,
-  });
-
-  const consultaReceber = useQuery({
-    queryKey: ['contas-receber-analytics-formas', ...contextKey],
-    queryFn: () => consultarAmostra('ContaReceber', '-created_date'),
-    enabled: podeVerAnalise,
-  });
-
-  const consultaCaixa = useQuery({
-    queryKey: ['movimentos-caixa-analytics', ...contextKey],
-    queryFn: () => consultarAmostra('CaixaMovimento', '-data_movimento'),
-    enabled: podeVerAnalise,
-  });
-
-  const consultas = [consultaFormas, consultaPedidos, consultaReceber, consultaCaixa];
-  const analiseDisponivel = podeVerAnalise && consultas.every(consulta => consulta.isSuccess);
-  const formasPagamento = podeConsultar && consultaFormas.isSuccess ? consultaFormas.data ?? [] : [];
-  const pedidos = analiseDisponivel ? consultaPedidos.data ?? [] : [];
-  const contasReceber = analiseDisponivel ? consultaReceber.data ?? [] : [];
-  const movimentosCaixa = analiseDisponivel ? consultaCaixa.data ?? [] : [];
+  const {
+    podeConsultar, podeVerAnalise, analiseDisponivel, carregando, falha, catalogoDisponivel,
+    formasPagamento, pedidos, contasReceber, movimentosCaixa,
+  } = useAnaliseFormasPagamento();
 
   const analisarUso = () => {
     const usoPorForma = new Map();
@@ -107,7 +54,7 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
       data-permission="Financeiro.Formas de Pagamento.visualizar"
       data-context-required="group-or-company"
     >
-      {!isLoading && !podeConsultar && (
+      {!carregando && !podeConsultar && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertDescription>
             Selecione grupo ou empresa e confira as permissões do dashboard e do cadastro de formas de pagamento.
@@ -115,13 +62,12 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
         </Alert>
       )}
       <HeaderFormasCompacto />
-      {podeConsultar && consultaFormas.isSuccess && <KPIsFormas totalAtivas={totalAtivas} totalPDV={totalPDV} totalEcommerce={totalEcommerce} totalIntegradas={totalIntegradas} />}
+      {catalogoDisponivel && <KPIsFormas totalAtivas={totalAtivas} totalPDV={totalPDV} totalEcommerce={totalEcommerce} totalIntegradas={totalIntegradas} />}
 
-      {(isLoading || (podeConsultar && consultaFormas.isPending) ||
-        (podeVerAnalise && consultas.some(consulta => consulta.isPending))) && (
+      {carregando && (
         <p role="status">Carregando dados de formas de pagamento…</p>
       )}
-      {podeConsultar && (consultaFormas.isError || (podeVerAnalise && consultas.some(consulta => consulta.isError))) && (
+      {falha && (
         <p role="alert">Não foi possível carregar todos os dados de formas de pagamento.</p>
       )}
       {podeConsultar && !podeVerAnalise && (

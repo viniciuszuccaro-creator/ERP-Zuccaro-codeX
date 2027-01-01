@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { encodeCsvCell } from '@/components/lib/encodeCsvCell';
+import useAnaliseFormasPagamento from './formas-pagamento/useAnaliseFormasPagamento';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { TrendingUp, Download, Calendar, DollarSign, Filter } from 'lucide-react';
 import { format, subDays } from 'date-fns';
@@ -13,39 +13,17 @@ import { format, subDays } from 'date-fns';
  * Análise temporal, comparativo e exportação
  */
 export default function RelatorioFormasPagamento() {
-  const [periodo, setPeriodo] = useState(30); // dias
-  
-  const { data: formasPagamento = [] } = useQuery({
-    queryKey: ['formas-pagamento'],
-    queryFn: () => base44.entities.FormaPagamento.list(),
-  });
+  const [periodo, setPeriodo] = useState(30);
+  const dataInicio = format(subDays(new Date(), periodo), 'yyyy-MM-dd');
+  const {
+    analiseDisponivel, canExport, carregando, falha,
+    formasPagamento, pedidos, contasReceber, movimentosCaixa,
+  } = useAnaliseFormasPagamento({ dataInicio, maxPages: 4 });
 
-  const { data: pedidos = [] } = useQuery({
-    queryKey: ['pedidos-relatorio', periodo],
-    queryFn: async () => {
-      const dataInicio = subDays(new Date(), periodo);
-      const todos = await base44.entities.Pedido.list('-created_date', 2000);
-      return todos.filter(p => new Date(p.data_pedido) >= dataInicio);
-    },
-  });
-
-  const { data: contasReceber = [] } = useQuery({
-    queryKey: ['contas-receber-relatorio', periodo],
-    queryFn: async () => {
-      const dataInicio = subDays(new Date(), periodo);
-      const todas = await base44.entities.ContaReceber.list('-created_date', 2000);
-      return todas.filter(c => new Date(c.data_emissao) >= dataInicio);
-    },
-  });
-
-  const { data: movimentosCaixa = [] } = useQuery({
-    queryKey: ['movimentos-caixa-relatorio', periodo],
-    queryFn: async () => {
-      const dataInicio = subDays(new Date(), periodo);
-      const todos = await base44.entities.CaixaMovimento.list('-data_movimento', 2000);
-      return todos.filter(m => new Date(m.data_movimento) >= dataInicio);
-    },
-  });
+  if (!analiseDisponivel) {
+    if (falha) return <p role="alert">Não foi possível carregar o relatório de formas de pagamento.</p>;
+    return <p role="status">{carregando ? 'Carregando relatório…' : 'Relatório indisponível no contexto atual.'}</p>;
+  }
 
   // ANALYTICS TEMPORAL
   const gerarDadosTemporal = () => {
@@ -58,10 +36,10 @@ export default function RelatorioFormasPagamento() {
       
       formasPagamento.forEach(forma => {
         const pedidosDia = pedidos.filter(p => 
-          format(new Date(p.data_pedido), 'dd/MM') === dataStr && 
+          String(p.data_pedido || '').slice(0, 10) === format(data, 'yyyy-MM-dd') &&
           p.forma_pagamento === forma.descricao
         );
-        const valorDia = pedidosDia.reduce((sum, p) => sum + (p.valor_total || 0), 0);
+        const valorDia = pedidosDia.reduce((sum, p) => sum + (Number(p.valor_total) || 0), 0);
         registro[forma.descricao] = valorDia;
       });
       
@@ -79,9 +57,9 @@ export default function RelatorioFormasPagamento() {
     const contasForma = contasReceber.filter(c => c.forma_recebimento === forma.descricao);
     const movimentosForma = movimentosCaixa.filter(m => m.forma_pagamento === forma.descricao);
     
-    const valorPedidos = pedidosForma.reduce((sum, p) => sum + (p.valor_total || 0), 0);
-    const valorContas = contasForma.reduce((sum, c) => sum + (c.valor_recebido || c.valor || 0), 0);
-    const valorMovimentos = movimentosForma.reduce((sum, m) => sum + (m.valor || 0), 0);
+    const valorPedidos = pedidosForma.reduce((sum, p) => sum + (Number(p.valor_total) || 0), 0);
+    const valorContas = contasForma.reduce((sum, c) => sum + (Number(c.valor_recebido ?? c.valor) || 0), 0);
+    const valorMovimentos = movimentosForma.reduce((sum, m) => sum + (Number(m.valor) || 0), 0);
     
     return {
       forma,
@@ -98,6 +76,7 @@ export default function RelatorioFormasPagamento() {
   const valorTotalGeral = totalizadores.reduce((sum, t) => sum + t.valor_total, 0);
 
   const exportarCSV = () => {
+    if (!canExport) return;
     const headers = ['Forma de Pagamento', 'Tipo', 'Pedidos', 'Contas', 'Movimentos', 'Valor Total', 'Ticket Médio', '% do Total'];
     const rows = totalizadores.map(t => [
       t.forma.descricao,
@@ -107,16 +86,20 @@ export default function RelatorioFormasPagamento() {
       t.movimentos,
       t.valor_total.toFixed(2),
       t.ticket_medio.toFixed(2),
-      ((t.valor_total / valorTotalGeral) * 100).toFixed(1) + '%'
+      (valorTotalGeral ? (t.valor_total / valorTotalGeral) * 100 : 0).toFixed(1) + '%'
     ]);
     
-    const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+    const csv = [headers, ...rows].map(row => row.map(encodeCsvCell).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `relatorio-formas-pagamento-${periodo}dias.csv`;
-    a.click();
+    try {
+      a.click();
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    }
   };
 
   return (
@@ -146,7 +129,7 @@ export default function RelatorioFormasPagamento() {
             90 dias
           </Button>
         </div>
-        <Button onClick={exportarCSV} className="bg-green-600 hover:bg-green-700">
+        <Button disabled={!canExport} onClick={exportarCSV} className="bg-green-600 hover:bg-green-700">
           <Download className="w-4 h-4 mr-2" />
           Exportar CSV
         </Button>
@@ -201,7 +184,7 @@ export default function RelatorioFormasPagamento() {
                   cx="50%"
                   cy="50%"
                   outerRadius={100}
-                  label={(entry) => `${((entry.valor_total / valorTotalGeral) * 100).toFixed(0)}%`}
+                  label={(entry) => `${(valorTotalGeral ? (entry.valor_total / valorTotalGeral) * 100 : 0).toFixed(0)}%`}
                 >
                   {totalizadores.filter(t => t.valor_total > 0).map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -276,7 +259,7 @@ export default function RelatorioFormasPagamento() {
                     </td>
                     <td className="text-right p-3">
                       <Badge className={index < 3 ? 'bg-green-600' : 'bg-slate-600'}>
-                        {((item.valor_total / valorTotalGeral) * 100).toFixed(1)}%
+                        {(valorTotalGeral ? (item.valor_total / valorTotalGeral) * 100 : 0).toFixed(1)}%
                       </Badge>
                     </td>
                   </tr>
