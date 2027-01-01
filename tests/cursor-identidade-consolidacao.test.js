@@ -418,7 +418,18 @@ test('OperadorCaixa CondicaoComercial MoedaIndice e ContatoB2B graduaram ID-only
 });
 
 test('visualizer retains existing contracts after exact alias labels and initial-ID integration hunks', () => {
-  const path = 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx', source = clienteNavigationRemainder(perfilViewerRemainder(scopeListCacheRemainder(read(path)))), ast = tree(path, source);
+  const path = 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx';
+  let source = clienteNavigationRemainder(perfilViewerRemainder(scopeListCacheRemainder(read(path))));
+  // Reconhece somente as classes do modal alteradas na #1292.
+  const reviewedModalLayout = [
+    ["              className=\"bg-white rounded-xl w-full max-w-5xl h-[90vh] max-h-[92vh] overflow-hidden shadow-2xl pointer-events-auto flex flex-col\"\n", "              className=\"bg-white rounded-xl w-full max-w-4xl max-h-[92vh] overflow-auto shadow-2xl pointer-events-auto flex flex-col\"\n"],
+    ["              <div className=\"p-6 flex-1 min-h-0 overflow-auto flex flex-col\">\n", "              <div className=\"p-6 flex-1 overflow-auto\">\n"],
+  ];
+  for (const [current, previous] of reviewedModalLayout) {
+    assert.equal(source.split(current).length, 2, 'exact visualizer modal layout change');
+    source = source.replace(current, () => previous);
+  }
+  const ast = tree(path, source);
   const aliases = ['cadastroFiscal', 'comissao', 'notaFiscal'];
   const found = { aliases: 0, labels: 0, fallback: 0 };
   const transform = context => {
