@@ -1,3 +1,4 @@
+import { confirmarPerfilSalvo } from './central-perfis-acesso/perfilSaveReceipt.js';
 import { perfilNoContextoDeEscrita } from './central-perfis-acesso/perfilExclusaoScope.js';
 import { z } from "zod";
 import { buildPerfilDeleteBlock, buildPerfilSaveBlock, normalizeEmpresaIds, toggleGlobalPermissoesState, togglePermissaoState, usuarioNoEscopo } from "./central-perfis-acesso/rbacScopeUtils";
@@ -536,7 +537,7 @@ export default function GerenciamentoAcessosCompleto() {
       const resultado = perfilId
         ? await updateInContext('PerfilAcesso', perfilId, payload)
         : await createInContext('PerfilAcesso', payload);
-      const registroId = perfilId || resultado?.id;
+      const registroId = confirmarPerfilSalvo(resultado, perfilId);
       const acao = perfilId ? "Edicao" : ({
         importacao: "Importacao", template: "Template", clone: "Clonagem",
       }[data.origem_configuracao] || "Criacao");

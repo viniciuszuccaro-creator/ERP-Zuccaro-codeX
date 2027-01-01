@@ -1,3 +1,4 @@
+import { confirmarPerfilSalvo } from './central-perfis-acesso/perfilSaveReceipt.js';
 import { perfilNoContextoDeEscrita } from './central-perfis-acesso/perfilExclusaoScope.js';
 import React, { useState, useMemo } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -119,15 +120,13 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
         ? await createInContext('PerfilAcesso', payload)
         : await updateInContext('PerfilAcesso', perfilId, payload);
 
-      if (!resultado?.id || (!criando && resultado.id !== perfilId)) {
-        throw new Error("O servidor não confirmou o perfil salvo.");
-      }
+      const registroId = confirmarPerfilSalvo(resultado, criando ? undefined : perfilId);
 
       await auditarPerfil({
         acao: criando ? 'Criacao' : 'Edicao',
         descricao: criando ? 'Perfil RBAC criado com escopo multiempresa.' : 'Perfil RBAC atualizado com escopo multiempresa.',
         dadosNovos: {
-          perfil_id: resultado?.id || perfilId || null,
+          perfil_id: registroId,
           nome_perfil: payload.nome_perfil,
           escopo_acesso: payload.escopo_acesso,
           permissoes_total: countPermissoesTotal(payload.permissoes),

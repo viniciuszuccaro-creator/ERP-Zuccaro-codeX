@@ -1,3 +1,4 @@
+import { confirmarPerfilSalvo } from '../src/components/sistema/central-perfis-acesso/perfilSaveReceipt.js';
 import {producerPresentationRemainder} from './helpers/producerPresentationRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +12,7 @@ const utils='src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 const central='src/components/sistema/CentralPerfisAcesso.jsx';
 for(const [file,hash] of [
   [utils,'bb920d90f7d2c67916ee89fd35b20f6f1b0f0cb9ffaa2ffecb8bc55c2229520e'],
-  [central,'5d4b58ad7d397c3aed158594a95c75528f21680c65b881bdabf5753b54049fa8'],
+  [central,'c29e845ae7a0b0a1b0bce4dbedfe9b7066ab305d3d0cde4e6d824d2898e1ef46'],
 ])test(`${file}: executable runtime matches the reviewed revision`,()=>{
   const emitted=ts.transpileModule(producerPresentationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
@@ -75,7 +76,7 @@ function deps(overrides={}){
   const writes=[],audits=[];
   return {writes,audits,bindings:{perfilAberto:null,contexto:'empresa',contextoValido:true,podeCriarPerfil:true,podeEditarPerfil:true,
     grupoAtivoId:'synthetic-group',empresaAtivaId:'synthetic-a',empresasGrupoIds:['synthetic-a'],
-    buildPerfilSaveBlock,buildPerfilRbacPayload,countPermissoesTotal,
+    buildPerfilSaveBlock,buildPerfilRbacPayload,countPermissoesTotal,confirmarPerfilSalvo,
     perfis:[{id:'synthetic-profile'}],perfilGravavelNoContexto:perfil=>!!perfil,
     auditarPerfil:async p=>audits.push(p),createInContext:async(...args)=>{writes.push(['create',...args]);return {id:'synthetic-profile'};},
     updateInContext:async(...args)=>{writes.push(['update',...args]);return {id:'synthetic-profile'};},...overrides}};
@@ -320,4 +321,23 @@ test('profile editor rejects a visible profile outside the writable scope before
  await assert.rejects(bind(bindings)({ nome_perfil: 'Synthetic' }), /neste contexto/);
  assert.deepEqual(writes, []);
  assert.deepEqual(audits, []);
+});
+
+test('advanced editor requires the same save receipt before auditing creation or editing', async () => {
+ const source = fs.readFileSync('src/components/sistema/GerenciamentoAcessosCompleto.jsx', 'utf8');
+ const start = source.indexOf('  const salvarPerfilMutation = useMutation(');
+ const end = source.indexOf('  const salvarPermissaoEmpresaMutation', start);
+ assert.ok(start >= 0 && end > start);
+ const bindSave = new Function('useMutation','buildPerfilSaveBlock','contexto','contextoValido','podeCriarPerfil',
+  'podeEditarPerfil','perfis','perfilGravavelNoContexto','empresaAtivaId','grupoAtivoId','updateInContext',
+  'createInContext','confirmarPerfilSalvo','registrarAuditoriaAcesso',
+  source.slice(start,end) + '\nreturn salvarPerfilMutation.mutationFn;');
+ const audits = [];
+ const run = (receipt, id) => bindSave(x => x, () => null, 'empresa', true, true, true, [{ id: 'p' }], () => true,
+  'e', 'g', async () => receipt, async () => receipt, confirmarPerfilSalvo, async (event) => audits.push(event))({ id });
+ await assert.rejects(run({ id: '' }), /não confirmou/);
+ await assert.rejects(run({ id: 'outro' }, 'p'), /não confirmou/);
+ assert.deepEqual(audits, []);
+ assert.deepEqual(await run({ id: 'novo' }), { registroId: 'novo', acao: 'Criacao' });
+ assert.equal(audits[0].registro_id, 'novo');
 });
