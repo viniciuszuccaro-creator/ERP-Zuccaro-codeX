@@ -12,31 +12,50 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DollarSign, CreditCard, Settings, Zap, CheckCircle2, Percent, Calendar, Landmark, Building2, Globe } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
+import { useUser } from "@/components/lib/UserContext";
 import usePermissions from "@/components/lib/usePermissions";
 import FormWrapper from "@/components/common/FormWrapper";
 import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRegistroField";
 import useCadastroReopenOnIdentity from "@/components/cadastros/useCadastroReopenOnIdentity";
 import { toast } from 'sonner';
 
-export default function FormaPagamentoFormCompleto({ formaPagamento, item, data, initialData, defaultValues, onSubmit, onSave, onClose, windowMode = false }) {
+export default function FormaPagamentoFormCompleto({ formaPagamento, item, data, initialData, defaultValues, onSubmit, onSave, onClose, isSubmitting = false, windowMode = false }) {
   const formaPagamentoNorm = formaPagamento || item || data || initialData || defaultValues;
   const [abaAtiva, setAbaAtiva] = useState('geral');
-  const { empresaAtual, grupoAtual, contexto, filterInContext } = useContextoVisual();
+  const { user } = useUser();
+  const { empresaAtual, contexto, contextoCanonico, contextoValido: contextoConfirmado, isLoading, filterInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || formaPagamentoNorm?.group_id || null;
-  const contextoValido = Boolean(empresaAtual?.id || groupId || formaPagamentoNorm?.empresa_id || formaPagamentoNorm?.group_id);
-  const podeCriar = hasPermission?.("Cadastros.FormaPagamento.criar") || hasPermission?.("Financeiro.FormaPagamento.criar");
-  const podeEditar = hasPermission?.("Cadastros.FormaPagamento.editar") || hasPermission?.("Financeiro.FormaPagamento.editar");
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextoValido = Boolean(user?.id && contextoConfirmado && !isLoading);
+  const scopeKey = contextoValido ? JSON.stringify([user.id, groupId, empresaId, scopeType]) : null;
+  const openedScope = useRef(scopeKey);
+  const scopeInvalidated = useRef(false);
+  const saving = useRef(false);
+  const activeScope = useRef(scopeKey);
+  const [salvando, setSalvando] = useState(false);
+  activeScope.current = scopeKey;
+
+  useEffect(() => {
+    if (!scopeKey) return;
+    if (openedScope.current === null) openedScope.current = scopeKey;
+    if (openedScope.current !== scopeKey) scopeInvalidated.current = true;
+  }, [scopeKey]);
+
+  const escopoAtual = !scopeInvalidated.current && (openedScope.current === null || openedScope.current === scopeKey);
+  const podeCriar = hasPermission("Cadastros", "Financeiro", "criar") ||
+    hasPermission("Cadastros.FormaPagamento.criar") || hasPermission("Financeiro.FormaPagamento.criar");
+  const podeEditar = hasPermission("Cadastros", "Financeiro", "editar") ||
+    hasPermission("Cadastros.FormaPagamento.editar") || hasPermission("Financeiro.FormaPagamento.editar");
   const { data: bancos = [] } = useQuery({
-    queryKey: ['bancos', groupId, empresaAtual?.id],
+    queryKey: ['bancos', scopeKey],
     queryFn: () => filterInContext('Banco', {}, 'nome_banco', 200),
-    enabled: contextoValido,
+    enabled: contextoValido && escopoAtual,
   });
 
   const { data: gateways = [] } = useQuery({
-    queryKey: ['gateways-pagamento', groupId, empresaAtual?.id],
+    queryKey: ['gateways-pagamento', scopeKey],
     queryFn: () => filterInContext('GatewayPagamento', { ativo: true }, 'nome', 200),
-    enabled: contextoValido,
+    enabled: contextoValido && escopoAtual,
   });
 
   const [formData, setFormData] = useState(() => formaPagamentoNorm || {
@@ -103,16 +122,27 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
     setFormData({...formData, configuracao_parcelas_cartao: novaConfig});
   };
 
-  const { boundId: formaBoundId } = useCadastroReopenOnIdentity(formaPagamentoNorm, {
+  const { boundId: formaBoundId, identityMismatch } = useCadastroReopenOnIdentity(formaPagamentoNorm, {
     formData,
     setFormData,
     clearOnNull: false,
     mapToForm: (record) => ({ ...record }),
   });
-  const podeSalvar = formaBoundId ? podeEditar : podeCriar;
+  const grupoRegistro = formaPagamentoNorm?.group_id || formaPagamentoNorm?.grupo_id;
+  const empresaRegistro = formaPagamentoNorm?.empresa_id;
+  const registroNoEscopo = (!grupoRegistro || grupoRegistro === groupId) &&
+    (scopeType !== 'empresa' || !empresaRegistro || empresaRegistro === empresaId);
+  const podeSalvar = contextoValido && escopoAtual && registroNoEscopo && !identityMismatch &&
+    (formaBoundId ? podeEditar : podeCriar);
 
   const handleSubmit = async () => {
-    if (!formData.descricao) {
+    if (saving.current || isSubmitting) return;
+    if (!escopoAtual || !registroNoEscopo || identityMismatch) {
+      toast.error('O contexto ou registro mudou. Reabra a forma de pagamento.');
+      return;
+    }
+    if (typeof onSubmit !== 'function') return;
+    if (!formData.descricao?.trim()) {
       toast.error('Preencha a descrição');
       return;
     }
@@ -133,9 +163,20 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
       ...(codigoReservado ? { codigo: codigoReservado } : {}),
     };
     if (!formaBoundId) delete payload.codigo;
-    if (onSubmit) onSubmit(payload);
-    if (onSave) onSave();
-    if (onClose) onClose();
+    saving.current = true;
+    setSalvando(true);
+    try {
+      const saved = await onSubmit(payload);
+      // O V24 encerra seu próprio fluxo. Outros consumidores confirmam sucesso explicitamente.
+      if (saved === true && activeScope.current === scopeKey && !scopeInvalidated.current) {
+        (onSave || onClose)?.();
+      }
+    } catch {
+      if (activeScope.current === scopeKey) toast.error('Não foi possível salvar a forma de pagamento.');
+    } finally {
+      saving.current = false;
+      setSalvando(false);
+    }
   };
 
   const tiposPagamento = [
@@ -156,6 +197,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
 
   const content = (
     <FormWrapper onSubmit={handleSubmit} externalData={formData} className={`${windowMode ? 'h-full overflow-auto p-6' : 'p-6'}`}>
+      {!escopoAtual && <p role="status">O contexto mudou. Reabra a forma de pagamento para editar.</p>}
       <Alert className="mb-6 border-blue-300 bg-blue-50">
         <AlertDescription className="text-sm text-blue-900">
           <strong>🏦 Forma de Pagamento:</strong> Configure métodos aceitos em PDV, Pedidos, E-commerce e Portal
@@ -712,12 +754,12 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
         <Button
           type="submit"
           className="bg-blue-600 hover:bg-blue-700 px-8"
-          disabled={!contextoValido || !podeSalvar}
+          disabled={!contextoValido || !podeSalvar || salvando || isSubmitting || typeof onSubmit !== 'function'}
           data-permission="Cadastros.FormaPagamento.salvar"
           data-sensitive="true"
         >
           <CheckCircle2 className="w-4 h-4 mr-2" />
-          {formaPagamentoNorm ? 'Atualizar Forma' : 'Criar Forma'}
+          {salvando || isSubmitting ? 'Salvando…' : formaPagamentoNorm ? 'Atualizar Forma' : 'Criar Forma'}
         </Button>
       </div>
     </FormWrapper>

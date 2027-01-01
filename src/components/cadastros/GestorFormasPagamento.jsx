@@ -91,8 +91,10 @@ export default function GestorFormasPagamento({ windowMode = false }) {
           await createInContext('FormaPagamento', data);
           queryClient.invalidateQueries({ queryKey: ['formas-pagamento'] });
           toast.success('✅ Forma criada!');
+          return true;
         } catch (error) {
           toast.error('❌ Erro: ' + error.message);
+          return false;
         }
       }
     }, {
@@ -112,8 +114,10 @@ export default function GestorFormasPagamento({ windowMode = false }) {
           await updateInContext('FormaPagamento', forma.id, data);
           queryClient.invalidateQueries({ queryKey: ['formas-pagamento'] });
           toast.success('✅ Forma atualizada!');
+          return true;
         } catch (error) {
           toast.error('❌ Erro: ' + error.message);
+          return false;
         }
       }
     }, {

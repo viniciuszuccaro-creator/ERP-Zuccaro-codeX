@@ -230,7 +230,7 @@ for (const [file, expected] of [
   ['comercial/FechamentoFinanceiroTab.jsx', 'ae386c90edc5194049336d95e493a01c868496b5e91dd78b2bf9240ad8e0ea21'],
   ['financeiro/CaixaPDVCompleto.jsx', '660c53cb0d8355e9cc6d0ed621b0ab1cd452051c2043329cee6b5269be561b52'],
   // P1 #351: FormaPagamento* adotam useCadastroReopenOnIdentity (hash atualizado de propósito).
-  ['cadastros/FormaPagamentoFormCompleto.jsx', 'f37728123bf4998449da69c12206e1ea3aadd8f794560cb330310b497366a2cf'],
+  ['cadastros/FormaPagamentoFormCompleto.jsx', '38954a90ca2c5aac95b2089e1e0e73cd92e98b1ae8fed21c1b68570b19462e5d'],
   // P1 #353: FormaPagamentoForm captura boundId no save (hash atualizado de propósito).
   // #397: windowMode chrome sky from-sky-50→to-sky-100 (hash atualizado de propósito; RBAC/reopen intactos).
   ['cadastros/FormaPagamentoForm.jsx', '8c93ec6f98f18ffc738e8f409788e04aace7f06a512939ea4a2ec7ff49486a97'],
