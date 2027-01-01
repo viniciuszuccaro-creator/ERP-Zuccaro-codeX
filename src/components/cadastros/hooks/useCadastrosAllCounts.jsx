@@ -18,6 +18,7 @@ import {
   BLOCOS_ENTITIES,
   buildCadastrosAllCountsFilter,
   fetchCadastrosAllCounts as fetchCountsCore,
+  isCadastrosCountsAuthError,
 } from "./cadastrosAllCountsCore.js";
 
 export { BLOCOS_ENTITIES, buildCadastrosAllCountsFilter, fetchCountsCore as fetchCadastrosAllCounts };
@@ -82,7 +83,7 @@ export default function useCadastrosAllCounts(openBlocks = [], selectedEntity) {
     placeholderData: undefined,
     refetchOnWindowFocus: false,
     refetchOnMount: true,
-    retry: 1,
+    retry: (failureCount, error) => !isCadastrosCountsAuthError(error) && failureCount < 1,
     retryDelay: (attempt) => Math.min(2000 * (attempt + 1), 8000),
   });
 

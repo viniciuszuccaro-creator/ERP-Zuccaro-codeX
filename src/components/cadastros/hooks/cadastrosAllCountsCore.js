@@ -15,6 +15,13 @@ export const BLOCOS_ENTITIES = {
 
 export const ALL_ENTITIES = Object.values(BLOCOS_ENTITIES).flat();
 
+/** @param {unknown} error */
+export function isCadastrosCountsAuthError(error) {
+  if (!error || typeof error !== 'object') return false;
+  const failure = /** @type {{status?: number, code?: string}} */ (error);
+  return failure.status === 401 || failure.code === 'AUTH_REQUIRED';
+}
+
 /** Alias estável — mesma função canônica do useEntityCounts. */
 export function buildCadastrosAllCountsFilter(entityName, empresaId, groupId, empresasDoGrupo) {
   return buildContextFilter(entityName, empresaId, groupId, empresasDoGrupo) ?? {};
@@ -139,6 +146,7 @@ export async function fetchCadastrosAllCounts({
     }
   } catch (error) {
     signal?.throwIfAborted();
+    if (isCadastrosCountsAuthError(error)) throw error;
     const maybePartial = /** @type {{ code?: string, message?: string }|null|undefined} */ (error);
     if (maybePartial?.code === 'READ_COUNT_PARTIAL' || maybePartial?.message === 'READ_COUNT_PARTIAL') {
       throw error;
@@ -184,6 +192,7 @@ export async function fetchCadastrosAllCounts({
       }
     } catch (sliceError) {
       signal?.throwIfAborted();
+      if (isCadastrosCountsAuthError(sliceError)) throw sliceError;
       if (typeof console !== 'undefined') {
         console.warn('[cadastrosAllCountsCore] Fatia auxiliar indisponivel; isolando entidades', sliceError);
       }
@@ -209,6 +218,7 @@ export async function fetchCadastrosAllCounts({
         }
       } catch (entityError) {
         signal?.throwIfAborted();
+        if (isCadastrosCountsAuthError(entityError)) throw entityError;
         if (typeof console !== 'undefined') {
           console.warn('[cadastrosAllCountsCore] Contagem auxiliar isolada falhou', row.entityName, entityError);
         }
