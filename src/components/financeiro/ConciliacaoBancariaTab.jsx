@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +20,7 @@ import {
 export default function ConciliacaoBancariaTab() {
   const queryClient = useQueryClient();
   const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
+  const { hasPermission, isLoading: loadingPermissions } = usePermissions();
   const { user } = useUser();
   const [periodo, setPeriodo] = useState({
     inicio: new Date(new Date().setDate(1)).toISOString().split('T')[0],
@@ -32,11 +32,20 @@ export default function ConciliacaoBancariaTab() {
   const empresaId = empresaAtual?.id || null;
   const sourceScope=typeof groupId==='string'&&typeof empresaId==='string'&&typeof user?.id==='string'
     ?{groupId,empresaId,actorId:user.id}:null;
-  const podeLerFonte=hasPermission('Financeiro','ContaBancariaEmpresa','visualizar')
+  const podeLerFonte=!loadingPermissions
+    &&hasPermission('Financeiro','ContaBancariaEmpresa','visualizar')
     &&hasPermission('Financeiro','ContaBancariaEmpresa','dados-sensiveis.visualizar')
     &&hasPermission('Financeiro','conciliacao','visualizar')
     &&hasPermission('Financeiro','conciliacao','dados-sensiveis.visualizar');
-  const podeImportarFonte=hasPermission('Financeiro','conciliacao','importar');
+  const podeLerConciliacao = !loadingPermissions && (
+    hasPermission('Financeiro', 'conciliacao', 'visualizar')
+    || hasPermission('Financeiro', 'ConciliacaoBancaria', 'visualizar')
+    || hasPermission('Financeiro', 'Conciliação Bancária', 'visualizar')
+  );
+  const podeLerContaBancaria = !loadingPermissions
+    && hasPermission('Financeiro', 'ContaBancariaEmpresa', 'visualizar')
+    && hasPermission('Financeiro', 'ContaBancariaEmpresa', 'dados-sensiveis.visualizar');
+  const podeImportarFonte=!loadingPermissions && hasPermission('Financeiro','conciliacao','importar');
   const podeLerMovimentos=podeLerFonte&&hasPermission('Financeiro','Caixa','visualizar')
     &&hasPermission('Financeiro','Caixa','dados-sensiveis.visualizar');
   const podeVincularFonte=podeLerMovimentos&&hasPermission('Financeiro','conciliacao','conciliar');
@@ -52,10 +61,12 @@ export default function ConciliacaoBancariaTab() {
     setContaSelecionadaId("");
     setSourceOpen(false);
   }, [contextKey, queryClient]);
-  const podeConciliar = hasPermission('Financeiro', 'ConciliacaoBancaria', 'conciliar')
+  const podeConciliar = !loadingPermissions && (
+    hasPermission('Financeiro', 'ConciliacaoBancaria', 'conciliar')
     || hasPermission('Financeiro', 'Conciliação Bancária', 'conciliar')
     || hasPermission('Financeiro', 'Conciliacao', 'conciliar')
-    || hasPermission('Financeiro', 'ContaReceber', 'conciliar');
+    || hasPermission('Financeiro', 'ContaReceber', 'conciliar')
+  );
   const controlesBloqueados = !contextoValido || !podeConciliar;
 
 
@@ -63,13 +74,13 @@ export default function ConciliacaoBancariaTab() {
   const { data: conciliacoes = [], isLoading } = useQuery({
     queryKey: ["conciliacao-bancaria", contextKey],
     queryFn: () => filterInContext('ConciliacaoBancaria', {}, '-data_conciliacao', 100),
-    enabled: contextoValido,
+    enabled: contextoValido && podeLerConciliacao,
   });
 
   const { data: contas = [] } = useQuery({
     queryKey: ["conta-bancaria-empresa", contextKey],
     queryFn: () => filterInContext('ContaBancariaEmpresa', {}, 'banco', 100),
-    enabled: contextoValido,
+    enabled: contextoValido && podeLerContaBancaria,
   });
 
   const podeAnalisarFonte = podeLerMovimentos && hasPermission('IA','financeiro_conciliacao','visualizar');
