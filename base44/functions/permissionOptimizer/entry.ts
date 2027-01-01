@@ -1,5 +1,5 @@
 ﻿import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { getUserAndPerfil, assertPermission } from './_lib/guard.js';
+import { getUserAndPerfil, assertPermission } from '../_lib/guard/entry.ts';
 
 function buildPermissionOptimizationAudit(sugestoes = {}, blocksByModule = {}) {
   const entries = Object.entries(sugestoes || {});

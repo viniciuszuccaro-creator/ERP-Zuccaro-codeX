@@ -264,6 +264,14 @@ test('estoque reservado e baixo estoque afetam sellable sem expor quantidade', a
   assert.equal(out.sellable, false);
 });
 
+test('saldo disponível acima do saldo líquido não anuncia produto sem estoque', async () => {
+  const result = await list(createState({
+    products: [product({ estoque_atual: 1, estoque_reservado: 1, estoque_disponivel: 1 })],
+  }));
+  assert.equal(result.items[0].availability, 'OUT_OF_STOCK');
+  assert.equal(result.items[0].sellable, false);
+});
+
 test('preco empresarial exige cliente vinculado e tabela do mesmo escopo', async () => {
   const state = createState();
   const result = await list(state, {

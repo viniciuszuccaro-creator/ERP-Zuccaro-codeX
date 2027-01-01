@@ -1,4 +1,4 @@
-import { stockAudit } from '../estoque/auditUtils.js';
+import { stockAudit } from '../../estoque/auditUtils/entry.ts';
 
 // Helper: auditoria padronizada para reservas/movimentos gerados a partir do Pedido
 export async function auditPedidoReserva(base44, user, { pedido, movimentos }) {

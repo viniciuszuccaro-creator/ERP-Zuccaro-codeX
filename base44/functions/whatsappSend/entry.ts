@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
-import { completeGuardCallScope, recordMatchesGuardScope, requireEntityGuard } from './_lib/security/guardCallPolicy.js';
-import { verifyMfaDeliverySignature } from './_lib/security/totpVerificationPolicy/entry.ts';
+import { completeGuardCallScope, recordMatchesGuardScope, requireEntityGuard } from '../_lib/security/guardCallPolicy/entry.ts';
+import { verifyMfaDeliverySignature } from '../_lib/security/totpVerificationPolicy/entry.ts';
 
 const reportWhatsappFailure = (operation, error, context = {}) => {
   console.error('[whatsappSend] ' + operation, {

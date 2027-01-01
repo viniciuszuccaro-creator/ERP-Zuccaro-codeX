@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
-import { completeGuardCallScope, requireEntityGuard } from './_lib/security/guardCallPolicy.js';
+import { completeGuardCallScope, requireEntityGuard } from '../_lib/security/guardCallPolicy/entry.ts';
 
 const reportReadyToInvoiceFailure = (operation, error, context = {}) => {
   console.error('[onPedidoReadyToInvoice] ' + operation, {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +26,7 @@ import usePermissions from '@/components/lib/usePermissions';
  * V21.6 - AUTOMAÇÃO COMPLETA DO FLUXO DE PEDIDO
  *
  * Fluxo Automático:
- * 1. Aprovação → Baixa de Estoque
+ * 1. Reserva de Estoque
  * 2. Gerar Financeiro (Contas a Receber)
  * 3. Criar Entrega/Retirada
  * 4. Status → Pronto para Faturar
@@ -44,8 +44,9 @@ export default function AutomacaoFluxoPedido({
   // V21.6: Multi-empresa
   const empresaProcessamento = empresaId || pedido?.empresa_id;
   const { user } = useUser();
-  const { filterInContext, createInContext, updateInContext, empresaAtual, grupoAtual } = useContextoVisual();
+  const { createInContext, empresaAtual, grupoAtual } = useContextoVisual();
   const { hasPermission } = usePermissions();
+  const fechamentoEmCurso = useRef(false);
   const [executando, setExecutando] = useState(false);
   const [etapaConcluida, setEtapaConcluida] = useState({
     estoque: false,
@@ -114,213 +115,9 @@ export default function AutomacaoFluxoPedido({
     }
   }, [autoExecute, permitido]);
 
-  // ETAPA 1: Baixar Estoque (DEPRECATED - usar hook centralizado)
-  const baixarEstoque = async () => {
-    adicionarLog('🔄 Iniciando baixa de estoque...', 'info');
-
-    try {
-      const itensParaBaixar = [
-        ...(pedido.itens_revenda || []),
-        ...(pedido.itens_armado_padrao || []),
-        ...(pedido.itens_corte_dobra || [])
-      ];
-
-      let totalBaixado = 0;
-
-      for (const item of itensParaBaixar) {
-        if (item.produto_id) {
-          const produtos = await filterInContext('Produto', {
-            id: item.produto_id,
-            empresa_id: pedido.empresa_id
-          }, undefined, 1);
-
-          const produto = produtos[0];
-          if (produto) {
-            const estoqueAtual = produto.estoque_atual || 0;
-            const quantidade = item.quantidade || 0;
-
-            if (estoqueAtual >= quantidade) {
-              const novoEstoque = estoqueAtual - quantidade;
-
-              // Criar movimentação
-              await createInContext('MovimentacaoEstoque', {
-                group_id: groupId,
-                empresa_id: pedido.empresa_id,
-                tipo_movimento: "saida",
-                origem_movimento: "pedido",
-                origem_documento_id: pedido.id,
-                produto_id: item.produto_id,
-                produto_descricao: item.descricao || item.produto_descricao,
-                codigo_produto: item.codigo_sku,
-                quantidade: quantidade,
-                unidade_medida: item.unidade,
-                estoque_anterior: estoqueAtual,
-                estoque_atual: novoEstoque,
-                disponivel_anterior: estoqueAtual,
-                disponivel_atual: novoEstoque,
-                data_movimentacao: new Date().toISOString(),
-                documento: pedido.numero_pedido,
-                motivo: `Baixa automática - Fechamento de pedido`,
-                responsavel: "Sistema Automático",
-                aprovado: true
-              });
-
-              // Atualizar estoque
-              await updateInContext('Produto', item.produto_id, {
-                estoque_atual: novoEstoque
-              });
-
-              totalBaixado++;
-              adicionarLog(`✅ ${item.descricao}: ${quantidade} ${item.unidade} baixado(s)`, 'success');
-            } else {
-              adicionarLog(`⚠️ ${item.descricao}: Estoque insuficiente (${estoqueAtual}/${quantidade})`, 'warning');
-            }
-          }
-        }
-      }
-
-      setEtapaConcluida(prev => ({ ...prev, estoque: true }));
-      setProgresso(25);
-      adicionarLog(`✅ Estoque baixado: ${totalBaixado} itens processados`, 'success');
-      return true;
-    } catch (error) {
-      await auditFluxoPedido({
-        acao: 'Fechamento automatico falhou',
-        descricao: 'Falha na baixa de estoque do fechamento automatico',
-        sucesso: false,
-        detalhes: { erro: error.message }
-      });
-      adicionarLog(`❌ Erro ao baixar estoque: ${error.message}`, 'error');
-      throw error;
-    }
-  };
-
-  // ETAPA 2: Gerar Financeiro (Contas a Receber)
-  const gerarFinanceiro = async () => {
-    adicionarLog('💰 Gerando contas a receber...', 'info');
-
-    try {
-      const valorTotal = pedido.valor_total || 0;
-      const numeroParcelas = pedido.numero_parcelas || 1;
-      const valorParcela = valorTotal / numeroParcelas;
-      const dataEmissao = new Date();
-
-      for (let i = 1; i <= numeroParcelas; i++) {
-        const dataVencimento = new Date(dataEmissao);
-
-        // Calcular vencimento baseado no intervalo de parcelas
-        if (pedido.intervalo_parcelas) {
-          dataVencimento.setDate(dataVencimento.getDate() + (i * pedido.intervalo_parcelas));
-        } else {
-          dataVencimento.setDate(dataVencimento.getDate() + (i * 30)); // Padrão 30 dias
-        }
-
-        await createInContext('ContaReceber', {
-          group_id: groupId,
-          empresa_id: pedido.empresa_id,
-          origem_tipo: 'pedido',
-          descricao: `Venda - Pedido ${pedido.numero_pedido} - Parcela ${i}/${numeroParcelas}`,
-          cliente: pedido.cliente_nome,
-          cliente_id: pedido.cliente_id,
-          pedido_id: pedido.id,
-          valor: valorParcela,
-          data_emissao: dataEmissao.toISOString().split('T')[0],
-          data_vencimento: dataVencimento.toISOString().split('T')[0],
-          status: 'Pendente',
-          forma_recebimento: pedido.forma_pagamento || 'À Vista',
-          numero_documento: pedido.numero_pedido,
-          numero_parcela: `${i}/${numeroParcelas}`,
-          visivel_no_portal: true
-        });
-
-        adicionarLog(`✅ Parcela ${i}/${numeroParcelas}: R$ ${valorParcela.toFixed(2)} - Venc: ${dataVencimento.toLocaleDateString('pt-BR')}`, 'success');
-      }
-
-      setEtapaConcluida(prev => ({ ...prev, financeiro: true }));
-      setProgresso(50);
-      adicionarLog(`✅ Financeiro gerado: ${numeroParcelas} parcela(s)`, 'success');
-      return true;
-    } catch (error) {
-      adicionarLog(`❌ Erro ao gerar financeiro: ${error.message}`, 'error');
-      throw error;
-    }
-  };
-
-  // ETAPA 3: Criar Entrega ou Retirada
-  const criarLogistica = async () => {
-    adicionarLog('🚚 Criando registro de logística...', 'info');
-
-    try {
-      const tipoFrete = pedido.tipo_frete || 'CIF';
-
-      if (tipoFrete === 'Retirada') {
-        // Marcar como retirada no pedido
-        await updateInContext('Pedido', pedido.id, {
-          tipo_frete: 'Retirada',
-          observacoes_internas: (pedido.observacoes_internas || '') + '\n[AUTOMAÇÃO] Cliente irá retirar na loja.'
-        });
-
-        adicionarLog(`✅ Pedido marcado para RETIRADA`, 'success');
-      } else {
-        // Criar registro de entrega
-        await createInContext('Entrega', {
-          group_id: groupId,
-          empresa_id: pedido.empresa_id,
-          pedido_id: pedido.id,
-          numero_pedido: pedido.numero_pedido,
-          cliente_id: pedido.cliente_id,
-          cliente_nome: pedido.cliente_nome,
-          endereco_entrega_completo: pedido.endereco_entrega_principal || {},
-          contato_entrega: {
-            nome: pedido.cliente_nome,
-            telefone: pedido.contatos_cliente?.[0]?.valor || ''
-          },
-          data_previsao: pedido.data_prevista_entrega || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-          tipo_frete: tipoFrete,
-          valor_mercadoria: pedido.valor_total,
-          valor_frete: pedido.valor_frete || 0,
-          peso_total_kg: pedido.peso_total_kg || 0,
-          volumes: 1,
-          status: 'Aguardando Separação',
-          prioridade: pedido.prioridade || 'Normal'
-        });
-
-        adicionarLog(`✅ Entrega criada - Previsão: ${pedido.data_prevista_entrega || 'A definir'}`, 'success');
-      }
-
-      setEtapaConcluida(prev => ({ ...prev, logistica: true }));
-      setProgresso(75);
-      return true;
-    } catch (error) {
-      adicionarLog(`❌ Erro ao criar logística: ${error.message}`, 'error');
-      throw error;
-    }
-  };
-
-  // ETAPA 4: Atualizar Status do Pedido
-  const atualizarStatus = async () => {
-    adicionarLog('📝 Atualizando status do pedido...', 'info');
-
-    try {
-      await updateInContext('Pedido', pedido.id, {
-        status: 'Pronto para Faturar',
-        observacoes_internas: (pedido.observacoes_internas || '') +
-          `\n[AUTOMAÇÃO ${new Date().toLocaleString('pt-BR')}] Fluxo automático concluído com sucesso.`
-      });
-
-      setEtapaConcluida(prev => ({ ...prev, status: true }));
-      setProgresso(100);
-      adicionarLog(`✅ Pedido atualizado para: PRONTO PARA FATURAR`, 'success');
-      return true;
-    } catch (error) {
-      adicionarLog(`❌ Erro ao atualizar status: ${error.message}`, 'error');
-      throw error;
-    }
-  };
-
   // V21.6: EXECUTAR FLUXO COMPLETO COM HOOK CENTRALIZADO
   const executarFluxoCompleto = async () => {
-    if (executando || !permitido) {
+    if (fechamentoEmCurso.current || !permitido) {
       if (!permitido) {
         await auditFluxoPedido({
           acao: 'Fechamento automatico bloqueado',
@@ -333,15 +130,16 @@ export default function AutomacaoFluxoPedido({
       return;
     }
 
+    fechamentoEmCurso.current = true;
     setExecutando(true);
+    setEtapaConcluida({ estoque: false, financeiro: false, logistica: false, status: false });
     setProgresso(0);
     setLogs([]);
-    await auditFluxoPedido({
-      acao: 'Fechamento automatico iniciado',
-      descricao: 'Inicio do fluxo automatico de fechamento do pedido'
-    });
-
     try {
+      await auditFluxoPedido({
+        acao: 'Fechamento automatico iniciado',
+        descricao: 'Inicio do fluxo automatico de fechamento do pedido'
+      });
       await executarFechamentoCompleto(
         pedido,
         empresaProcessamento,
@@ -389,12 +187,13 @@ export default function AutomacaoFluxoPedido({
         detalhes: { erro: error.message }
       });
     } finally {
+      fechamentoEmCurso.current = false;
       setExecutando(false);
     }
   };
 
   const etapas = [
-    { id: 'estoque', label: 'Baixa de Estoque', icon: Package, concluida: etapaConcluida.estoque },
+    { id: 'estoque', label: 'Reserva de Estoque', icon: Package, concluida: etapaConcluida.estoque },
     { id: 'financeiro', label: 'Gerar Financeiro', icon: DollarSign, concluida: etapaConcluida.financeiro },
     { id: 'logistica', label: 'Criar Logística', icon: Truck, concluida: etapaConcluida.logistica },
     { id: 'status', label: 'Atualizar Status', icon: FileText, concluida: etapaConcluida.status }
@@ -533,7 +332,7 @@ export default function AutomacaoFluxoPedido({
             <div>
               <p className="font-semibold text-slate-900">Pronto para executar?</p>
               <p className="text-sm text-slate-600">
-                Este processo irá: baixar estoque, gerar financeiro, criar logística e atualizar status
+                Este processo vai reservar estoque, gerar o financeiro, preparar a entrega e atualizar o status
               </p>
               {!permitido && (
                 <p className="text-xs text-red-600 mt-1">

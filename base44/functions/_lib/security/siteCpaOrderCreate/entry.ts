@@ -8,6 +8,7 @@ import {
 import {
   SiteCpaCatalogError,
   resolveSiteCpaCatalog,
+  resolveSiteCpaAvailableStock,
 } from '../siteCpaCatalogRead/entry.ts';
 import { SiteCpaWorkError, resolveWorkContext } from '../siteCpaWork/entry.ts';
 import { workAccessFromLink } from '../siteCpaWork/contract.ts';
@@ -227,12 +228,7 @@ const resolveOrderItems = async ({ base44, scope, input, request, now }) => {
         commercialUnit: item.commercialUnit,
       });
     }
-    const onHand = Number(product.estoque_atual);
-    const reserved = Number(product.estoque_reservado ?? product.quantidade_reservada ?? 0);
-    const explicitAvailable = product.estoque_disponivel;
-    const available = explicitAvailable === null || explicitAvailable === undefined || explicitAvailable === ''
-      ? (Number.isFinite(onHand) ? onHand - (Number.isFinite(reserved) ? reserved : 0) : null)
-      : Number(explicitAvailable);
+    const available = resolveSiteCpaAvailableStock(product);
     const orderable = product.permite_encomenda === true || product.sob_encomenda === true;
     if (available === null || !Number.isFinite(available)) {
       throw new SiteCpaOrderError(503, 'site_cpa_order_stock_unavailable');
