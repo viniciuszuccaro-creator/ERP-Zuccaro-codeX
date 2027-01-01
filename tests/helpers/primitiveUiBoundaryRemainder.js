@@ -335,6 +335,28 @@ export function primitiveUiBoundaryRemainder(file, source) {
     assert.equal(source.split(after).length-1,1,'Exact authorized #348 recovery hunk');
     source=source.replace(after,before);
   }
+  if (file === 'src/components/expedicao/SeparacaoConferencia.jsx' && source.includes('pedidoComErro')) {
+    const eol = source.includes('\r\n') ? '\r\n' : '\n';
+    const retryEdits = [
+      [
+        "  const { data: entrega, isLoading, isError, error, isFetching: entregaAtualizando, refetch: refazerEntrega } = useQuery({\n",
+        "  const { data: entrega, isLoading, isError, error } = useQuery({\n"
+      ],
+      [
+        "  const {\n    data: pedidoDaEntrega, isLoading: pedidoLoading, isError: pedidoComErro,\n    error: erroPedido, isFetching: pedidoAtualizando, refetch: refazerPedido,\n  } = useQuery({\n",
+        "  const { data: pedidoDaEntrega, isLoading: pedidoLoading } = useQuery({\n"
+      ],
+      [
+        "  if (isError || pedidoComErro) {\n    const titulo = isError ? \"Erro ao carregar entrega\" : \"Erro ao carregar o pedido da entrega\";\n    const erroConsulta = isError ? error : erroPedido;\n    const atualizando = isError ? entregaAtualizando : pedidoAtualizando;\n    const refazerConsulta = isError ? refazerEntrega : refazerPedido;\n    return (\n      <div className=\"space-y-2\">\n        <p className=\"text-red-700\" role=\"alert\">{titulo}: {formatExpedicaoHttpError(erroConsulta)}</p>\n        <Button type=\"button\" variant=\"outline\" size=\"sm\" disabled={atualizando}\n          onClick={() => { void refazerConsulta(); }}>\n          Tentar novamente\n        </Button>\n      </div>\n    );\n  }\n\n",
+        "  if (isError) {\n    return <p className=\"text-red-500\">Erro ao carregar entrega: {error?.message}</p>;\n  }\n\n"
+      ]
+    ];
+    for (const [after, before] of retryEdits) {
+      const exact = after.replaceAll('\n', eol);
+      assert.equal(source.split(exact).length, 2, 'Exact delivery query retry hunk');
+      source = source.replace(exact, () => before.replaceAll('\n', eol));
+    }
+  }
   if (file === 'src/components/expedicao/SeparacaoConferencia.jsx') for (const [after,before] of separacaoAceiteRecoveryEdits) {
     assert.equal(source.split(after).length-1,1,'Exact authorized #591 separacao aceite hunk');
     source=source.replace(after,before);
