@@ -157,7 +157,7 @@ test('reserva rejeita quantidade ou saldo inválido antes de movimentar estoque'
   assert.deepEqual(writes, []);
 });
 
-test('retomada de fechamento aproveita a reserva parcial e gera os efeitos posteriores uma vez', async () => {
+test('fechamento retoma estoque, financeiro e logística após falhas intermediárias', async () => {
   const fluxo = await readFile(new URL('../src/components/lib/useFluxoPedido.jsx', import.meta.url), 'utf8');
   const reserveStart = fluxo.indexOf('async function reservarEstoqueItemAprovacao(');
   const reserveEnd = fluxo.indexOf('\nasync function ', reserveStart + 1);
@@ -169,6 +169,8 @@ test('retomada de fechamento aproveita a reserva parcial e gera os efeitos poste
     ['repor', { id: 'repor', estoque_atual: 0, estoque_reservado: 0 }],
   ]);
   const records = [];
+  const statusUpdates = [];
+  let failEntity = null;
   const run = new Function('normalizarContextoOperacao', 'filterScoped', 'pedidoJaTemReservaEstoque',
     'getUsuarioAtual', 'createScoped', 'updateScoped', 'auditar',
     `${fluxo.slice(reserveStart, reserveEnd)}\n${fluxo.slice(closeStart, closeEnd).replace('export ', '')}\nreturn executarFechamentoCompleto;`)(
@@ -179,12 +181,17 @@ test('retomada de fechamento aproveita a reserva parcial e gera os efeitos poste
     pedidoJaTemReservaEstoque,
     async () => ({ id: 'ator-teste' }),
     async (entity, data) => {
+      if (entity === failEntity && (entity !== 'ContaReceber' || data.numero_parcela === '2/2')) throw new Error('Falha temporária');
       const row = { entity, id: `registro-${records.length + 1}`, ...data };
       records.push(row);
       return row;
     },
     async (entity, id, data) => {
       if (entity === 'Produto') Object.assign(products.get(id), data);
+      if (entity === 'Pedido' && data.status) {
+        if (failEntity === 'Pedido') throw new Error('Falha temporária');
+        statusUpdates.push(data.status);
+      }
       return { before: {}, updated: data };
     },
     async () => {},
@@ -193,6 +200,7 @@ test('retomada de fechamento aproveita a reserva parcial e gera os efeitos poste
     id: 'pedido-teste',
     numero_pedido: 'P-1',
     valor_total: 20,
+    numero_parcelas: 2,
     itens_revenda: [{ produto_id: 'disponivel', quantidade: 1 }, { produto_id: 'repor', quantidade: 1 }],
   };
 
@@ -201,9 +209,32 @@ test('retomada de fechamento aproveita a reserva parcial e gera os efeitos poste
   assert.deepEqual(records.map(row => row.entity), ['MovimentacaoEstoque']);
   products.get('repor').estoque_atual = 1;
 
+  failEntity = 'ContaReceber';
+  const financeFailure = await run(order, scope.empresaId);
+  assert.equal(financeFailure.financeiro.sucesso, false);
+  assert.equal(financeFailure.logistica.sucesso, false);
+  assert.deepEqual(statusUpdates, []);
+  assert.equal(records.filter(row => row.entity === 'ContaReceber').length, 1);
+  assert.equal(records.filter(row => row.entity === 'Entrega').length, 0);
+
+  failEntity = 'Entrega';
+  const deliveryFailure = await run(order, scope.empresaId);
+  assert.equal(deliveryFailure.financeiro.sucesso, true);
+  assert.equal(deliveryFailure.logistica.sucesso, false);
+  assert.deepEqual(statusUpdates, []);
+  assert.equal(records.filter(row => row.entity === 'ContaReceber').length, 2);
+
+  failEntity = 'Pedido';
+  const statusFailure = await run(order, scope.empresaId);
+  assert.equal(statusFailure.logistica.sucesso, true);
+  assert.equal(statusFailure.status.sucesso, false);
+  assert.equal(records.filter(row => row.entity === 'Entrega').length, 1);
+
+  failEntity = null;
   const completed = await run(order, scope.empresaId);
   assert.equal(completed.status.sucesso, true);
-  assert.deepEqual(records.map(row => row.entity), ['MovimentacaoEstoque', 'MovimentacaoEstoque', 'ContaReceber', 'Entrega']);
+  assert.deepEqual(statusUpdates, ['Pronto para Faturar']);
+  assert.deepEqual(records.map(row => row.entity), ['MovimentacaoEstoque', 'MovimentacaoEstoque', 'ContaReceber', 'ContaReceber', 'Entrega']);
   assert.deepEqual(records.filter(row => row.entity === 'MovimentacaoEstoque').map(row => row.produto_id), ['disponivel', 'repor']);
   assert.deepEqual([...products.values()].map(row => row.estoque_reservado), [1, 1]);
 });
