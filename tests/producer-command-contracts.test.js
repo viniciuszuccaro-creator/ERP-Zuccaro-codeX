@@ -18,7 +18,7 @@ const annotations=new Map([
 ]);
 for(const [file,before,runtime] of [
  [nfe,'49c6ca692fac18c707ec3600e9d1f8a1025bda895a4869e442e5421da161b06c','17de7a3fd143ecbb1f6da45e449d84abdc39287f0b72569b6765b43af34d38cc'],
- [whatsapp,'963e1e8b0222b69cf3222fbe0f4cbd72aa8abb3823d2cb80f70140c815938cad','a5c549bc4101631694410e64dafdffb23b38a45eba7ff31d001fd1211df34606'],
+ [whatsapp,'1df3515936d19ec6acc5859d167fb2576e9ebb8f42ad3c14bb832acb4aef7288','20ef900927346566f266ba9765ab5f3dda4eb2f8014290e8ca41be604f1095e9'],
 ])test(`${file}: whole prior source outside exact producer annotations and emitted JS retained`,()=>{
  const source=producerPresentationRemainder(file,read(file));let previous=source;
  for(const annotation of annotations.get(file)){assert.equal(previous.split(annotation).length,2);previous=previous.replace(annotation,'');}

@@ -1,3 +1,4 @@
+import { simulateWhatsappDelivery } from '../../../base44/functions/_lib/notificationService/whatsappSimulation.js';
 import React, { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -77,20 +78,11 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
     setResultado(null);
 
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-
-      const resposta = {
-        status: 'success',
-        message_id: `msg_${Date.now()}`,
-        telefone: telefoneNormalizado,
-        enviado_em: new Date().toISOString(),
-        entregue: true
-      };
-
+      const resposta = simulateWhatsappDelivery();
       setResultado(resposta);
 
-      await auditarWhatsApp('Enviar Teste WhatsApp', 'Mensagem de teste WhatsApp simulada com escopo multiempresa.', {
-        message_id: resposta.message_id,
+      await auditarWhatsApp('Simulação WhatsApp', 'Mensagem de teste WhatsApp simulada com escopo multiempresa.', {
+        modo: resposta.modo,
         telefone_informado: Boolean(telefoneNormalizado),
         tamanho_mensagem: mensagem.length,
         provedor_configurado: provedor !== 'Não configurado',
@@ -98,8 +90,8 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
       });
 
       toast({
-        title: "✅ Mensagem Enviada!",
-        description: `WhatsApp enviado para ${telefone}`
+        title: "Simulação concluída",
+        description: "Nenhuma mensagem foi enviada ao WhatsApp."
       });
     } catch (error) {
       console.warn('Falha ao executar teste WhatsApp:', error);
@@ -144,7 +136,7 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
               <strong>Provedor:</strong> {provedor}
             </p>
             <p className="text-sm text-green-900">
-              <strong>Status:</strong> {configuracaoAtiva ? '✓ Conectado' : '⚠️ Desconectado'}
+              <strong>Status:</strong> {configuracaoAtiva ? 'Configuração ativa' : 'Configuração inativa'}
             </p>
           </div>
 
@@ -211,12 +203,12 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
             {testando ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                Enviando...
+                Simulando…
               </>
             ) : (
               <>
                 <Send className="w-4 h-4 mr-2" />
-                Enviar Mensagem de Teste
+                Simular mensagem
               </>
             )}
           </Button>
@@ -226,13 +218,10 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 text-green-900 font-semibold mb-2">
                   <CheckCircle className="w-5 h-5" />
-                  Mensagem Enviada com Sucesso!
+                  Simulação concluída
                 </div>
                 <div className="text-sm text-green-800 space-y-1">
-                  <p><strong>ID:</strong> {resultado.message_id}</p>
-                  <p><strong>Para:</strong> {resultado.telefone}</p>
-                  <p><strong>Enviado:</strong> {new Date(resultado.enviado_em).toLocaleString('pt-BR')}</p>
-                  <p><strong>Status:</strong> {resultado.entregue ? '✓ Entregue' : 'Enviando...'}</p>
+                  <p role="status">Nenhuma mensagem foi enviada.</p>
                 </div>
               </CardContent>
             </Card>

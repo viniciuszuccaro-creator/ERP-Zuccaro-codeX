@@ -80,21 +80,22 @@ const buildWhatsAppAuditPayload = (dados = {}, retorno = {}) => ({
 });
 
 async function auditarEnvioWhatsApp(dados, retorno) {
+  const envioAceito = retorno?.modo === 'real' && retorno?.sucesso === true;
   try {
     const usuario = await base44.auth.me().catch(() => null);
     await base44.entities.AuditLog.create({
       usuario: usuario?.full_name || usuario?.email || 'Sistema',
       usuario_id: usuario?.id || null,
-      acao: 'Envio',
+      acao: envioAceito ? 'Envio' : retorno?.modo === 'simulado' ? 'Simulação' : 'Falha',
       modulo: 'Comercial',
       tipo_auditoria: 'integracao',
       entidade: 'WhatsApp',
-      descricao: 'Mensagem WhatsApp enviada pela integracao',
+      descricao: envioAceito ? 'Envio WhatsApp aceito pelo provedor' : 'WhatsApp sem confirmação de envio',
       empresa_id: normalizeIdentifier(dados?.empresaId) || normalizeIdentifier(dados?.empresa_id) || null,
       group_id: normalizeIdentifier(dados?.groupId) || normalizeIdentifier(dados?.group_id) || normalizeIdentifier(dados?.grupo_id) || null,
       dados_novos: buildWhatsAppAuditPayload(dados, retorno),
       data_hora: new Date().toISOString(),
-      sucesso: true,
+      sucesso: envioAceito,
     });
   } catch (error) {
     console.warn('Falha ao auditar envio WhatsApp', error);

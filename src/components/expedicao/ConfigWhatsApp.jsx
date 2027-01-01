@@ -1,3 +1,4 @@
+import { simulateWhatsappDelivery } from '../../../base44/functions/_lib/notificationService/whatsappSimulation.js';
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -66,22 +67,16 @@ export default function ConfigWhatsApp() {
   });
 
   const testarEnvioMutation = useMutation({
-    mutationFn: async ({ telefone, mensagem }) => {
-      // Simulação - substituir por chamada real
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
+    mutationFn: async () => {
       if (!config.exp_notif_whatsapp_ativo) {
         throw new Error("WhatsApp não está ativado");
       }
-
-      return {
-        sucesso: true,
-        mensagem: "Mensagem enviada com sucesso (simulado)"
-      };
+      return simulateWhatsappDelivery();
     },
     onSuccess: () => {
-      toast({ title: "✅ Mensagem de teste enviada!" });
+      toast({ title: "Simulação concluída", description: "Nenhuma mensagem foi enviada ao WhatsApp." });
     },
+    onSettled: () => setTestando(false),
     onError: (error) => {
       toast({
         title: "❌ Erro no envio",
@@ -97,15 +92,9 @@ export default function ConfigWhatsApp() {
   };
 
   const handleTestar = () => {
-    const telefone = prompt("Digite o telefone para teste (com DDD):");
-    if (!telefone) return;
-
+    if (testando || !config.exp_notif_whatsapp_ativo) return;
     setTestando(true);
-    testarEnvioMutation.mutate({
-      telefone,
-      mensagem: previewMensagem
-    });
-    setTimeout(() => setTestando(false), 2500);
+    testarEnvioMutation.mutate();
   };
 
   const gerarPreview = (tipo) => {
@@ -326,7 +315,7 @@ export default function ConfigWhatsApp() {
                 onClick={handleTestar}
                 disabled={testando || !config.exp_notif_whatsapp_ativo}
               >
-                {testando ? 'Enviando...' : 'Enviar Teste'}
+                {testando ? 'Simulando…' : 'Simular envio'}
               </Button>
             </div>
           </CardContent>

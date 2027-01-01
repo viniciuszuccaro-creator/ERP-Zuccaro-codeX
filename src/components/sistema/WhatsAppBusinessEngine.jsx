@@ -1,4 +1,4 @@
-import { base44 } from '@/api/base44Client';
+import { simulateWhatsappDelivery } from '../../../base44/functions/_lib/notificationService/whatsappSimulation.js';
 
 /**
  * WhatsApp Business Engine
@@ -146,50 +146,9 @@ Se tiver algum problema, entre em contato. 📞`;
     });
   },
 
-  /**
-   * Método base de envio
-   * Em produção, integraria com WhatsApp Business API
-   */
-  async enviarMensagem(numero, mensagem, metadata = {}) {
-    try {
-      // Simular envio (em produção, chamaria API real)
-      console.log('📱 WhatsApp enviado para', numero);
-      console.log('Mensagem:', mensagem);
-
-      // Registrar histórico
-      if (metadata.cliente_id) {
-        await base44.entities.HistoricoCliente.create({
-          cliente_id: metadata.cliente_id,
-          modulo_origem: 'Sistema',
-          referencia_id: metadata.pedido_id || metadata.entrega_id || metadata.conta_receber_id,
-          referencia_tipo: metadata.tipo === 'pedido_aprovado' ? 'Pedido' :
-                          metadata.tipo === 'saida_entrega' ? 'Entrega' :
-                          metadata.tipo === 'cobranca' ? 'ContaReceber' : 'Outro',
-          tipo_evento: 'Comunicacao',
-          titulo_evento: 'WhatsApp Enviado',
-          descricao_detalhada: mensagem,
-          data_evento: new Date().toISOString(),
-          whatsapp_envio: true,
-          whatsapp_mensagem: mensagem,
-          whatsapp_status: 'Enviado',
-          visivel_cliente: true
-        });
-      }
-
-      return {
-        sucesso: true,
-        mensagem_id: `whatsapp-${Date.now()}`,
-        status: 'enviado',
-        timestamp: new Date().toISOString()
-      };
-
-    } catch (error) {
-      console.error('Erro ao enviar WhatsApp:', error);
-      return {
-        sucesso: false,
-        erro: error.message
-      };
-    }
+  /** Simulação legada, sem envio ou registro de entrega. */
+  async enviarMensagem(_numero, _mensagem, _metadata = {}) {
+    return simulateWhatsappDelivery();
   }
 };
 

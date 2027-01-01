@@ -194,13 +194,16 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
         `🎉 *Teste de Integração WhatsApp Business*\n\nOlá!\n\nEste é um teste de envio automático do ERP Zuccaro.\n\nSe você recebeu esta mensagem, a integração está funcionando perfeitamente! ✅`,
         { tipo: 'teste', empresa_id: empresaId, group_id: groupId }
       );
-      await auditarWhatsApp(resultado.sucesso ? 'Teste WhatsApp Business' : 'Erro Teste WhatsApp Business', 'Teste de envio WhatsApp Business executado.', {
-        envio_concluido: Boolean(resultado.sucesso),
-        tipo_erro: resultado.sucesso ? null : 'provider_error',
+      await auditarWhatsApp(resultado.modo === 'simulado' ? 'Simulação WhatsApp Business' : resultado.sucesso ? 'Teste WhatsApp Business' : 'Erro Teste WhatsApp Business', 'Teste de envio WhatsApp Business executado.', {
+        modo: resultado.modo,
+        envio_concluido: resultado.modo === 'real' && Boolean(resultado.sucesso),
+        tipo_erro: resultado.sucesso || resultado.modo === 'simulado' ? null : 'provider_error',
         numero_informado: Boolean(telefoneNormalizado)
       });
 
-      if (resultado.sucesso) {
+      if (resultado.modo === 'simulado') {
+        toast({ title: 'Simulação concluída', description: 'Nenhuma mensagem foi enviada ao WhatsApp.' });
+      } else if (resultado.sucesso) {
         toast({ 
           title: '✅ Teste enviado!',
           description: 'Mensagem de teste enviada com sucesso'
@@ -340,12 +343,12 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
               {testando ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-green-600 mr-2" />
-                  Enviando...
+                  Simulando…
                 </>
               ) : (
                 <>
                   <Send className="w-4 h-4 mr-2" />
-                  Testar Envio
+                  Simular envio
                 </>
               )}
             </Button>

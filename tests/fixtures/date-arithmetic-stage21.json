@@ -358,7 +358,7 @@
   },
   {
     "file": "src/components/sistema/WhatsAppBusinessEngine.jsx",
-    "emittedBeforeSha256": "17accc70d3c6ad1aa29d7d8f9d35431b63d2dae75580dfe9f82dec345334bd82",
+    "emittedBeforeSha256": "bd3684b0aa9927b4d63a8768e0602bfa79ec2567ae5b5dc9ecd82a01a7b9b315",
     "operands": 2,
     "lines": [
       {

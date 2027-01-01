@@ -1,3 +1,4 @@
+import { simulateWhatsappDelivery } from '../_lib/notificationService/whatsappSimulation.js';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 import { completeGuardCallScope, recordMatchesGuardScope, requireEntityGuard } from '../_lib/security/guardCallPolicy/entry.ts';
 import { verifyMfaDeliverySignature } from '../_lib/security/totpVerificationPolicy/entry.ts';
@@ -43,7 +44,7 @@ async function auditWhatsapp(base44, user, { descricao, empresaId, groupId, audi
       group_id: groupId || null,
       dados_novos: auditPayload,
       data_hora: new Date().toISOString(),
-      sucesso: true,
+      sucesso: auditPayload?.retorno?.sucesso === true,
     });
   } catch (error) {
     reportWhatsappFailure('Falha ao auditar WhatsApp', error, { empresaId, groupId });
@@ -181,7 +182,7 @@ Deno.serve(async (req) => {
       if (trustedMfaDelivery) {
         return Response.json({ error: 'WhatsApp MFA indisponivel' }, { status: 503 });
       }
-      const result = { sucesso: true, modo: 'simulado', messageId: `SIM_${Date.now()}`, status: 'sent' };
+      const result = simulateWhatsappDelivery();
       await auditWhatsapp(base44, user, {
         descricao: 'Envio simulado sem configuracao ativa',
         empresaId,
