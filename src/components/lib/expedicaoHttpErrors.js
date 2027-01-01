@@ -14,7 +14,8 @@ export function formatExpedicaoHttpError(error) {
   const detail = record(body.error);
   const code = String(source.code || detail.code || '').trim();
   const status = Number(source.status || 0);
-  const message = String(source.message || detail.message || '').trim();
+  const rawMessage = String(source.message || detail.message || '').trim();
+  const message = /postgresql|stack|token|bearer|password/i.test(rawMessage) ? '' : rawMessage;
 
   const mensagemTransporte = code === 'INVALID_JSON' ? 'Os dados enviados à API estão em um formato inválido.'
     : code === 'PAYLOAD_TOO_LARGE' || status === 413 ? 'O envio excedeu o tamanho permitido.'
@@ -39,13 +40,13 @@ export function formatExpedicaoHttpError(error) {
     AUTH_REQUIRED: 'Sessao nao autenticada. Faca login novamente.',
   };
 
-  if (code && byCode[code]) return byCode[code];
+  if (Object.hasOwn(byCode, code)) return byCode[code];
   if (status === 403) return 'Permissao insuficiente para esta acao.';
   if (status === 404) return 'Registro nao encontrado neste grupo/empresa.';
   if (status === 409) return 'Conflito de estado. Recarregue e tente novamente.';
   if (status === 422) return message || 'Dados invalidos. Revise o formulario.';
   if (status === 502) return message || 'Falha intermediaria no backend. Estado preservado sem falso sucesso.';
-  if (message && !/postgresql|stack|token|bearer|password/i.test(message)) return message;
+  if (message) return message;
   return 'Falha na operacao de Expedicao. Tente novamente ou contate o suporte.';
 }
 
