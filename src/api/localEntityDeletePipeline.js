@@ -1,3 +1,5 @@
+import { normalizeIdentifier, recordMatchesGroupScope } from '../components/lib/contextoMultiempresaPolicy.js';
+
 /** @typedef {Record<string, unknown>} LocalRecord */
 
 /**
@@ -6,6 +8,7 @@
  *   isTituloFinanceiro: (entityName: string) => boolean,
  *   notaFiscalEntities: string[],
  *   loadDb: () => LocalRecord,
+ *   getCurrentContext: () => { groupId?: unknown, empresaId?: unknown, contexto?: string },
  *   getStore: (db: LocalRecord, entityName: string) => LocalRecord[],
  *   assertTituloOnDelete: (record: LocalRecord) => unknown,
  *   assertOpOnDelete: (record: LocalRecord) => unknown,
@@ -52,10 +55,19 @@ export const runLocalEntityDeletePipeline = ({ entityName, id, dependencies }) =
   const db = dependencies.loadDb();
   const records = dependencies.getStore(db, entityName);
   const index = records.findIndex((item) => String(item.id) === String(id));
-  if (entityName === 'PerfilAcesso' && index >= 0 && dependencies.getStore(db, 'User').some((user) =>
-    user.perfil_acesso_id != null && String(user.perfil_acesso_id) === String(id)
-  )) {
-    throw new Error('O perfil de acesso está vinculado a um usuário.');
+  if (entityName === 'PerfilAcesso' && index >= 0) {
+    const profile = records[index];
+    const { groupId, empresaId, contexto } = dependencies.getCurrentContext();
+    const empresaAtiva = normalizeIdentifier(empresaId);
+    const mesmaEmpresa = empresaAtiva && normalizeIdentifier(profile.empresa_id) === empresaAtiva;
+    if (!recordMatchesGroupScope(profile, groupId) || (contexto !== 'grupo' && !mesmaEmpresa)) {
+      throw new Error('O perfil de acesso está fora do contexto de exclusão.');
+    }
+    if (dependencies.getStore(db, 'User').some((user) =>
+      user.perfil_acesso_id != null && String(user.perfil_acesso_id) === String(id)
+    )) {
+      throw new Error('O perfil de acesso está vinculado a um usuário.');
+    }
   }
   dependencies.markRecordDeleted(entityName, id);
   if (index < 0) return { success: true };

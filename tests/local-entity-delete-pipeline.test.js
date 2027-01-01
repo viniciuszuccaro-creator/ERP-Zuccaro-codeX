@@ -7,6 +7,7 @@ const createDependencies = (records = [], overrides = {}) => ({
   historicoEstoqueEntities: [],
   isTituloFinanceiro: () => false,
   notaFiscalEntities: [],
+  getCurrentContext: () => ({ groupId: 'g', contexto: 'grupo' }),
   loadDb: () => ({ entities: { Cliente: records } }),
   getStore: (db, entityName) => db.entities[entityName] || records,
   assertTituloOnDelete: () => {},
@@ -153,4 +154,29 @@ test('perfil vinculado no armazenamento local não pode ser excluído, mesmo se 
   assert.deepEqual(remove('livre'), { success: true });
   assert.deepEqual(db.entities.PerfilAcesso, [perfil]);
   assert.deepEqual(effects.slice(1), [['permission', 'livre'], ['mark', 'livre'], ['save']]);
+});
+
+test('exclusão local respeita o grupo e exige contexto de grupo para perfil compartilhado', () => {
+ const records = [
+  { id: 'proprio', group_id: 'g', empresa_id: 'a' },
+  { id: 'outra-empresa', group_id: 'g', empresa_id: 'b' },
+  { id: 'outro-grupo', group_id: 'outro', empresa_id: 'a' },
+  { id: 'compartilhado', group_id: 'g' },
+ ];
+ const marked = [];
+ let scope = { groupId: 'g', empresaId: 'a', contexto: 'empresa' };
+ const dependencies = createDependencies(records, {
+  getCurrentContext: () => scope,
+  getStore: (_db, entity) => entity === 'PerfilAcesso' ? records : [],
+  markRecordDeleted: (_entity, id) => marked.push(id),
+ });
+ const remove = (id) => runLocalEntityDeletePipeline({ entityName: 'PerfilAcesso', id, dependencies });
+ for (const id of ['outra-empresa', 'outro-grupo', 'compartilhado']) {
+  assert.throws(() => remove(id), /fora do contexto/);
+ }
+ assert.deepEqual(marked, []);
+ remove('proprio');
+ scope = { groupId: 'g', empresaId: null, contexto: 'grupo' };
+ remove('compartilhado');
+ assert.deepEqual(marked, ['proprio', 'compartilhado']);
 });

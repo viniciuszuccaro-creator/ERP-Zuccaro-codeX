@@ -2363,6 +2363,7 @@ const createEntityApi = (entityName) => ({
         isTituloFinanceiro: isTituloFinanceiroEntity,
         notaFiscalEntities: NOTA_FISCAL_ENTITIES,
         loadDb,
+        getCurrentContext,
         getStore: getEntityStore,
         assertTituloOnDelete,
         assertOpOnDelete,
