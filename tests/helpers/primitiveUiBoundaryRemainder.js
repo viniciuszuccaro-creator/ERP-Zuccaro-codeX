@@ -222,7 +222,24 @@ const agendaNotificationEdits = [
   ["          entidade_relacionada: 'Evento',\n          registro_id: evento.id,\n          group_id: payloadEvento.group_id,\n          empresa_id: payloadEvento.empresa_id ?? null,\n        });\n", "          entidade_relacionada: 'Evento',\n          registro_id: evento.id\n        });\n"],
 ];
 
+// Reviewed company scope and RBAC changes from PR #1322.
+const dashboardRbacEdits = [
+  ["\n  const scopeFilter = estaNoGrupo\n    ? { group_id: grupoProdutos }\n    : { empresa_id: empresaProdutos };\n  const corpScopeEnabled = podeVerResumo && Boolean(grupoProdutos && (estaNoGrupo || empresaProdutos));\n\n  const { data: pedidos = [] } = useQuery({\n    queryKey: ['pedidos-dashboard', grupoProdutos, empresaProdutos],\n    enabled: corpScopeEnabled,\n    queryFn: () => base44.entities.Pedido.filter(scopeFilter, '-created_date', 9999),\n  });\n", "\n  const { data: pedidos = [] } = useQuery({\n    queryKey: ['pedidos-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n      ? base44.entities.Pedido.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)\n      : base44.entities.Pedido.list('-created_date', 9999),\n  });\n"],
+  ["\n  const empresas = Array.isArray(empresasDoGrupo) ? empresasDoGrupo : [];\n\n", "\n  const { data: empresas = [] } = useQuery({\n    queryKey: ['empresas-dashboard'],\n    queryFn: () => base44.entities.Empresa.list(),\n  });\n\n"],
+  ["          entityName: 'Produto',\n          filter: scopeFilter,\n        });\n", "          entityName: 'Produto',\n          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {},\n        });\n"],
+  ["  const { data: contasReceber = [] } = useQuery({\n    queryKey: ['contas-receber-dashboard', grupoProdutos, empresaProdutos],\n    enabled: corpScopeEnabled,\n    queryFn: () => base44.entities.ContaReceber.filter(scopeFilter, '-created_date', 9999),\n  });\n", "  const { data: contasReceber = [] } = useQuery({\n    queryKey: ['contas-receber-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n      ? base44.entities.ContaReceber.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)\n      : base44.entities.ContaReceber.list(),\n  });\n"],
+  ["  const { data: contasPagar = [] } = useQuery({\n    queryKey: ['contas-pagar-dashboard', grupoProdutos, empresaProdutos],\n    enabled: corpScopeEnabled,\n    queryFn: () => base44.entities.ContaPagar.filter(scopeFilter, '-created_date', 9999),\n  });\n", "  const { data: contasPagar = [] } = useQuery({\n    queryKey: ['contas-pagar-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n      ? base44.entities.ContaPagar.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)\n      : base44.entities.ContaPagar.list(),\n  });\n"],
+  ["  const { data: entregas = [] } = useQuery({\n    queryKey: ['entregas-dashboard', grupoProdutos, empresaProdutos],\n    enabled: corpScopeEnabled,\n    queryFn: () => base44.entities.Entrega.filter(scopeFilter, '-created_date', 9999),\n  });\n", "  const { data: entregas = [] } = useQuery({\n    queryKey: ['entregas-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n      ? base44.entities.Entrega.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)\n      : base44.entities.Entrega.list('-created_date', 9999),\n  });\n"],
+  ["  const { data: ordensProducao = [] } = useQuery({\n    queryKey: ['ops-dashboard', grupoProdutos, empresaProdutos],\n    enabled: corpScopeEnabled,\n    queryFn: () => base44.entities.OrdemProducao.filter(scopeFilter, '-created_date', 9999),\n  });\n", "  const { data: ordensProducao = [] } = useQuery({\n    queryKey: ['ops-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n      ? base44.entities.OrdemProducao.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)\n      : base44.entities.OrdemProducao.list(),\n  });\n"]
+];
+
 export function primitiveUiBoundaryRemainder(file, source) {
+  if (file === 'src/pages/DashboardCorporativo.jsx' && source.includes('const corpScopeEnabled =')) {
+    for (const [reviewed, historical] of dashboardRbacEdits) {
+      assert.equal(source.split(reviewed).length, 2, 'Exact Dashboard scope edit required');
+      source = source.replace(reviewed, () => historical);
+    }
+  }
   if (file === 'src/pages/Agenda.jsx' && source.includes('const lembretesEnviados = useRef')) {
     const delimiter = source.includes('\r\n') ? '\r\n' : '\n';
     for (const [change, baseline] of agendaNotificationEdits) {
