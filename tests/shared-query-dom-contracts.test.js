@@ -1,3 +1,4 @@
+import {biometricRbacRemainder} from './helpers/biometricRbacRemainder.js';
 import {notificationScopeRemainder} from './helpers/notificationScopeRemainder.js';
 import test from 'node:test';
 import {runtimeProofSource} from './helpers/runtimeProofSource.js';
@@ -10,6 +11,9 @@ import {queryFilterPresentationRemainder,queryKeyMigrationCalls,queryKeyMigratio
 import {consumerWindowPresentationRemainder,consumerWindowRemainder} from './helpers/consumerWindowRemainder.js';
 
 const read=file=>runtimeProofSource(file);
+const historicalQuerySource = (file, source) => file.endsWith('/PontoEletronicoBiometrico.jsx')
+  ? biometricRbacRemainder(source.replace(/\r\n/g, '\n')).replace(/\n/g, '\r\n')
+  : source;
 const filterRemainder=(file,source)=>queryKeyMigrationRemainder(file,queryFilterPresentationRemainder(file,notificationScopeRemainder(file,source)));
 const options={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true};
 const hash=source=>crypto.createHash('sha256').update(ts.transpileModule(source,{compilerOptions:options}).outputText).digest('hex');
@@ -20,7 +24,7 @@ function load(file,dependencies={},globals={}){
 }
 const hook='src/components/lib/usePersistedSort.jsx',sorted='src/components/lib/useEntityListSorted.jsx',pdf='src/components/lib/exportacaoPDF.jsx',zindex='src/components/lib/ZIndexFix.jsx';
 for(const [file,expected] of [[hook,'8cdee81ea900723e78241d1725120518b6d6a59adeee82ae1d5f3c9029359377'],[pdf,'eca2d8924425b9cd50f162c2205d56e6bdae1849a076c4181f2faf9ad5a04a61']])test(`${file}: full executable runtime unchanged outside counted window fixes`,()=>assert.equal(hash(consumerWindowRemainder(file,consumerWindowPresentationRemainder(file,read(file)))),expected));
-for(const [file,expected] of [['src/components/compras/OrdensCompraTab.jsx','e647200f64d6e115f479bbed8740244962417e1301f88f7798537975e2904ed3'],['src/components/NotificationCenter.jsx','f0a23db24bb902d98734b707e5c2e7b0116d5c99cace77c2ed63758adf5b8773'],['src/components/portal/AprovacaoComAssinatura.jsx','08aa1572312cd2600e8340e6b5e83f9dacc51981d3e7475ebcad44f50967da0c'],['src/components/portal/SolicitarOrcamento.jsx','eec59444919fdb494bd777efc6d59c1e2ae95729c6e5c555db8e1b16bddce2d1'],['src/components/rh/PontoEletronicoBiometrico.jsx','b5971442075bd17af52ae391afd92f9be1a10ac00713e036cf28a04c08a19c65']])test(`${file}: only exact key/count v5 filter migration changes runtime`,()=>assert.equal(hash(filterRemainder(file,read(file))),expected));
+for(const [file,expected] of [['src/components/compras/OrdensCompraTab.jsx','e647200f64d6e115f479bbed8740244962417e1301f88f7798537975e2904ed3'],['src/components/NotificationCenter.jsx','f0a23db24bb902d98734b707e5c2e7b0116d5c99cace77c2ed63758adf5b8773'],['src/components/portal/AprovacaoComAssinatura.jsx','08aa1572312cd2600e8340e6b5e83f9dacc51981d3e7475ebcad44f50967da0c'],['src/components/portal/SolicitarOrcamento.jsx','eec59444919fdb494bd777efc6d59c1e2ae95729c6e5c555db8e1b16bddce2d1'],['src/components/rh/PontoEletronicoBiometrico.jsx','b5971442075bd17af52ae391afd92f9be1a10ac00713e036cf28a04c08a19c65']])test(`${file}: only exact key/count v5 filter migration changes runtime`,()=>assert.equal(hash(filterRemainder(file,historicalQuerySource(file,read(file)))),expected));
 test('migration remainder refuses unknown keys, added filter properties and missing calls',()=>{
   const file='src/components/portal/SolicitarOrcamento.jsx',source=read(file);
   assert.throws(()=>filterRemainder(file,source.replace("['minhas-oportunidades']","['synthetic-other']")),/prefix/);
