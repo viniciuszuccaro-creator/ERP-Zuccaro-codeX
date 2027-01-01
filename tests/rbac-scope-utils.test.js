@@ -7,6 +7,7 @@ import {
   perfilNoEscopo,
   usuarioNoEscopo,
   toggleGlobalPermissoesState,
+  toggleModuloPermissoesState,
   togglePermissaoState,
   toggleSecaoPermissoesState,
 } from '../src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
@@ -83,20 +84,27 @@ test('permission toggles preserve the previous profile draft', () => {
   assert.deepEqual(permissoes, { comercial: { pedidos: ['visualizar'] } });
 });
 
-test('global toggle checks catalog membership before clearing permissions', () => {
+test('toggles em lote preservam ações, seções e módulos fora dos controles exibidos', () => {
   const options = {
     estruturaSistema: { comercial: { secoes: { pedidos: {} } } },
+    modulo: 'comercial',
+    secao: 'pedidos',
     acoes: [{ id: 'visualizar' }, { id: 'editar' }],
   };
-  const permissoes = toggleGlobalPermissoesState({
-    ...options,
-    permissoes: { comercial: { pedidos: ['visualizar', 'acao-legada'] } },
-  });
-
-  assert.deepEqual(permissoes, { comercial: { pedidos: ['visualizar', 'editar'] } });
-  assert.deepEqual(toggleGlobalPermissoesState({ ...options, permissoes }), {
-    comercial: { pedidos: [] },
-  });
+  const original = {
+    comercial: { pedidos: ['visualizar', 'acao-legada'], legado: ['integrar'] },
+    outraArea: { painel: ['visualizar'] },
+  };
+  for (const toggle of [toggleSecaoPermissoesState, toggleModuloPermissoesState, toggleGlobalPermissoesState]) {
+    const marcadas = toggle({ ...options, permissoes: original });
+    assert.deepEqual(marcadas.comercial.pedidos, ['visualizar', 'editar', 'acao-legada']);
+    const desmarcadas = toggle({ ...options, permissoes: marcadas });
+    assert.deepEqual(desmarcadas, {
+      ...original,
+      comercial: { pedidos: ['acao-legada'], legado: ['integrar'] },
+    });
+    assert.deepEqual(original.comercial.pedidos, ['visualizar', 'acao-legada']);
+  }
 });
 
 test('usuários exigem contexto válido e vínculo com a empresa selecionada', () => {

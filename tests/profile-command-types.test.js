@@ -10,7 +10,7 @@ import {PERFIL_FORM_DEFAULT,buildPerfilFormSubmitPayload,buildPerfilRbacPayload,
 const utils='src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 const central='src/components/sistema/CentralPerfisAcesso.jsx';
 for(const [file,hash] of [
-  [utils,'f2a8862bf0b986411f7987164f3d2cdcc366b9592736b2d13c434f81035a0525'],
+  [utils,'bb920d90f7d2c67916ee89fd35b20f6f1b0f0cb9ffaa2ffecb8bc55c2229520e'],
   [central,'4d8e557142dc53b98f318a3e9ed8a5b5a445b1608e0fce5f4005e226bd193788'],
 ])test(`${file}: executable runtime matches the reviewed revision`,()=>{
   const emitted=ts.transpileModule(producerPresentationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;

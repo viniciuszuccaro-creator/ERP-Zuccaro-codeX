@@ -137,45 +137,43 @@ export const togglePermissaoState = ({ permissoes = {}, modulo, secao, acao }) =
   return novasPerms;
 };
 
-export const toggleSecaoPermissoesState = ({ permissoes = {}, modulo, secao, acoes = [] }) => {
-  const novasPerms = { ...permissoes, [modulo]: { ...permissoes?.[modulo] } };
+const alternarPermissoesVisiveis = (permissoes, secoes, acoes) => {
+  const ids = [...new Set(acoes.map(({ id }) => id))];
+  if (!secoes.length || !ids.length) return permissoes;
 
-  const todasAcoes = acoes.map((item) => item.id);
-  const temTodas = todasAcoes.every((acao) => novasPerms[modulo][secao]?.includes(acao));
-  novasPerms[modulo][secao] = temTodas ? [] : [...todasAcoes];
-
-  return novasPerms;
-};
-
-export const toggleModuloPermissoesState = ({ permissoes = {}, modulo, estruturaSistema = {}, acoes = [] }) => {
+  const atuais = (modulo, secao) => {
+    const valores = permissoes?.[modulo]?.[secao];
+    return Array.isArray(valores) ? valores : [];
+  };
+  const remover = secoes.every(([modulo, secao]) => ids.every((id) => atuais(modulo, secao).includes(id)));
   const novasPerms = { ...permissoes };
-  const todasAcoes = acoes.map((item) => item.id);
-  const secoes = Object.keys(estruturaSistema[modulo]?.secoes || {});
-  const tudoMarcado = secoes.every((secao) => todasAcoes.every((acao) => novasPerms[modulo]?.[secao]?.includes(acao)));
-
-  novasPerms[modulo] = {};
-  secoes.forEach((secao) => {
-    novasPerms[modulo][secao] = tudoMarcado ? [] : [...todasAcoes];
-  });
-
+  for (const [modulo, secao] of secoes) {
+    const outras = atuais(modulo, secao).filter((id) => !ids.includes(id));
+    novasPerms[modulo] = {
+      ...novasPerms[modulo],
+      [secao]: remover ? outras : [...ids, ...outras],
+    };
+  }
   return novasPerms;
 };
 
-export const toggleGlobalPermissoesState = ({ permissoes = {}, estruturaSistema = {}, acoes = [] }) => {
-  const todasAcoes = acoes.map((item) => item.id);
-  const algumVazio = Object.keys(estruturaSistema).some((modulo) => Object.keys(estruturaSistema[modulo].secoes)
-    .some((secao) => !todasAcoes.every((acao) => permissoes?.[modulo]?.[secao]?.includes(acao))));
-  const novasPerms = {};
+export const toggleSecaoPermissoesState = ({ permissoes = {}, modulo, secao, acoes = [] }) =>
+  alternarPermissoesVisiveis(permissoes, [[modulo, secao]], acoes);
 
-  Object.keys(estruturaSistema).forEach((modulo) => {
-    novasPerms[modulo] = {};
-    Object.keys(estruturaSistema[modulo].secoes).forEach((secao) => {
-      novasPerms[modulo][secao] = algumVazio ? [...todasAcoes] : [];
-    });
-  });
+export const toggleModuloPermissoesState = ({ permissoes = {}, modulo, estruturaSistema = {}, acoes = [] }) =>
+  alternarPermissoesVisiveis(
+    permissoes,
+    Object.keys(estruturaSistema[modulo]?.secoes || {}).map((secao) => [modulo, secao]),
+    acoes,
+  );
 
-  return novasPerms;
-};
+export const toggleGlobalPermissoesState = ({ permissoes = {}, estruturaSistema = {}, acoes = [] }) =>
+  alternarPermissoesVisiveis(
+    permissoes,
+    Object.entries(estruturaSistema).flatMap(([modulo, config]) =>
+      Object.keys(config.secoes || {}).map((secao) => [modulo, secao])),
+    acoes,
+  );
 
 export const buildRbacContextData = ({ contexto, contextoValido, grupoAtivoId, empresaAtivaId, empresasGrupoIds = [] }) => ({
   contexto: contexto || "sem-contexto",
