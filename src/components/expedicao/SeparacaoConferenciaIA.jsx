@@ -123,7 +123,13 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
   const effectiveGroupId = baseGroupId;
   const contextoValido = contextoBaseValido;
 
-  const { data: entregas = [], isLoading: entregasCarregando } = useQuery({
+  const {
+    data: entregas = [],
+    isLoading: entregasCarregando,
+    isError: entregasComErro,
+    isFetching: entregasAtualizando,
+    refetch: refazerConsultaEntregas,
+  } = useQuery({
     queryKey: ["entregas-separacao-ia", user?.id, activePedidoId, effectiveGroupId, effectiveEmpresaId],
     queryFn: async () => {
       const rows = await filterInContext("Entrega", { pedido_id: activePedidoId }, undefined, 101);
@@ -310,6 +316,9 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
         throw new Error("Finalizacao cancelada pelo usuario.");
       }
 
+      if (entregasComErro) {
+        throw new Error("Consulte novamente as entregas antes de finalizar a conferência.");
+      }
       if (entregasCarregando || (entregas.length > 1 && !entregaAtiva)) {
         throw new Error("Selecione a entrega para finalizar a conferência deste pedido.");
       }
@@ -703,7 +712,17 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           </Card>
         )}
 
-        {entregas.length > 1 && (
+        {entregasComErro && (
+          <div className="space-y-2">
+            <p className="text-sm text-red-700" role="alert">Não foi possível consultar as entregas do pedido.</p>
+            <Button type="button" variant="outline" size="sm" disabled={entregasAtualizando}
+              onClick={() => { void refazerConsultaEntregas(); }}>
+              Consultar entregas novamente
+            </Button>
+          </div>
+        )}
+
+        {!entregasComErro && entregas.length > 1 && (
           <label className="block text-sm">
             Entrega a conferir
             <select className="mt-1 w-full rounded border p-2" value={entregaSelecionadaId}
@@ -899,7 +918,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
           <Button
             onClick={() => finalizarSeparacaoMutation.mutate()}
-            disabled={separacao.itens_separados.length === 0 || finalizarSeparacaoMutation.isPending}
+            disabled={separacao.itens_separados.length === 0 || entregasCarregando || entregasComErro || finalizarSeparacaoMutation.isPending}
             className="bg-green-600 hover:bg-green-700"
             data-action="SeparacaoConferenciaIA.finalizar"
             data-permission="Expedicao.Separacao.editar"
