@@ -6,10 +6,6 @@ const __RL = globalThis.__egRate || (globalThis.__egRate = new Map());
 const __WINDOW_MS = 30_000;
 const __MAX_REQ = 120;
 
-// Cache de permissões por usuário (evita chamar auth.me() a cada request)
-const __PERM_CACHE = globalThis.__egPermCache || (globalThis.__egPermCache = new Map());
-const __PERM_TTL = 300_000; // 5 min
-
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -33,26 +29,8 @@ Deno.serve(async (req) => {
       }
     } catch {}
 
-    // Autenticação — usa cache para não consumir créditos a cada chamada
-    let user = null;
-    try {
-      const authToken = req.headers.get('authorization') || '';
-      const cacheKey = authToken.slice(-32); // últimos 32 chars do token como chave
-      const cached = __PERM_CACHE.get(cacheKey);
-      if (cached && Date.now() - cached.ts < __PERM_TTL) {
-        user = cached.user;
-      } else {
-        user = await base44.auth.me();
-        if (user && cacheKey) {
-          __PERM_CACHE.set(cacheKey, { user, ts: Date.now() });
-          // Limpa entradas antigas (max 500)
-          if (__PERM_CACHE.size > 500) {
-            const oldest = __PERM_CACHE.keys().next().value;
-            __PERM_CACHE.delete(oldest);
-          }
-        }
-      }
-    } catch {}
+    // Revalidar a sessão a cada decisão de acesso.
+    const user = await base44.auth.me().catch(() => null);
 
     if (!user) return Response.json({ allowed: false, error: 'Unauthorized' }, { status: 401 });
 
