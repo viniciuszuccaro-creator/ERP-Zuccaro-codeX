@@ -8,10 +8,11 @@
  * - Troca de grupo/empresa: sem placeholder cross-tenant.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { readErpHttpSession } from "@/api/erpHttpSession";
 import { central360SessionKey } from "@/api/httpApiClient";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
 import { useEffect } from "react";
 import {
   BLOCOS_ENTITIES,
@@ -21,18 +22,6 @@ import {
 
 export { BLOCOS_ENTITIES, buildCadastrosAllCountsFilter, fetchCountsCore as fetchCadastrosAllCounts };
 
-/** Ator canônico da sessão HTTP — sem token em queryKey/cache/log. */
-function readSessionActorId() {
-  const session = readErpHttpSession();
-  const actorId = typeof session?.actorId === "string" ? session.actorId.trim() : "";
-  return actorId || null;
-}
-
-function readSessionCacheKey() {
-  const session = readErpHttpSession();
-  return central360SessionKey(session?.token);
-}
-
 /**
  * @typedef {{ counts: Record<string, number>, missing: string[] }} CadastrosCountsPayload
  */
@@ -41,8 +30,11 @@ export default function useCadastrosAllCounts(openBlocks = [], selectedEntity) {
   const { empresaAtual, grupoAtual, empresasDoGrupo } = useContextoVisual();
   const empresaId = empresaAtual?.id || null;
   const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const actorId = readSessionActorId();
-  const sessionKey = readSessionCacheKey();
+  const { user } = useUser();
+  const session = isHttpBackendMode ? readErpHttpSession() : null;
+  const atorAtual = isHttpBackendMode ? session?.actorId : user?.id;
+  const actorId = typeof atorAtual === "string" ? atorAtual.trim() || null : null;
+  const sessionKey = isHttpBackendMode ? central360SessionKey(session?.token) : null;
   const contextoValido = Boolean(empresaId || groupId);
   const blockEntities = openBlocks.flatMap(block => BLOCOS_ENTITIES[block] || []);
   const entitiesKey = [...new Set(blockEntities.length ? blockEntities : (selectedEntity ? [selectedEntity] : []))].sort().join(",");
