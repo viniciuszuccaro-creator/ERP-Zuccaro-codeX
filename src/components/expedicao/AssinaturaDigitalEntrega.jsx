@@ -97,14 +97,21 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
     setAssinado(false);
   };
 
-  const handleFotoChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setDados({ ...dados, foto_comprovante: file });
-      const reader = new FileReader();
-      reader.onloadend = () => setPreviewFoto(reader.result);
-      reader.readAsDataURL(file);
+  const fotoSelecionada = dados.foto_comprovante;
+  React.useEffect(() => {
+    if (!fotoSelecionada) {
+      setPreviewFoto(null);
+      return;
     }
+    const url = URL.createObjectURL(fotoSelecionada);
+    setPreviewFoto(url);
+    return () => URL.revokeObjectURL(url);
+  }, [fotoSelecionada]);
+
+  const handleFotoChange = (e) => {
+    if (enviandoRef.current || isLoading) return;
+    const file = e.target.files?.[0];
+    if (file) setDados((anterior) => ({ ...anterior, foto_comprovante: file }));
   };
 
   const handleConfirmar = async () => {
@@ -191,9 +198,10 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
                 variant="destructive"
                 size="sm"
                 className="absolute top-2 right-2"
+                disabled={isLoading || enviando}
                 onClick={() => {
-                  setPreviewFoto(null);
-                  setDados({ ...dados, foto_comprovante: null });
+                  if (enviandoRef.current || isLoading) return;
+                  setDados((anterior) => ({ ...anterior, foto_comprovante: null }));
                 }}
               >
                 Remover
@@ -207,6 +215,7 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
                 accept="image/*"
                 capture="environment"
                 onChange={handleFotoChange}
+                disabled={isLoading || enviando}
                 className="hidden"
               />
               <label htmlFor="foto" className="cursor-pointer">
