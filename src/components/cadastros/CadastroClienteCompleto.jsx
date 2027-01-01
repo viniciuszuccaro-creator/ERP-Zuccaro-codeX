@@ -1616,7 +1616,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
         </Alert>
       )}
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <TabsList className="grid w-full grid-cols-7 flex-shrink-0 px-6 bg-slate-50" aria-label="Abas do cadastro de cliente">
             <TabsTrigger value="dados-gerais" className="text-xs">
               <User className="w-3 h-3 mr-1" />
@@ -1648,7 +1648,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
             </TabsTrigger>
           </TabsList>
 
-        <ScrollArea className="flex-1">
+        <ScrollArea className="flex-1 min-h-0">
           <div className="px-6 pb-6">
             <TabsContent value="dados-gerais" className="space-y-6 m-0 mt-4">
               {sugestaoBanner.visible && !cliente?.id && (
@@ -2719,12 +2719,12 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
   );
 
   if (windowMode) {
-    return <div className="w-full h-full flex flex-col bg-white">{content}</div>;
+    return <div className="w-full h-full min-h-0 flex flex-col bg-white overflow-hidden">{content}</div>;
   }
 
   return (
     <Dialog open={isOpen} onOpenChange={onCloseNorm}>
-      <DialogContent className="max-w-[95vw] max-h-[95vh] w-full h-full flex flex-col p-0 overflow-hidden">
+      <DialogContent className="w-full max-w-5xl h-[90vh] max-h-[92vh] flex flex-col p-0 overflow-hidden">
         <DialogTitle className="sr-only">Cadastro completo de cliente</DialogTitle>
         {content}
       </DialogContent>

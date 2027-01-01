@@ -453,7 +453,7 @@ export default function GerenciarEnderecosClienteForm({
           if (!open) resetForm();
         }}
       >
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto z-[9999]">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {enderecoEditando !== null ? 'Editar' : 'Novo'} Endereço
