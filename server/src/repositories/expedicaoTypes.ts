@@ -153,6 +153,9 @@ export const romaneioCreateSchema = z.object({
   idempotency_key: z.string().trim().min(4).max(120).optional(),
 }).strict();
 
+// Clientes existentes incluem o motivo e, na devolução, a ação na chave.
+const entregaHistoricoIdempotencyKey = z.string().trim().min(4).max(672).optional();
+
 export const registroFinalSchema = z.object({
   confirmed: z.literal(true),
   modo: z.enum(['total', 'parcial', 'ocorrencia']),
@@ -164,7 +167,7 @@ export const registroFinalSchema = z.object({
   }).strict().optional(),
   quantidade_entregue: qty.optional(),
   motivo: z.string().trim().max(500).optional(),
-  idempotency_key: z.string().trim().min(4).max(120).optional(),
+  idempotency_key: entregaHistoricoIdempotencyKey,
 }).strict();
 
 export const devolucaoSchema = z.object({
@@ -177,7 +180,7 @@ export const devolucaoSchema = z.object({
     item_id: z.string().uuid().optional(),
     quantidade_devolvida: qty,
   }).strict()).optional(),
-  idempotency_key: z.string().trim().min(4).max(120).optional(),
+  idempotency_key: entregaHistoricoIdempotencyKey,
 }).strict().refine(
   (d) => (d.quantidade_devolvida != null && Number(d.quantidade_devolvida) > 0)
     || (d.valor_devolvido != null && Number(d.valor_devolvido) > 0)

@@ -471,14 +471,15 @@ test('HTTP Expedicao (mock in-memory): concorrencia de create na mesma empresa g
   assert.equal(p2.status, 200);
   assert.equal(p2.body.data.reused, true);
 
+  const motivoLongo = "Motivo operacional detalhado. ".repeat(16).trim();
   const ocorr = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
     method: 'POST',
     headers: headers(),
     body: JSON.stringify({
       confirmed: true,
       modo: 'ocorrencia',
-      motivo: 'Cliente ausente',
-      idempotency_key: 'ocor-1',
+      motivo: motivoLongo,
+      idempotency_key: `reg:${id}:ocorrencia:${motivoLongo}`,
     }),
   });
   assert.equal(ocorr.status, 200);
@@ -489,10 +490,10 @@ test('HTTP Expedicao (mock in-memory): concorrencia de create na mesma empresa g
     headers: headers(),
     body: JSON.stringify({
       confirmed: true,
-      motivo: 'Recusa',
+      motivo: motivoLongo,
       acao: 'devolver_estoque',
       quantidade_devolvida: '4',
-      idempotency_key: 'dev-1',
+      idempotency_key: `dev:${id}:${motivoLongo}:devolver_estoque`,
     }),
   });
   assert.equal(dev.status, 200);
