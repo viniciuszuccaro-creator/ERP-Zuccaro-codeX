@@ -75,6 +75,7 @@ const Button = React.forwardRef(({ className, variant, size, asChild = false, ..
   if ('data-success-message' in passProps) delete passProps['data-success-message'];
 
   if (perm && !isAllowed) {
+    const permissionStatus = isLoading ? "Verificando permissão" : "Acesso negado";
     return (
       <TooltipProvider>
         <Tooltip>
@@ -85,10 +86,10 @@ const Button = React.forwardRef(({ className, variant, size, asChild = false, ..
               aria-busy={isLoading || undefined}
               type="button"
             >
-              {isLoading ? "Verificando permissão" : "Acesso negado"}
+              {permissionStatus}
             </button>
           </TooltipTrigger>
-          <TooltipContent>Acesso negado • ação auditada</TooltipContent>
+          <TooltipContent>{permissionStatus}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
     );
