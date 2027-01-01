@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { notify } from './_lib/notificationService.js';
-import { detectSodConflicts } from './_lib/security/sodRules.js';
+import { notify } from '../_lib/notificationService/entry.ts';
+import { detectSodConflicts } from '../_lib/security/sodRules/entry.ts';
 
 // Validador SoD para PerfilAcesso — apenas sugere (Gate 17).
 // Nao grava conflitos automaticamente; IAGovernanca aplica apos confirmacao humana.

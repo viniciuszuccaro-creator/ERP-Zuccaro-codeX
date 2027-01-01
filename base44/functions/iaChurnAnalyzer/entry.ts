@@ -1,6 +1,6 @@
 ﻿import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { getUserAndPerfil, assertPermission } from './_lib/guard.js';
-import { loadChurnConfig, evaluateChurnRisk } from './_lib/churnUtils.js';
+import { getUserAndPerfil, assertPermission } from '../_lib/guard/entry.ts';
+import { loadChurnConfig, evaluateChurnRisk } from '../_lib/churnUtils/entry.ts';
 
 // Sinalização de churn no CRM: analisa Oportunidades e gera alerts no AuditLog
 function buildChurnAuditPayload(evalRes = {}) {

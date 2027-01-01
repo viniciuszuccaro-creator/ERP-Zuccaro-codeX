@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { getUserAndPerfil, assertPermission, audit, ensureContextFields } from './_lib/guard.js';
+import { getUserAndPerfil, assertPermission, audit, ensureContextFields } from '../_lib/guard/entry.ts';
 
 function buildOrcamentoFromOportunidadeAuditPayload(orcamento = {}, origem = {}) {
   return {

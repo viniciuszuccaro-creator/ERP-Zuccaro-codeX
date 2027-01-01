@@ -1,7 +1,7 @@
-import { computeInventoryMovements } from './computeInventoryMovements.js';
-import { persistInventoryMovements } from './persistInventoryMovements.js';
-import { finalizeInventoryPatch } from './finalizeInventoryPatch.js';
-import { audit } from '../guard.js';
+import { computeInventoryMovements } from '../computeInventoryMovements/entry.ts';
+import { persistInventoryMovements } from '../persistInventoryMovements/entry.ts';
+import { finalizeInventoryPatch } from '../finalizeInventoryPatch/entry.ts';
+import { audit } from '../../guard/entry.ts';
 
 function buildInventoryAdjustmentAuditPayload(inv = {}, movimentos = []) {
   const list = Array.isArray(movimentos) ? movimentos : [];

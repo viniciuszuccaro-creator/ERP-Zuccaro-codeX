@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 import { z } from 'npm:zod@3.24.2';
-import { requireEntityGuard } from './_lib/security/guardCallPolicy.js';
+import { requireEntityGuard } from '../_lib/security/guardCallPolicy/entry.ts';
 
 const reportConflictPolicyFailure = (operation, error, context = {}) => {
   console.error('[conflictPolicy] ' + operation, { error: error?.message || String(error), ...context });
