@@ -3,12 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import esbuild from 'esbuild';
 
-const execFileAsync = promisify(execFile);
+import { renderChromeDom } from './helpers/adminChrome.js';
 const ROOT = process.cwd();
 
 test('RBACRoute, useCountEntitiesOptimized e useCountEntitiesWithCircuitBreaker renderizam em Chrome real', async () => {
@@ -78,34 +75,12 @@ test('RBACRoute, useCountEntitiesOptimized e useCountEntitiesWithCircuitBreaker 
     },
   });
 
-  const jsCode = fs.readFileSync(outJs, 'utf8');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/bundle.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
-      res.end(jsCode);
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><html><body><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>');
+  const html = await renderChromeDom({
+    bundle: fs.readFileSync(outJs, 'utf8'),
+    readySelector: '[data-circuit][data-protected], #err',
+    tmpDir,
   });
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-  try {
-    const { stdout } = await execFileAsync(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--virtual-time-budget=3000',
-      '--dump-dom',
-      `http://127.0.0.1:${port}/`,
-    ]);
-    assert.match(stdout, /Conteúdo Protegido RBAC/);
-    assert.match(stdout, /data-circuit="CLOSED"/);
-    assert.match(stdout, /data-protected="false"/);
-  } finally {
-    server.closeAllConnections?.();
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+  assert.match(html, /Conteúdo Protegido RBAC/);
+  assert.match(html, /data-circuit="CLOSED"/);
+  assert.match(html, /data-protected="false"/);
 });
