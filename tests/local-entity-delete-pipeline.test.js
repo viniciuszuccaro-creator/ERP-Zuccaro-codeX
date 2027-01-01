@@ -127,3 +127,30 @@ test('guards especializados sao aplicados somente a sua familia de entidade', ()
     assert.deepEqual(calls, [expected]);
   }
 });
+
+test('perfil vinculado no armazenamento local não pode ser excluído, mesmo se o usuário estiver fora da lista exibida', () => {
+  const perfil = { id: 'perfil', group_id: 'g' };
+  const outroPerfil = { id: 'livre', group_id: 'g' };
+  const db = {
+    entities: {
+      PerfilAcesso: [perfil, outroPerfil],
+      User: [{ id: 'usuario-antigo', empresa_id: 'b', perfil_acesso_id: 'perfil', disabled: true }],
+    },
+  };
+  const effects = [];
+  const dependencies = createDependencies([], {
+    loadDb: () => db,
+    assertMutationAllowed: (_entity, _action, id) => effects.push(['permission', id]),
+    markRecordDeleted: (_entity, id) => effects.push(['mark', id]),
+    saveDb: () => effects.push(['save']),
+  });
+  const remove = (id) => runLocalEntityDeletePipeline({ entityName: 'PerfilAcesso', id, dependencies });
+
+  assert.throws(() => remove('perfil'), /vinculado/);
+  assert.deepEqual(db.entities.PerfilAcesso, [perfil, outroPerfil]);
+  assert.deepEqual(effects, [['permission', 'perfil']]);
+
+  assert.deepEqual(remove('livre'), { success: true });
+  assert.deepEqual(db.entities.PerfilAcesso, [perfil]);
+  assert.deepEqual(effects.slice(1), [['permission', 'livre'], ['mark', 'livre'], ['save']]);
+});

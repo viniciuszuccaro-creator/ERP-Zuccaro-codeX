@@ -52,6 +52,11 @@ export const runLocalEntityDeletePipeline = ({ entityName, id, dependencies }) =
   const db = dependencies.loadDb();
   const records = dependencies.getStore(db, entityName);
   const index = records.findIndex((item) => String(item.id) === String(id));
+  if (entityName === 'PerfilAcesso' && index >= 0 && dependencies.getStore(db, 'User').some((user) =>
+    user.perfil_acesso_id != null && String(user.perfil_acesso_id) === String(id)
+  )) {
+    throw new Error('O perfil de acesso está vinculado a um usuário.');
+  }
   dependencies.markRecordDeleted(entityName, id);
   if (index < 0) return { success: true };
 
