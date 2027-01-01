@@ -1,16 +1,35 @@
 import React, { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ArrowRight,
   Bot,
+  Boxes,
+  CheckCircle2,
   ChevronRight,
+  Copy,
+  Factory,
+  FilePlus2,
+  FileText,
+  History,
   LayoutDashboard,
+  Mail,
   MapPinned,
   MessageCircle,
+  PackageCheck,
   PanelRightClose,
   PanelRightOpen,
+  Pencil,
+  PhoneCall,
+  Printer,
+  QrCode,
+  RefreshCw,
   Search,
+  Send,
   ShieldCheck,
   ShoppingCart,
+  SlidersHorizontal,
+  Truck,
+  XCircle,
 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -46,6 +65,7 @@ import {
 } from './centralVendas360Flow';
 import { formatCentral360Money } from './centralCliente360Money';
 import PedidoTimelineFluxo from './PedidoTimelineFluxo';
+import AcoesRapidas360 from './AcoesRapidas360';
 
 const OrcamentosTab = React.lazy(() => import('./OrcamentosTab'));
 const PedidoCanonicoPanel = React.lazy(() => import('./PedidoCanonicoPanel'));
@@ -55,12 +75,13 @@ const PedidosEntregaTab = React.lazy(() => import('./PedidosEntregaTab'));
 
 const money = (value) => formatCentral360Money(value, '—');
 
-function GradesSimultaneas({ itens, hasSelection = false }) {
+function GradesSimultaneas({ itens, hasSelection = false, docNumero = null }) {
   const list = Array.isArray(itens) ? itens : [];
   const { corte, revenda } = useMemo(() => partitionCentralItens(list), [list]);
   const semItensCarregados = hasSelection && list.length === 0;
+  const suffix = docNumero ? ` (${docNumero})` : '';
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 min-h-[160px]" data-block="central360-grades-simultaneas">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 min-h-[150px]" data-block="central360-grades-simultaneas">
       {semItensCarregados ? (
         <div
           className="lg:col-span-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
@@ -71,13 +92,13 @@ function GradesSimultaneas({ itens, hasSelection = false }) {
         </div>
       ) : null}
       <GradeItens
-        title="Corte e Dobra / Montagem"
+        title={`Corte e Dobra / Montagem${suffix}`}
         rows={corte}
         testId="central360-grade-corte"
         columns={['item', 'descricao', 'qtde', 'un', 'peso', 'total']}
       />
       <GradeItens
-        title="Materiais de Revenda"
+        title={`Materiais de Revenda${suffix}`}
         rows={revenda}
         testId="central360-grade-revenda"
         columns={['item', 'descricao', 'qtde', 'un', 'unit', 'total']}
@@ -149,7 +170,7 @@ export default function CentralVendas360Shell({
   hasPermission = () => false,
   filterInContext,
   empresas,
-  empresaAtual,
+  empresaAtual: propEmpresaAtual,
   windowMode = false,
   proposalMode = false,
   canonicalHttp = true,
@@ -158,15 +179,56 @@ export default function CentralVendas360Shell({
 }) {
   const { openWindow } = useWindow();
   const contextoVisual = /** @type {any} */ (useContextoVisual() || {});
-  const { grupoAtual, contexto, empresasDoGrupo, selecionarEmpresa, selecionarGrupo } = contextoVisual;
+  const {
+    grupoAtual,
+    empresaAtual: ctxEmpresaAtual,
+    contexto,
+    empresasDoGrupo,
+    selecionarEmpresa,
+    selecionarGrupo,
+  } = contextoVisual;
+  const effectiveGroupId = grupoAtual?.id || ctxEmpresaAtual?.group_id || ctxEmpresaAtual?.grupo_id || groupId || null;
+  const effectiveEmpresaAtual = ctxEmpresaAtual || propEmpresaAtual || null;
+  const effectiveEmpresaId = effectiveEmpresaAtual?.id || empresaId || null;
+  const empresaAtual = effectiveEmpresaAtual;
+
   const [situacaoId, setSituacaoId] = useState(CENTRAL_VENDAS360_DEFAULT_SITUACAO);
   const [universalSearch, setUniversalSearch] = useState('');
   const [periodoFilter, setPeriodoFilter] = useState('todos');
   const [responsavelFilter, setResponsavelFilter] = useState('');
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [pendenciaAreaFilter, setPendenciaAreaFilter] = useState('todas');
   const [clientePanelOpen, setClientePanelOpen] = useState(true);
   const [selected, setSelected] = useState(null);
   const [selectedClienteId, setSelectedClienteId] = useState(null);
+  const activeHandlersRef = useRef(null);
+  const [activeSummary, setActiveSummary] = useState(null);
+  const handleRegisterCentralActions = useCallback((handlers) => {
+    activeHandlersRef.current = handlers || null;
+    if (handlers?.summary) {
+      setActiveSummary((prev) => {
+        const next = handlers.summary;
+        if (
+          prev
+          && prev.total === next.total
+          && prev.count === next.count
+          && prev.contextReady === next.contextReady
+          && prev.canCreate === next.canCreate
+          && prev.canConvert === next.canConvert
+          && prev.canEditSelected === next.canEditSelected
+          && prev.canCancelSelected === next.canCancelSelected
+          && prev.canTransitionSelected === next.canTransitionSelected
+          && prev.isLoading === next.isLoading
+          && prev.submitting === next.submitting
+          && prev.selectedId === next.selectedId
+          && prev.selectedStatus === next.selectedStatus
+        ) {
+          return prev;
+        }
+        return next;
+      });
+    }
+  }, []);
   /** Epoch da seleção na Central: troca de situação invalida GET tardio do painel desmontado. */
   const selectionEpochRef = useRef(0);
   const [selectionEpoch, setSelectionEpoch] = useState(0);
@@ -183,11 +245,11 @@ export default function CentralVendas360Shell({
     for (const emp of authorizedEmpresas) {
       map.set(emp.id, emp.nome_fantasia || emp.razao_social || emp.codigo || emp.id);
     }
-    if (empresaAtual?.id) {
-      map.set(empresaAtual.id, empresaAtual.nome_fantasia || empresaAtual.razao_social || empresaAtual.id);
+    if (effectiveEmpresaAtual?.id) {
+      map.set(effectiveEmpresaAtual.id, effectiveEmpresaAtual.nome_fantasia || effectiveEmpresaAtual.razao_social || effectiveEmpresaAtual.id);
     }
     return map;
-  }, [authorizedEmpresas, empresaAtual]);
+  }, [authorizedEmpresas, effectiveEmpresaAtual]);
 
   const situacoesId = useId();
   const clientePanelId = useId();
@@ -205,23 +267,23 @@ export default function CentralVendas360Shell({
     return financeiroSnapshotsByPedido[selectionForView.id] || null;
   }, [selectionForView, situacao.kind, financeiroSnapshotsByPedido]);
   const selectedEmpresaResponsavelNome = useMemo(() => {
-    const docEmpId = selectionForView?.empresa_id || empresaId || null;
+    const docEmpId = selectionForView?.empresa_id || effectiveEmpresaId || null;
     if (!docEmpId) return null;
-    return empresaNomePorId.get(docEmpId) || empresaAtual?.nome_fantasia || docEmpId;
-  }, [selectionForView, empresaId, empresaNomePorId, empresaAtual]);
-  const scopeType = contexto === 'grupo' ? 'grupo' : 'empresa';
+    return empresaNomePorId.get(docEmpId) || effectiveEmpresaAtual?.nome_fantasia || docEmpId;
+  }, [selectionForView, effectiveEmpresaId, empresaNomePorId, effectiveEmpresaAtual]);
+  const scopeType = contexto === 'grupo' ? 'grupo' : (effectiveEmpresaId ? 'empresa' : 'grupo');
   const pendencias = useMemo(
     () => buildCentralPendencias({
       selectedDocument: selectionForView,
       kind: situacao.kind,
-      groupId,
-      empresaId,
+      groupId: effectiveGroupId,
+      empresaId: effectiveEmpresaId,
       scopeType,
       empresaResponsavelNome: selectedEmpresaResponsavelNome,
       hasPermission,
       financeiroSnapshot: selectedFinanceiroSnapshot,
     }),
-    [selectionForView, situacao.kind, groupId, empresaId, scopeType, selectedEmpresaResponsavelNome, hasPermission, selectedFinanceiroSnapshot],
+    [selectionForView, situacao.kind, effectiveGroupId, effectiveEmpresaId, scopeType, selectedEmpresaResponsavelNome, hasPermission, selectedFinanceiroSnapshot],
   );
   const pendenciasFiltradas = useMemo(() => {
     if (pendenciaAreaFilter === 'todas') return pendencias;
@@ -312,10 +374,10 @@ export default function CentralVendas360Shell({
     setSelected(null);
     setSelectedClienteId(null);
     setFinanceiroSnapshotsByPedido({});
-  }, [groupId, empresaId, actorId, sessionIdentity]);
+  }, [effectiveGroupId, effectiveEmpresaId, actorId, sessionIdentity]);
 
-  const scopeLiveRef = useRef({ groupId, empresaId, actorId, sessionIdentity });
-  scopeLiveRef.current = { groupId, empresaId, actorId, sessionIdentity };
+  const scopeLiveRef = useRef({ groupId: effectiveGroupId, empresaId: effectiveEmpresaId, actorId, sessionIdentity });
+  scopeLiveRef.current = { groupId: effectiveGroupId, empresaId: effectiveEmpresaId, actorId, sessionIdentity };
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -364,7 +426,7 @@ export default function CentralVendas360Shell({
   };
 
   const openEntregas = () => {
-    openWindow(PedidosEntregaTab, { windowMode: true, groupId, empresaId }, {
+    openWindow(PedidosEntregaTab, { windowMode: true, groupId: effectiveGroupId, empresaId: effectiveEmpresaId }, {
       title: 'Entregas do Dia',
       width: 1400,
       height: 850,
@@ -373,7 +435,7 @@ export default function CentralVendas360Shell({
   };
 
   const openAprovacoes = () => {
-    openWindow(CentralAprovacoesManager, { windowMode: true, groupId, empresaId }, {
+    openWindow(CentralAprovacoesManager, { windowMode: true, groupId: effectiveGroupId, empresaId: effectiveEmpresaId }, {
       title: 'Aprovações pendentes',
       width: 1400,
       height: 800,
@@ -381,18 +443,212 @@ export default function CentralVendas360Shell({
     });
   };
 
+  const openEstoque = () => {
+    void import('@/components/estoque/ProdutosTab').then((mod) => {
+      openWindow(mod.default, { windowMode: true, groupId: effectiveGroupId, empresaId: effectiveEmpresaId }, {
+        title: 'Consulta de Estoque',
+        width: 1300,
+        height: 800,
+        uniqueKey: 'central360-consulta-estoque',
+      });
+    });
+  };
+
+  const openNotasFiscais = () => {
+    void import('@/components/comercial/NotasFiscaisTab').then((mod) => {
+      openWindow(mod.default, { windowMode: true, groupId: effectiveGroupId, empresaId: effectiveEmpresaId }, {
+        title: 'Notas Fiscais',
+        width: 1400,
+        height: 820,
+        uniqueKey: 'central360-notas-fiscais',
+      });
+    });
+  };
+
+  const openBoletoPix = () => {
+    void import('@/components/financeiro/ContasReceberTab').then((mod) => {
+      openWindow(mod.default, { windowMode: true, groupId: effectiveGroupId, empresaId: effectiveEmpresaId }, {
+        title: 'Cobrança · Boleto / PIX',
+        width: 1400,
+        height: 820,
+        uniqueKey: 'central360-boleto-pix',
+      });
+    });
+  };
+
+  const openEmailCliente = () => {
+    if (selectionForView && activeHandlersRef.current?.enviar) {
+      activeHandlersRef.current.enviar('e-mail');
+      return;
+    }
+    openHub();
+  };
+
+  const openGoToCliente = () => {
+    openHub();
+  };
+
+  const acoesRapidasLista = useMemo(() => {
+    const hasSel = Boolean(selectionForView?.id);
+    const ready = Boolean(activeSummary?.contextReady && !proposalMode);
+    if (situacao.kind === 'orcamento') {
+      return [
+        {
+          id: 'imprimir-orcamento',
+          label: 'Imprimir Orçamento',
+          icon: Printer,
+          disabled: !ready || !hasSel,
+          onClick: () => activeHandlersRef.current?.imprimir?.(),
+        },
+        {
+          id: 'fechar-orcamento',
+          label: 'Fechar Orçamento',
+          icon: CheckCircle2,
+          destaque: true,
+          disabled: !ready || !hasSel || selectionForView?.status !== 'EM_ABERTO' || !activeSummary?.canConvert,
+          onClick: () => activeHandlersRef.current?.fechar?.(),
+        },
+        {
+          id: 'enviar-whatsapp',
+          label: 'Enviar WhatsApp',
+          icon: Send,
+          disabled: !ready || !hasSel,
+          onClick: () => activeHandlersRef.current?.enviar?.('WhatsApp'),
+        },
+        {
+          id: 'consultar-estoque',
+          label: 'Consultar Estoque',
+          icon: Boxes,
+          disabled: proposalMode,
+          onClick: openEstoque,
+        },
+        {
+          id: 'duplicar-orcamento',
+          label: 'Duplicar',
+          icon: Copy,
+          disabled: !ready || !hasSel || !activeSummary?.canCreate,
+          onClick: () => activeHandlersRef.current?.duplicar?.(),
+        },
+        {
+          id: 'itens-anteriores',
+          label: 'Itens Anteriores',
+          icon: History,
+          disabled: !ready || !hasSel,
+          onClick: () => activeHandlersRef.current?.incluirItensAnteriores?.(),
+        },
+        {
+          id: 'editar-orcamento',
+          label: 'Editar Orçamento',
+          icon: Pencil,
+          disabled: !ready || !hasSel || !activeSummary?.canEditSelected,
+          onClick: () => activeHandlersRef.current?.openEditSelected?.(),
+        },
+        {
+          id: 'cancelar-orcamento',
+          label: 'Cancelar',
+          icon: XCircle,
+          disabled: !ready || !hasSel || !activeSummary?.canCancelSelected,
+          onClick: () => activeHandlersRef.current?.cancelar?.(),
+        },
+      ];
+    }
+    const podeAjustarPedido = ['PRODUCAO', 'ENTREGA', 'RETIRA'].includes(situacao.id) && Boolean(activeSummary?.canEditSelected);
+    return [
+      {
+        id: 'imprimir-pedido',
+        label: 'Imprimir Pedido',
+        icon: Printer,
+        disabled: !ready || !hasSel || !activeSummary?.canPrint,
+        onClick: () => activeHandlersRef.current?.imprimir?.(),
+      },
+      {
+        id: 'gerar-nfe',
+        label: 'Gerar NF-e',
+        icon: FileText,
+        disabled: proposalMode,
+        onClick: openNotasFiscais,
+      },
+      {
+        id: 'boleto-pix',
+        label: 'Boleto / PIX',
+        icon: QrCode,
+        disabled: proposalMode,
+        onClick: openBoletoPix,
+      },
+      {
+        id: 'consultar-estoque',
+        label: 'Consultar Estoque',
+        icon: Boxes,
+        disabled: proposalMode,
+        onClick: openEstoque,
+      },
+      {
+        id: 'historico-financeiro',
+        label: 'Histórico Financeiro',
+        icon: History,
+        disabled: !ready || !hasSel,
+        onClick: () => activeHandlersRef.current?.openDetailSelected?.(),
+      },
+      {
+        id: 'avancar-etapa',
+        label: 'Avançar Etapa',
+        icon: ArrowRight,
+        destaque: true,
+        disabled: !ready || !hasSel || !activeSummary?.canTransitionSelected,
+        onClick: () => activeHandlersRef.current?.avancarStatus?.(),
+      },
+      {
+        id: 'ajustar-pedido',
+        label: 'Ajustar Pedido*',
+        icon: Pencil,
+        disabled: !ready || !hasSel || !podeAjustarPedido,
+        title: 'Disponível apenas em Produção, Entrega ou Retira',
+        onClick: () => activeHandlersRef.current?.openEditSelected?.(),
+      },
+      {
+        id: 'cancelar-pedido',
+        label: 'Cancelar Pedido',
+        icon: XCircle,
+        disabled: !ready || !hasSel || !activeSummary?.canCancelSelected,
+        onClick: () => activeHandlersRef.current?.cancelar?.(),
+      },
+    ];
+  }, [selectionForView?.id, selectionForView?.status, activeSummary, situacao.kind, situacao.id, proposalMode]);
+
   const pesoSelecionado = sumCentralPesoKg(selectionForView?.itens);
   const mainPanel = (
     <div className="w-full h-full min-h-0 flex flex-col gap-2 overflow-hidden">
+      {!effectiveEmpresaId && !proposalMode && authorizedEmpresas.length > 0 && (
+        <Alert className="border-sky-200 bg-sky-50 py-2" data-block="central360-aviso-empresa">
+          <AlertCircle className="h-4 w-4 text-sky-700" />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2 text-xs text-sky-950">
+            <span>Você está no escopo do <strong>Grupo</strong>. Selecione a empresa operacional para consultar e criar orçamentos/pedidos:</span>
+            <div className="flex flex-wrap gap-1.5">
+              {authorizedEmpresas.map((emp) => (
+                <Button
+                  key={emp.id}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 bg-white border-sky-300 text-sky-900 hover:bg-sky-100 text-xs"
+                  onClick={() => handleSelectEmpresaResponsavel(emp.id)}
+                >
+                  {emp.nome_fantasia || emp.razao_social || emp.codigo || emp.id}
+                </Button>
+              ))}
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
       <Suspense fallback={<div className="flex-1 flex items-center justify-center text-sm text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando superfície…</div>}>
         {situacao.kind === 'orcamento' ? (
           <OrcamentosTab
-            groupId={groupId}
-            empresaId={empresaId}
+            groupId={effectiveGroupId}
+            empresaId={effectiveEmpresaId}
             actorId={actorId}
             actorEmail={actorEmail}
             sessionToken={sessionIdentity}
-            empresaAtual={empresaAtual}
+            empresaAtual={effectiveEmpresaAtual}
             hasPermission={hasPermission}
             filterInContext={filterInContext}
             proposalMode={proposalMode}
@@ -402,20 +658,22 @@ export default function CentralVendas360Shell({
             centralSearch={universalSearch}
             centralPeriodo={periodoFilter}
             centralResponsavel={responsavelFilter}
+            centralShowFilters={showAdvancedFilters}
+            onRegisterCentralActions={handleRegisterCentralActions}
             selectionEpoch={selectionEpoch}
             onCentralSelect={onSelectDocument}
             selectedCentralId={selectionForView?.id || null}
           />
         ) : (
           <PedidoCanonicoPanel
-            groupId={groupId}
-            empresaId={empresaId}
+            groupId={effectiveGroupId}
+            empresaId={effectiveEmpresaId}
             actorId={actorId}
             actorEmail={actorEmail}
             sessionToken={sessionIdentity}
             hasPermission={hasPermission}
             filterInContext={filterInContext}
-            empresaAtual={empresaAtual}
+            empresaAtual={effectiveEmpresaAtual}
             empresas={authorizedEmpresas}
             windowMode={windowMode}
             centralLayout
@@ -423,6 +681,8 @@ export default function CentralVendas360Shell({
             centralSearch={universalSearch}
             centralPeriodo={periodoFilter}
             centralResponsavel={responsavelFilter}
+            centralShowFilters={showAdvancedFilters}
+            onRegisterCentralActions={handleRegisterCentralActions}
             onNavigate={onNavigate}
             onSelectEmpresaResponsavel={typeof selecionarEmpresa === 'function' ? handleSelectEmpresaResponsavel : null}
             selectionEpoch={selectionEpoch}
@@ -432,12 +692,17 @@ export default function CentralVendas360Shell({
           />
         )}
       </Suspense>
+      <GradesSimultaneas
+        itens={selectionForView?.itens}
+        hasSelection={Boolean(selectionForView?.id)}
+        docNumero={selectionForView?.numero || null}
+      />
       {selectionForView && (
         <PedidoTimelineFluxo
           document={selectionForView}
           kind={situacao.kind}
-          groupId={groupId}
-          empresaId={empresaId}
+          groupId={effectiveGroupId}
+          empresaId={effectiveEmpresaId}
           scopeType={scopeType}
           empresaResponsavelNome={selectedEmpresaResponsavelNome}
           hasPermission={hasPermission}
@@ -447,7 +712,6 @@ export default function CentralVendas360Shell({
           compact
         />
       )}
-      <GradesSimultaneas itens={selectionForView?.itens} hasSelection={Boolean(selectionForView?.id)} />
       {selectionForView && (
         <div
           className="rounded-md border border-sky-100 bg-white px-3 py-2 text-xs text-slate-700 flex flex-wrap gap-x-4 gap-y-1"
@@ -538,22 +802,15 @@ export default function CentralVendas360Shell({
       data-layout="versao6"
       data-proposta={proposalMode ? 'comercial360' : undefined}
     >
-      {/* Cabeçalho */}
-      <header className="flex flex-wrap items-center gap-3 mb-2" data-block="central360-cabecalho">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="rounded-md bg-sky-700 text-white p-2 shrink-0" aria-hidden>
+      {/* Cabeçalho versão 6 com KPIs */}
+      <header className="flex flex-wrap items-center justify-between gap-3 mb-2 rounded-lg border border-sky-100 bg-white px-3 py-2 shadow-xs" data-block="central360-cabecalho">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="rounded-lg bg-sky-700 text-white p-2 shrink-0" aria-hidden>
             <ShoppingCart className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-lg sm:text-xl font-semibold text-sky-950 truncate">{CENTRAL_VENDAS360_TITLE}</h2>
-            <p
-              className="text-xs text-slate-500 truncate flex flex-wrap items-center gap-1.5"
-              data-block="central360-contexto"
-              data-scope-type={scopeType}
-              data-group-id={groupId || ''}
-              data-empresa-id={empresaId || ''}
-              role="status"
-            >
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-sky-950 truncate">{CENTRAL_VENDAS360_TITLE}</h2>
               <span
                 className={`inline-flex items-center rounded border px-1.5 py-0 text-[10px] font-semibold ${
                   scopeType === 'grupo'
@@ -564,78 +821,60 @@ export default function CentralVendas360Shell({
               >
                 {scopeType === 'grupo' ? 'Escopo: Grupo' : 'Escopo: Empresa'}
               </span>
+            </div>
+            <p
+              className="text-[11px] text-slate-500 truncate flex flex-wrap items-center gap-1.5"
+              data-block="central360-contexto"
+              data-scope-type={scopeType}
+              data-group-id={effectiveGroupId || ''}
+              data-empresa-id={effectiveEmpresaId || ''}
+              role="status"
+            >
               <span className="truncate">
-                {contextoLabel}
-                {groupId ? ` · grupo ${String(groupId).slice(0, 8)}…` : ''}
-                {empresaId ? ` · empresa ${String(empresaId).slice(0, 8)}…` : ''}
+                Orçamentos, pedidos, produção, entregas, retiradas, multicanal e automação · <strong className="text-slate-700">{contextoLabel}</strong>
                 {scopeType === 'grupo' ? ' · NF-e exige Empresa responsável' : ''}
               </span>
             </p>
           </div>
         </div>
-        <form
-          className="flex-1 min-w-[200px] flex flex-wrap items-center gap-2"
-          onSubmit={(e) => { e.preventDefault(); }}
-          data-block="central360-pesquisa-universal"
-        >
-          <div className="relative flex-1 min-w-[180px]">
-            <Search className="w-4 h-4 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
-            <Input
-              type="search"
-              autoComplete="off"
-              spellCheck={false}
-              value={universalSearch}
-              onChange={(e) => setUniversalSearch(e.target.value.slice(0, 80))}
-              placeholder="Buscar por código, nome do cliente, CNPJ ou nº orçamento/pedido…"
-              className="pl-8 bg-white border-sky-100"
-              aria-label="Pesquisa universal da Central por código e nome"
-              data-action="central360-pesquisa-universal"
-              maxLength={80}
-            />
+
+        {/* KPIs compactos + seletor empresa + toggle Cliente360 */}
+        <div className="flex flex-wrap items-center gap-3 ml-auto">
+          <div className="hidden xl:flex items-center gap-4 border-r border-sky-100 pr-3" data-block="central360-kpis-cabecalho">
+            <div className="text-right">
+              <div className="text-[10px] text-slate-500">Vendas hoje</div>
+              <div className="text-xs font-bold text-emerald-700 tabular-nums">—</div>
+            </div>
+            <div className="text-right">
+              <div className="text-[10px] text-slate-500">Vendas no mês</div>
+              <div className="text-xs font-bold text-sky-700 tabular-nums">—</div>
+            </div>
+            <div className="text-right">
+              <div className="text-[10px] text-slate-500">Meta (mês)</div>
+              <div className="text-xs font-bold text-amber-600 tabular-nums">—</div>
+            </div>
+            <div className="text-right">
+              <div className="text-[10px] text-slate-500">Orçamentos</div>
+              <div className="text-xs font-bold text-sky-900 tabular-nums">
+                {situacao.kind === 'orcamento' && activeSummary?.total != null ? activeSummary.total : '—'}
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-[10px] text-slate-500">Pedidos</div>
+              <div className="text-xs font-bold text-indigo-700 tabular-nums">
+                {situacao.kind === 'pedido' && activeSummary?.total != null ? activeSummary.total : '—'}
+              </div>
+            </div>
           </div>
-          <Input
-            type="search"
-            autoComplete="off"
-            spellCheck={false}
-            value={responsavelFilter}
-            onChange={(e) => setResponsavelFilter(e.target.value.slice(0, 60))}
-            placeholder="Responsável…"
-            aria-label="Filtrar por responsável na Central 360"
-            data-action="central360-filtro-responsavel"
-            maxLength={60}
-            className="w-full sm:w-44 h-9 bg-white border-sky-200 text-xs"
-          />
-          <select
-            aria-label="Filtrar por etapa na Central 360"
-            data-action="central360-filtro-etapa"
-            disabled={proposalMode}
-            value={situacao.id}
-            onChange={(e) => handleChangeSituacao(e.target.value)}
-            className="h-9 w-full sm:w-auto sm:max-w-[175px] rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-          >
-            {CENTRAL_VENDAS360_SITUACOES.map((s) => (
-              <option key={s.id} value={s.id}>{s.label}</option>
-            ))}
-          </select>
-          <select
-            aria-label="Filtrar por período na Central 360"
-            data-action="central360-filtro-periodo"
-            value={periodoFilter}
-            onChange={(e) => setPeriodoFilter(e.target.value)}
-            className="h-9 w-full sm:w-auto rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-          >
-            {CENTRAL_PERIOD_OPTIONS.map((opt) => (
-              <option key={opt.id} value={opt.id}>{opt.label}</option>
-            ))}
-          </select>
+
           {authorizedEmpresas.length > 0 && (typeof selecionarEmpresa === 'function' || scopeType === 'grupo') && (
             <select
               aria-label="Filtrar empresa autorizada na Central 360"
               data-action="central360-filtro-empresa"
-              value={scopeType === 'grupo' ? '' : (empresaId || '')}
+              value={scopeType === 'grupo' ? '' : (effectiveEmpresaId || '')}
               onChange={(e) => {
                 if (!e.target.value) {
-                  if (typeof selecionarGrupo === 'function' && groupId) selecionarGrupo(groupId);
+                  if (typeof selecionarGrupo === 'function' && effectiveGroupId) selecionarGrupo(effectiveGroupId);
                   return;
                 }
                 if (typeof selecionarEmpresa === 'function') selecionarEmpresa(e.target.value);
@@ -652,35 +891,63 @@ export default function CentralVendas360Shell({
               ))}
             </select>
           )}
-        </form>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="min-h-11 min-w-11 border-sky-200"
-          onClick={() => setClientePanelOpen((v) => !v)}
-          data-action="central360-toggle-cliente360"
-          aria-label="Painel Cliente 360°"
-          aria-expanded={clientePanelOpen}
-          aria-controls={clientePanelOpen ? clientePanelId : undefined}
-          title={clientePanelOpen ? 'Recolher Cliente360' : 'Expandir Cliente360'}
-        >
-          {clientePanelOpen ? <PanelRightClose className="w-4 h-4" aria-hidden /> : <PanelRightOpen className="w-4 h-4" aria-hidden />}
-          <span className="ml-1 hidden sm:inline">Cliente360</span>
-        </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-9 border-sky-200 text-sky-900 hover:bg-sky-50"
+            onClick={() => setClientePanelOpen((v) => !v)}
+            data-action="central360-toggle-cliente360"
+            aria-label="Painel Cliente 360°"
+            aria-expanded={clientePanelOpen}
+            aria-controls={clientePanelOpen ? clientePanelId : undefined}
+            title={clientePanelOpen ? 'Recolher Cliente360' : 'Expandir Cliente360'}
+          >
+            {clientePanelOpen ? <PanelRightClose className="w-4 h-4" aria-hidden /> : <PanelRightOpen className="w-4 h-4" aria-hidden />}
+            <span className="ml-1.5 hidden sm:inline">Cliente 360°</span>
+          </Button>
+        </div>
       </header>
 
-      {/* Faixa compacta */}
+      {/* Faixa compacta (4 cards v6) */}
       <div
-        className="flex flex-wrap gap-2 mb-2"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mb-2"
         data-block="central360-faixa-compacta"
         role="toolbar"
         aria-label="Atalhos da Central"
       >
-        <FaixaTile icon={MessageCircle} label="Atendimento Unificado" onClick={openHub} action="central360-atendimento" />
-        <FaixaTile icon={Bot} label="Bot Vendas" badge="exceções" onClick={openChatbot} action="central360-bot" />
-        <FaixaTile icon={MapPinned} label="Entregas do Dia" onClick={openEntregas} action="central360-entregas" disabled={proposalMode} />
-        <FaixaTile icon={ShieldCheck} label="Aprovações pendentes" onClick={openAprovacoes} action="central360-aprovacoes" disabled={proposalMode} />
+        <FaixaTile
+          icon={MessageCircle}
+          label="Canais de Vendas (Hub)"
+          subtitle="GoTo • WhatsApp • Redes • Site • E-mail"
+          onClick={openHub}
+          action="central360-atendimento"
+        />
+        <FaixaTile
+          icon={Bot}
+          label="Bot de Vendas"
+          subtitle="IA Autônoma"
+          badge="exceções"
+          onClick={openChatbot}
+          action="central360-bot"
+        />
+        <FaixaTile
+          icon={MapPinned}
+          label="Entregas do Dia"
+          subtitle="Mapa, rotas e status"
+          onClick={openEntregas}
+          action="central360-entregas"
+          disabled={proposalMode}
+        />
+        <FaixaTile
+          icon={ShieldCheck}
+          label="Aprovações Pendentes"
+          subtitle="Alçadas, limites e descontos"
+          onClick={openAprovacoes}
+          action="central360-aprovacoes"
+          disabled={proposalMode}
+        />
       </div>
 
       {proposalMode && (
@@ -828,18 +1095,26 @@ export default function CentralVendas360Shell({
         </div>
       )}
 
-      {/* Situações */}
+      {/* Situações + Período + Atualizar */}
       <div className="flex flex-wrap items-center gap-1.5 mb-2" role="tablist" aria-label="Situações" data-block="central360-situacoes" onKeyDown={navegarSituacoes}>
         {CENTRAL_VENDAS360_SITUACOES.map((s) => {
           const active = situacao.id === s.id;
           const blocked = proposalMode && s.id !== CENTRAL_VENDAS360_DEFAULT_SITUACAO;
+          const SituacaoIcon = s.id === 'ORCAMENTOS_ABERTOS' ? FilePlus2
+            : s.id === 'PRODUCAO' ? Factory
+            : s.id === 'ENTREGA' ? Truck
+            : s.id === 'RETIRA' ? PackageCheck
+            : s.id === 'ENTREGUES' ? CheckCircle2
+            : s.id === 'FINALIZADOS' ? ShieldCheck
+            : s.id === 'CANCELADOS' ? XCircle
+            : History;
           return (
             <Button
               key={s.id}
               type="button"
               size="sm"
               variant={active ? 'default' : 'outline'}
-              className={active ? 'bg-sky-700 hover:bg-sky-800' : 'bg-white border-sky-100'}
+              className={active ? 'bg-sky-700 hover:bg-sky-800 text-white h-8 px-2.5 text-xs' : 'bg-white border-sky-100 text-slate-700 hover:bg-sky-50 h-8 px-2.5 text-xs'}
               role="tab"
               aria-selected={active}
               id={`${situacoesId}-${s.id}`}
@@ -852,62 +1127,164 @@ export default function CentralVendas360Shell({
                 handleChangeSituacao(s.id);
               }}
             >
-              {s.label}
+              <SituacaoIcon className="w-3.5 h-3.5 mr-1.5 shrink-0" aria-hidden />
+              <span>{s.label}</span>
+              {active && activeSummary?.total != null ? (
+                <Badge className="ml-1.5 bg-white/20 text-white border-0 px-1.5 py-0 text-[10px]">
+                  {activeSummary.total}
+                </Badge>
+              ) : null}
             </Button>
           );
         })}
-        <Badge variant="outline" className="ml-auto text-[10px] border-sky-200 text-sky-800 hidden md:inline-flex">
-          <LayoutDashboard className="w-3 h-3 mr-1" />
-          Visão: {situacao.label}
-        </Badge>
+
+        <div className="ml-auto flex items-center gap-1.5">
+          <select
+            aria-label="Filtrar por período na Central 360"
+            data-action="central360-filtro-periodo"
+            value={periodoFilter}
+            onChange={(e) => setPeriodoFilter(e.target.value)}
+            className="h-8 rounded-md border border-sky-200 bg-white px-2 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          >
+            {CENTRAL_PERIOD_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.label}</option>
+            ))}
+          </select>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 w-8 p-0 border-sky-200 bg-white"
+            onClick={() => { void activeHandlersRef.current?.refetch?.(); }}
+            disabled={Boolean(activeSummary?.isLoading)}
+            title="Atualizar listagem"
+            aria-label="Atualizar listagem"
+            data-action="central360-atualizar"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 text-sky-700 ${activeSummary?.isLoading ? 'animate-spin' : ''}`} aria-hidden />
+          </Button>
+        </div>
       </div>
 
-      {/* Centro + Cliente360 */}
+      {/* Barra única de Pesquisa Universal + Filtros (Figura 1) */}
+      <form
+        className="flex flex-wrap items-center gap-2 mb-2"
+        onSubmit={(e) => { e.preventDefault(); }}
+        data-block="central360-pesquisa-universal"
+      >
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Input
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            value={universalSearch}
+            onChange={(e) => setUniversalSearch(e.target.value.slice(0, 80))}
+            placeholder="Pesquisar por cliente, CNPJ/CPF, telefone, nº do orçamento, produto…"
+            className="pl-8 h-9 bg-white border-sky-200 text-xs"
+            aria-label="Pesquisa universal da Central por código e nome"
+            data-action="central360-pesquisa-universal"
+            maxLength={80}
+          />
+        </div>
+        <Input
+          type="search"
+          autoComplete="off"
+          spellCheck={false}
+          value={responsavelFilter}
+          onChange={(e) => setResponsavelFilter(e.target.value.slice(0, 60))}
+          placeholder="Responsável…"
+          aria-label="Filtrar por responsável na Central 360"
+          data-action="central360-filtro-responsavel"
+          maxLength={60}
+          className="w-full sm:w-40 h-9 bg-white border-sky-200 text-xs"
+        />
+        <select
+          aria-label="Filtrar por etapa na Central 360"
+          data-action="central360-filtro-etapa"
+          disabled={proposalMode}
+          value={situacao.id}
+          onChange={(e) => handleChangeSituacao(e.target.value)}
+          className="h-9 w-full sm:w-auto sm:max-w-[175px] rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+        >
+          {CENTRAL_VENDAS360_SITUACOES.map((s) => (
+            <option key={s.id} value={s.id}>{s.label}</option>
+          ))}
+        </select>
+        <Button
+          type="button"
+          variant={showAdvancedFilters ? 'default' : 'outline'}
+          size="sm"
+          className={showAdvancedFilters ? 'h-9 bg-sky-700 hover:bg-sky-800 text-white text-xs' : 'h-9 border-sky-200 bg-white text-slate-700 hover:bg-sky-50 text-xs'}
+          onClick={() => setShowAdvancedFilters((prev) => !prev)}
+          aria-expanded={showAdvancedFilters}
+          data-action="central360-toggle-filtros"
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-1.5" aria-hidden />
+          Filtros
+        </Button>
+      </form>
+
+      {/* Centro + Cliente360 + Ações Rápidas */}
       <div className="flex-1 min-h-0" role="tabpanel" id={`${situacoesId}-painel`}
         aria-labelledby={`${situacoesId}-${situacao.id}`}>
         <ResizablePanelGroup direction="horizontal" className="w-full h-full rounded-md border border-sky-100 bg-white">
-          <ResizablePanel defaultSize={clientePanelOpen ? 72 : 100} minSize={45}>
-            <div className="h-full overflow-hidden p-2">{mainPanel}</div>
+          <ResizablePanel defaultSize={clientePanelOpen ? 70 : 100} minSize={45}>
+            <div className="h-full overflow-hidden p-2.5">{mainPanel}</div>
           </ResizablePanel>
           {clientePanelOpen && (
             <>
               <ResizableHandle withHandle className="bg-sky-50" />
-              <ResizablePanel defaultSize={28} minSize={18} maxSize={42}>
-                <aside id={clientePanelId} aria-label="Cliente 360°" className="h-full overflow-auto border-l border-sky-100 bg-white" data-block="central360-cliente-panel">
-                  <div className="px-3 py-2 border-b border-sky-100 flex items-center justify-between bg-sky-50">
+              <ResizablePanel defaultSize={30} minSize={20} maxSize={44}>
+                <aside id={clientePanelId} aria-label="Cliente 360°" className="h-full overflow-auto border-l border-sky-100 bg-white flex flex-col" data-block="central360-cliente-panel">
+                  <div className="px-3 py-2 border-b border-sky-100 flex items-center justify-between bg-sky-50 shrink-0">
                     <h3 className="text-sm font-semibold text-sky-950">Cliente 360°</h3>
                     <ChevronRight className="w-4 h-4 text-sky-600" aria-hidden />
                   </div>
-                  {!clienteForView ? (
-                    <p className="text-xs text-slate-500 p-3">
-                      Selecione um orçamento/pedido para carregar o Cliente360 contextual (RBAC do módulo dono).
-                    </p>
-                  ) : (
-                    <Suspense fallback={<p className="p-3 text-xs text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando Cliente360…</p>}>
-                      <CentralCliente360Panel
-                        viaCentralVendas
-                        clienteId={clienteForView}
-                        groupId={groupId}
-                        empresaId={empresaId}
-                        actorId={actorId}
-                        actorEmail={actorEmail}
-                        token={readErpHttpSession()?.token || ''}
-                      />
-                    </Suspense>
-                  )}
-                  <div className="p-2 border-t border-sky-100 grid grid-cols-2 gap-1" data-block="central360-atalhos-comunicacao">
-                    <Button type="button" size="sm" variant="outline" className="text-xs" onClick={openHub} data-action="central360-com-atendimento">
-                      Atendimento
+                  <div className="flex-1 min-h-0 overflow-auto">
+                    {!clienteForView ? (
+                      <p className="text-xs text-slate-500 p-3">
+                        Selecione um orçamento ou pedido na tabela para carregar o Cliente 360° contextual (RBAC do módulo dono).
+                      </p>
+                    ) : (
+                      <Suspense fallback={<p className="p-3 text-xs text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando Cliente360…</p>}>
+                        <CentralCliente360Panel
+                          viaCentralVendas
+                          clienteId={clienteForView}
+                          groupId={effectiveGroupId}
+                          empresaId={effectiveEmpresaId}
+                          actorId={actorId}
+                          actorEmail={actorEmail}
+                          token={readErpHttpSession()?.token || ''}
+                        />
+                      </Suspense>
+                    )}
+                  </div>
+                  <div className="p-2 border-t border-sky-100 grid grid-cols-4 gap-1 shrink-0 bg-slate-50/50" data-block="central360-atalhos-comunicacao">
+                    <Button type="button" size="sm" variant="outline" className="h-8 px-1.5 text-[11px] bg-white border-sky-200" onClick={openHub} data-action="central360-com-atendimento">
+                      <MessageCircle className="w-3.5 h-3.5 mr-1 text-emerald-600 shrink-0" aria-hidden />
+                      <span className="truncate">Atend.</span>
                     </Button>
-                    <Button type="button" size="sm" variant="outline" className="text-xs" onClick={openChatbot} data-action="central360-com-chatbot">
-                      Chatbot
+                    <Button type="button" size="sm" variant="outline" className="h-8 px-1.5 text-[11px] bg-white border-sky-200" onClick={openChatbot} data-action="central360-com-chatbot">
+                      <Bot className="w-3.5 h-3.5 mr-1 text-sky-700 shrink-0" aria-hidden />
+                      <span className="truncate">Chatbot</span>
                     </Button>
-                    <Button type="button" size="sm" variant="outline" className="text-xs" disabled title="E-mail: use o provedor conectado do Hub" data-action="central360-com-email">
-                      E-mail
+                    <Button type="button" size="sm" variant="outline" className="h-8 px-1.5 text-[11px] bg-white border-sky-200" onClick={openEmailCliente} title="Enviar/preparar e-mail pelo Atendimento" data-action="central360-com-email">
+                      <Mail className="w-3.5 h-3.5 mr-1 text-sky-700 shrink-0" aria-hidden />
+                      <span className="truncate">E-mail</span>
                     </Button>
-                    <Button type="button" size="sm" variant="outline" className="text-xs" disabled title="GoTo: apenas com provedor conectado" data-action="central360-com-goto">
-                      GoTo
+                    <Button type="button" size="sm" variant="outline" className="h-8 px-1.5 text-[11px] bg-white border-sky-200" onClick={openGoToCliente} title="Abrir atendimento GoTo/Telefonia no Hub" data-action="central360-com-goto">
+                      <PhoneCall className="w-3.5 h-3.5 mr-1 text-indigo-700 shrink-0" aria-hidden />
+                      <span className="truncate">GoTo</span>
                     </Button>
+                  </div>
+                  <div className="shrink-0">
+                    <AcoesRapidas360
+                      layout="grid"
+                      titulo="Ações Rápidas"
+                      acoes={acoesRapidasLista}
+                      nota={situacao.kind === 'pedido' ? '* Ajustar Pedido disponível apenas em Produção, Entrega ou Retira.' : null}
+                    />
                   </div>
                 </aside>
               </ResizablePanel>
@@ -924,21 +1301,29 @@ export default function CentralVendas360Shell({
   );
 }
 
-function FaixaTile({ icon: Icon, label, badge = null, onClick, action, disabled = false }) {
+function FaixaTile({ icon: Icon, label, subtitle = null, badge = null, onClick, action, disabled = false }) {
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
       data-action={action}
-      className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-left text-sm transition
+      className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition shadow-xs
         ${disabled
           ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
-          : 'border-sky-100 bg-white hover:bg-sky-50 text-sky-950'}`}
+          : 'border-sky-200 bg-white hover:bg-sky-50/80 hover:border-sky-300 text-sky-950'}`}
     >
-      <Icon className="w-4 h-4 text-sky-700 shrink-0" />
-      <span className="font-medium">{label}</span>
-      {badge ? <Badge className="bg-rose-600 text-white text-[10px] ml-1">{badge}</Badge> : null}
+      <div className={`rounded-md p-2 shrink-0 ${disabled ? 'bg-slate-200 text-slate-400' : 'bg-sky-600 text-white'}`}>
+        <Icon className="w-4 h-4" aria-hidden />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <span className="font-semibold text-xs sm:text-sm truncate">{label}</span>
+          {badge ? <Badge className="bg-rose-600 text-white text-[10px] px-1.5 py-0">{badge}</Badge> : null}
+        </div>
+        {subtitle ? <p className="text-[11px] text-slate-500 truncate">{subtitle}</p> : null}
+      </div>
+      <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" aria-hidden />
     </button>
   );
 }
