@@ -22,6 +22,16 @@ import {
   selectEntregasParaRomaneio,
 } from '../src/components/lib/expedicaoFluxoOperacionalPolicy.js';
 
+test('entrega parcial preserva as casas decimais digitadas e normaliza zeros', () => {
+  const arquivo = new URL('../src/components/expedicao/DetalhesEntregaView.jsx', import.meta.url);
+  const trecho = readFileSync(arquivo, 'utf8').match(/if \(statusNorm.includes\('parcial'\)\) \{([\s\S]*?)\n    \}/);
+  assert.ok(trecho);
+  const ler = new Function('window', 'toast', `let quantidadeParcial; ${trecho[1]} return quantidadeParcial;`);
+  const parse = (entrada) => ler({ prompt: () => entrada }, { error: () => {} });
+  assert.equal(parse('9999999999,999999'), '9999999999.999999');
+  assert.equal(parse('001,500'), '1.5');
+  assert.equal(parse('0'), undefined);
+});
 test('RomaneioForm envia todas as entregas e exige confirmação HTTP antes do sucesso', async () => {
   const arquivo = new URL('../src/components/expedicao/RomaneioForm.jsx', import.meta.url);
   const trecho = readFileSync(arquivo, 'utf8').match(/if \(isHttpExpedicaoMode\) \{([\s\S]*?return romaneioHttp;)/);

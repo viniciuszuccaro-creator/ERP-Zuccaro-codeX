@@ -132,11 +132,13 @@ export default function DetalhesEntregaView({
     }
     if (statusNorm.includes('parcial')) {
       const rawQty = (window.prompt("Informe a quantidade entregue (parcial):") ?? "").trim();
-      quantidadeParcial = /^\d+(?:[.,]\d+)?$/.test(rawQty) ? Number(rawQty.replace(",", ".")) : NaN;
-      if (!Number.isFinite(quantidadeParcial) || quantidadeParcial <= 0) {
+      const decimal = rawQty.replace(",", ".");
+      if (!/^\d+(?:\.\d+)?$/.test(decimal) || !Number.isFinite(Number(decimal)) || Number(decimal) <= 0) {
         toast.error("Quantidade entregue obrigatória na entrega parcial.");
         return;
       }
+      // Preserve a precisão de entrada no HTTP e mantenha a chave estável para 1,5 e 1,50.
+      quantidadeParcial = decimal.replace(/^0+(?=\d)/, "").replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
     }
 
     const confirmado = window.confirm("Confirma alterar o status desta entrega para " + novoStatus + "?");
