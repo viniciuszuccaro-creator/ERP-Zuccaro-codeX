@@ -12,7 +12,7 @@ const baseline = process.env.CADASTROS_COMPARE_BASE;
 for (const mode of baseline ? ['baseline', 'local', 'supplier-http'] : ['local', 'supplier-http']) {
 const before = mode === 'baseline';
 const supplierHttp = mode === 'supplier-http';
-test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHttp ? 'Fornecedores usa resumo oficial sem abrir lista' : 'menu e categoria sem leitura antes de selecionar entidade'}`, { timeout: 75000 }, async t => {
+test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHttp ? 'Fornecedores usa resumo oficial sem abrir lista' : 'menu e categoria exibem totais sem abrir lista antes da seleção'}`, { timeout: 75000 }, async t => {
   const cache = join(homedir(), '.cache', 'ms-playwright');
   const installed = existsSync(cache) ? readdirSync(cache).filter(name => /^chromium-\d+$/.test(name))
     .flatMap(name => ['chrome-linux/chrome', 'chrome-linux64/chrome'].map(file => join(cache, name, file))) : [];
@@ -47,7 +47,8 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
       if (${before}) await wait(()=>window.probe.counts>0,'eager count in reference');
       else {
         assert(!root.querySelector('[aria-expanded="true"]'),'initial block open');
-        assert(!window.probe.counts&&!window.probe.lists,'initial reads');
+        assert(!window.probe.lists,'initial entity list');
+        await wait(()=>window.probe.counts>0,'initial module totals');
         assert(!window.probe.summaries,'initial supplier summary');
         category().click();
       }
