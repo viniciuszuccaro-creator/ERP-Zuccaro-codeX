@@ -67,6 +67,7 @@ const reviewedPresentationHunks = {
     ],
   ],
   'src/components/expedicao/DetalhesEntregaView.jsx': [
+    ["            ...(modo !== \"ocorrencia\" ? { comprovante: entrega.comprovante_entrega || {} } : {}),","            comprovante: entrega.comprovante_entrega || {},"],
     ["  const statusAtual = String(entrega?.status_code || entrega?.status || \"\").trim().toLowerCase()\n    .normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\");\n  const entregaEncerrada = [\"entregue\", \"cancelado\", \"cancelada\", \"devolvido\", \"devolvida\"].includes(statusAtual);\n  const canOcorrencia = hasPermission","  const canOcorrencia = hasPermission"],
     ["    let motivoOcorrencia = '';\n    if (precisaOcorrencia && entregaEncerrada) {\n      toast.error(\"A entrega está encerrada. Não é possível registrar uma nova ocorrência.\");\n      return;\n    }","    let motivoOcorrencia = '';"],
     ["disabled={!contextoValido || !canOcorrencia || entregaEncerrada || [\"aguardando separacao\", \"aguardando_separacao\"].includes(statusAtual)}","disabled={!contextoValido || !canOcorrencia || [\"Entregue\", \"Cancelado\", \"Aguardando Separacao\", \"Devolvido\"].includes(entrega.status)}"],

@@ -201,7 +201,7 @@ export default function DetalhesEntregaView({
           const result = await httpApiClient.expedicao.registrar(entrega.id, {
             confirmed: true,
             modo,
-            comprovante: entrega.comprovante_entrega || {},
+            ...(modo !== "ocorrencia" ? { comprovante: entrega.comprovante_entrega || {} } : {}),
             ...(modo === "parcial" ? { quantidade_entregue: quantidadeParcial } : {}),
             motivo: motivoOcorrencia,
             idempotency_key: `reg:${entrega.id}:${modo}:${quantidadeParcial || motivoOcorrencia || 'total'}`,
