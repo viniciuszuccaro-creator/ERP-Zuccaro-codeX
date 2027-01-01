@@ -1697,7 +1697,7 @@ export default function VisualizadorUniversalEntidadeV24({
           <div className="fixed inset-0 z-[1099] bg-black/50" onClick={function() { handleCloseForm(false); }} />
           <div className="fixed inset-0 z-[1100] flex items-center justify-center p-4 pointer-events-none">
             <div
-              className="bg-white rounded-xl w-full max-w-4xl max-h-[92vh] overflow-auto shadow-2xl pointer-events-auto flex flex-col"
+              className="bg-white rounded-xl w-full max-w-5xl h-[90vh] max-h-[92vh] overflow-hidden shadow-2xl pointer-events-auto flex flex-col"
               onClick={function(e) { e.stopPropagation(); }}
             >
               <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between rounded-t-xl shrink-0 z-10">
@@ -1732,7 +1732,7 @@ export default function VisualizadorUniversalEntidadeV24({
                   </button>
                 </div>
               </div>
-              <div className="p-6 flex-1 overflow-auto">
+              <div className="p-6 flex-1 min-h-0 overflow-auto flex flex-col">
                 <FormComponent
                   key={"form-" + ENTITY + "-" + ((editItem && editItem.id) || "new") + "-" + formKey}
                   {...formProps}

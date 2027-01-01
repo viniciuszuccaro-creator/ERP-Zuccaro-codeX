@@ -328,7 +328,7 @@ export default function GerenciarContatosClienteForm({
           if (!open) resetForm();
         }}
       >
-        <DialogContent className="max-w-md z-[9999]">
+        <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
               {contatoEditando !== null ? 'Editar' : 'Novo'} Contato
