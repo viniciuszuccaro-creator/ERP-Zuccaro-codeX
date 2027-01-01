@@ -76,14 +76,18 @@ test('criação local de perfil deriva propriedade do contexto e rejeita destino
   const empresa = { groupId: 'g', empresaId: 'a', contexto: 'empresa' };
   const grupo = { ...empresa, contexto: 'grupo' };
   assert.deepEqual(prepararEscopoNovoPerfil({ nome: 'Perfil' }, empresa), {
-    nome: 'Perfil', group_id: 'g', grupo_id: 'g', empresa_id: 'a',
+    nome: 'Perfil', group_id: 'g', grupo_id: 'g', empresa_id: 'a', conflitos_sod_detectados: [],
   });
   assert.deepEqual(prepararEscopoNovoPerfil({}, grupo), {
-    group_id: 'g', grupo_id: 'g', empresa_id: null,
+    group_id: 'g', grupo_id: 'g', empresa_id: null, conflitos_sod_detectados: [],
   });
   for (const data of [{ group_id: 'outro' }, { group_id: 'g', grupo_id: 'outro' }, { empresa_id: 'b' }]) {
     assert.throws(() => prepararEscopoNovoPerfil(data, empresa), /destino/);
   }
   assert.throws(() => prepararEscopoNovoPerfil({ empresa_id: 'a' }, grupo), /destino/);
   assert.throws(() => prepararEscopoNovoPerfil({}, { ...empresa, empresaId: null }), /contexto válido/);
+  assert.throws(() => prepararEscopoNovoPerfil({
+    permissoes: { cadastros_gerais: { fornecedores: ['criar'] }, financeiro: { contas_pagar: ['aprovar'] } },
+    conflitos_sod_detectados: [],
+  }, empresa), /conflitos críticos/);
 });

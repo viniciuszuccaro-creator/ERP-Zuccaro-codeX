@@ -1,3 +1,4 @@
+import { validarSegregacaoAntesDeSalvar } from '../components/sistema/central-perfis-acesso/segregacaoPerfil.js';
 import { perfilNoContextoDeEscrita } from '../components/sistema/central-perfis-acesso/perfilExclusaoScope.js';
 import { empresaPertenceAoGrupo, normalizeIdentifier, recordMatchesGroupScope } from '../components/lib/contextoMultiempresaPolicy.js';
 import { normalizeEmpresaIds } from '../components/sistema/gestao-usuarios/gestaoUsuarioPolicy.js';
@@ -167,6 +168,10 @@ export const prepareLocalEntityUpdate = ({
   if (entityName === 'PerfilAcesso') {
     const ownershipFields = ['group_id', 'grupo_id', 'grupo_empresarial_id', 'empresa_id'];
     payload = Object.fromEntries(Object.entries(payload).filter(([field]) => !ownershipFields.includes(field)));
+    if (Object.hasOwn(data, 'permissoes') || Object.hasOwn(data, 'conflitos_sod_detectados')) {
+      const permissoes = Object.hasOwn(data, 'permissoes') ? payload.permissoes : before.permissoes;
+      payload.conflitos_sod_detectados = validarSegregacaoAntesDeSalvar(permissoes);
+    }
   }
 
   if (entityName === 'Fornecedor') {

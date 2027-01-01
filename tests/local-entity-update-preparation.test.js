@@ -263,3 +263,18 @@ test('edição local de perfil exige seu escopo e preserva grupo e empresa origi
   assert.deepEqual(result.payload, { nome: 'Novo' });
   assert.deepEqual(result.initialRecord, { nome: 'Novo' });
 });
+
+test('gravação local de permissões recalcula segregação e recusa conflitos críticos', () => {
+ const profile = { id: 'r1', group_id: 'g1', empresa_id: 'a' };
+ const scope = createDependencies({
+  getCurrentContext: () => ({ groupId: 'g1', empresaId: 'a', contexto: 'empresa' }),
+ });
+ assert.throws(() => run('PerfilAcesso', scope, {
+  permissoes: { cadastros_gerais: { fornecedores: ['criar'] }, financeiro: { contas_pagar: ['aprovar'] } },
+  conflitos_sod_detectados: [],
+ }, profile), /conflitos críticos/);
+ const result = run('PerfilAcesso', scope, { conflitos_sod_detectados: [] }, {
+  ...profile, permissoes: { fiscal: { nfe: ['criar', 'excluir'] } },
+ });
+ assert.deepEqual(result.payload.conflitos_sod_detectados.map(({ regra }) => regra), ['SoD-004']);
+});

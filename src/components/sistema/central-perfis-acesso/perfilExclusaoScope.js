@@ -1,3 +1,4 @@
+import { validarSegregacaoAntesDeSalvar } from './segregacaoPerfil.js';
 import { normalizeIdentifier, recordMatchesGroupScope } from '../../lib/contextoMultiempresaPolicy.js';
 
 /** @param {Record<string, unknown> | null | undefined} perfil
@@ -35,5 +36,6 @@ export function prepararEscopoNovoPerfil(perfil, { groupId, empresaId, contexto 
     group_id: grupoAtivo,
     grupo_id: grupoAtivo,
     empresa_id: empresaAtiva || null,
+    conflitos_sod_detectados: validarSegregacaoAntesDeSalvar(perfil.permissoes),
   };
 }
