@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import ts from 'typescript';
 import {buildBankReconciliationCommand} from '../src/components/financeiro/conciliacao/bankReconciliationUiPolicy.js';
 import {bankManualReconciliationHunks,bankManualReconciliationRemainder} from './helpers/bankManualReconciliationRemainder.js';
-import {consolidation80Hunks} from './helpers/consolidation80Remainder.js';
+import {reviewedConciliacaoTabRbac, consolidation80Hunks} from './helpers/consolidation80Remainder.js';
 
 const file='src/components/financeiro/ExtratoBancarioImportDialog.jsx';
 const source=fs.readFileSync(file,'utf8'),ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);
@@ -35,7 +35,7 @@ for(const file of Object.keys(bankManualReconciliationHunks))test(file+': full p
  const text=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');bankManualReconciliationRemainder(file,text);
  assert.throws(()=>bankManualReconciliationRemainder(file,text+'\n// unrelated'));
  const [oldHunk]=bankManualReconciliationHunks[file].hunks[0];
- const hunk=text.includes(oldHunk)?oldHunk:consolidation80Hunks[file].hunks[0][0];
+ const hunk=text.includes(oldHunk)?oldHunk:(file.endsWith('/ConciliacaoBancariaTab.jsx') ? reviewedConciliacaoTabRbac[1] : consolidation80Hunks[file].hunks[0])[0];
  assert.throws(()=>bankManualReconciliationRemainder(file,text.replace(hunk,'')));assert.throws(()=>bankManualReconciliationRemainder(file,text+hunk));
 });
 test('pair policy preserves exact signed cents and raw evidence; duplicate, cross-company, linked and reversed input blocks',()=>{
