@@ -32,6 +32,21 @@ test('entrega parcial preserva as casas decimais digitadas e normaliza zeros', (
   assert.equal(parse('001,500'), '1.5');
   assert.equal(parse('0'), undefined);
 });
+test('registro HTTP exige confirmação do status para a própria entrega', () => {
+  const arquivo = new URL('../src/components/expedicao/DetalhesEntregaView.jsx', import.meta.url);
+  const trecho = readFileSync(arquivo, 'utf8').match(/atualizada = result\?\.entrega \|\| result;[\s\S]*?\n          \}/);
+  assert.ok(trecho);
+  const confirmar = new Function('result', 'entrega', 'queryClient', `let atualizada; ${trecho[0]} return atualizada;`);
+  const entrega = { id: 'entrega-a', status: 'Entrega Parcial' };
+  const recargas = [];
+  const queryClient = { invalidateQueries: (query) => recargas.push(query) };
+  for (const resposta of [{}, { entrega: { ...entrega, id: 'entrega-b' } }, { entrega: { id: entrega.id } }]) {
+    assert.throws(() => confirmar(resposta, entrega, queryClient), /não confirmou/);
+  }
+  assert.equal(recargas.length, 3);
+  assert.equal(confirmar({ entrega }, entrega, queryClient), entrega);
+});
+
 test('RomaneioForm envia todas as entregas e exige confirmação HTTP antes do sucesso', async () => {
   const arquivo = new URL('../src/components/expedicao/RomaneioForm.jsx', import.meta.url);
   const trecho = readFileSync(arquivo, 'utf8').match(/if \(isHttpExpedicaoMode\) \{([\s\S]*?return romaneioHttp;)/);

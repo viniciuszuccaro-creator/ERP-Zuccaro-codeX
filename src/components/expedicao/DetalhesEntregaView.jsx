@@ -194,6 +194,10 @@ export default function DetalhesEntregaView({
             idempotency_key: `reg:${entrega.id}:${modo}:${quantidadeParcial || motivoOcorrencia || 'total'}`,
           });
           atualizada = result?.entrega || result;
+          if (atualizada?.id !== entrega.id || typeof atualizada.status !== "string" || !atualizada.status.trim()) {
+            queryClient.invalidateQueries({ queryKey: ["entregas"] });
+            throw new Error("A API não confirmou o status desta entrega. Confira a situação antes de tentar novamente.");
+          }
         } else {
           atualizada = await updateInContext("Entrega", entrega.id, resolved.patch);
         }
