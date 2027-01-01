@@ -213,6 +213,16 @@ test('HTTP Expedicao (mock in-memory): idempotencia create/romaneio/retry e isol
   assert.equal(r2.body.data.reused, true);
   assert.equal(r1.body.data.romaneio.id, r2.body.data.romaneio.id);
 
+  const outraEntrega = await seedPronto(runtime, 'idem-rom-outra');
+  const conflito = await request(runtime.app, '/api/v1/romaneios', {
+    method: 'POST', headers: headers(),
+    body: JSON.stringify({ ...romPayload, entregas_ids: [outraEntrega.id] }),
+  });
+  assert.equal(conflito.status, 409);
+  assert.equal(conflito.body.error.code, 'ROMANEIO_IDEMPOTENCY_CONFLICT');
+  const preservada = await request(runtime.app, `/api/v1/entregas/${outraEntrega.id}`, { headers: headers() });
+  assert.equal(preservada.body.data.romaneio_id, null);
+
   const meta = await request(runtime.app, '/api/v1/meta');
   assert.equal(meta.body.expedicao.backendHttp, true);
   assert.equal(meta.body.expedicao.pedidoEstoqueSideEffects, 'reserved');
