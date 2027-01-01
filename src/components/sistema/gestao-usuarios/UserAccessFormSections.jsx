@@ -33,6 +33,14 @@ import { sanitizeCurrencyLimit, sanitizePhone, sanitizeText } from './gestaoUsua
 
 /** @param {UserAccessFormSectionsProps} props */
 export default function UserAccessFormSections({ usuario, formData, setFormData, controlesDesabilitados, podeAlterarTipoAcesso = false, perfis, empresas, toggleEmpresa, setRestricaoLista, onClose, isPending }) {
+  const perfisAtivos = perfis.filter((perfil) => perfil.ativo !== false);
+  const perfilSelecionado = formData.perfil_acesso_id;
+  const perfilIndisponivel = perfilSelecionado && perfilSelecionado !== "sem-perfil"
+    && !perfisAtivos.some((perfil) => perfil.id === perfilSelecionado);
+  const vinculos = formData.empresas_vinculadas || [];
+  const totalVisiveis = empresas.filter((empresa) => vinculos.includes(empresa.id)).length;
+  const totalForaDoContexto = vinculos.length - totalVisiveis;
+
   return (
     <>
       {/* Dados do Usuário */}
@@ -155,7 +163,10 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       </SelectTrigger>
       <SelectContent>
       <SelectItem value="sem-perfil">Sem perfil</SelectItem>
-      {perfis.filter(p => p.ativo !== false).map(p => (
+      {perfilIndisponivel && (
+      <SelectItem value={perfilSelecionado} disabled>Perfil atual indisponível</SelectItem>
+      )}
+      {perfisAtivos.map(p => (
       <SelectItem key={p.id} value={p.id}>
       <div className="flex items-center gap-2">
       <span>{p.nome_perfil}</span>
@@ -167,6 +178,11 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       ))}
       </SelectContent>
       </Select>
+      {perfilIndisponivel && (
+      <p className="mt-2 text-xs text-slate-600">
+      O perfil atual será mantido ao salvar, a menos que você escolha outro perfil ou remova o vínculo.
+      </p>
+      )}
       </CardContent>
       </Card>
 
@@ -210,7 +226,7 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       <CardHeader className="bg-green-50 border-b">
       <CardTitle className="text-base flex items-center gap-2">
       <Building2 className="w-4 h-4 text-green-600" />
-      Empresas Vinculadas ({formData.empresas_vinculadas?.length || 0})
+      Empresas vinculadas neste contexto ({totalVisiveis})
       </CardTitle>
       </CardHeader>
       <CardContent className="p-4">
@@ -246,6 +262,11 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       );
       })}
       </div>
+      {totalForaDoContexto > 0 && (
+      <p className="text-xs text-slate-600 mt-3">
+      Vínculos fora deste contexto: {totalForaDoContexto}. Edite-os no contexto autorizado.
+      </p>
+      )}
       {formData.nivel_acesso_contexto === "grupo" && (
       <p className="text-xs text-slate-500 mt-3">Acesso definido como somente grupo; vinculos de empresas ficam desativados.</p>
       )}

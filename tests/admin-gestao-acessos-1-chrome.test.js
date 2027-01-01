@@ -23,6 +23,8 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
     import PerfilCard from '@/components/administracao-sistema/gestao-acessos/PerfilCard';
     import PerfilFormModal from '@/components/administracao-sistema/gestao-acessos/PerfilFormModal';
     import RBACDashboard from '@/components/administracao-sistema/gestao-acessos/RBACDashboard';
+    import UserAccessFormSections from '@/components/sistema/gestao-usuarios/UserAccessFormSections';
+    import { createInitialUserAccessForm } from '@/components/sistema/gestao-usuarios/gestaoUsuarioPolicy';
     import PermissoesAccordion from '@/components/administracao-sistema/gestao-acessos/PermissoesAccordion';
 
     const catalogo = {
@@ -78,6 +80,25 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
 
+    function UserAccessFixture() {
+      const usuario = {
+        id: 'fixture-user', perfil_acesso_id: 'inactive-profile',
+        empresas_vinculadas: ['empresa-a', 'empresa-b'],
+      };
+      const [formData, setFormData] = useState(() => createInitialUserAccessForm(usuario));
+      return <UserAccessFormSections
+        usuario={usuario}
+        formData={formData}
+        setFormData={setFormData}
+        perfis={[{ id: 'inactive-profile', ativo: false }]}
+        empresas={[{ id: 'empresa-a', nome_fantasia: 'Empresa A' }]}
+        toggleEmpresa={() => {}}
+        setRestricaoLista={() => {}}
+        controlesDesabilitados={false}
+        isPending={false}
+      />;
+    }
+
     function App() {
       const [formPerfil, setFormPerfil] = useState({
         nome_perfil: 'Vendedor Padrão',
@@ -99,6 +120,7 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
           <PerfilCard perfil={formPerfil} usuariosCount={1} onEdit={() => {}} onDelete={() => {}} />
           <RBACDashboard />
           <EditorCheck />
+          <UserAccessFixture />
           <PerfilFormModal
             perfilAberto={{ novo: false, nome_perfil: 'Vendedor Padrão' }}
             formPerfil={formPerfil}
@@ -146,4 +168,7 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
   assert.match(dom, /data-editor="edicao"[^>]*data-resultado="ok"/);
   assert.match(dom, /data-editor="leitura"[^>]*data-resultado="ok"/);
   assert.match(dom, /data-editor="protegido"/);
+  assert.match(dom, /Perfil atual indisponível/);
+  assert.match(dom, /Empresas vinculadas neste contexto/);
+  assert.match(dom, /Vínculos fora deste contexto: 1/);
 });
