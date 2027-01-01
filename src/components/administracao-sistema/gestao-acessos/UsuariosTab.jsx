@@ -31,8 +31,13 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
   const { scopeType: contexto, groupId: grupoAtivoId, empresaId } = contextoCanonico;
   const contextoValido = contextoVisualValido && !carregandoContexto && !permissionsLoading && Boolean(user?.id);
   const scopeKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaId]);
-  React.useLayoutEffect(() => () => { revisaoConvite.current += 1; }, [scopeKey, podeConvidar]);
-  if (selecaoUsuario && selecaoUsuario.scopeKey !== scopeKey) setSelecaoUsuario(null);
+  React.useLayoutEffect(() => () => { revisaoConvite.current += 1; }, [scopeKey, contextoValido, podeConvidar]);
+
+  const podeExibirEditor = contextoValido && podeEditarUsuarios && selecaoUsuario?.scopeKey === scopeKey;
+  const selectedUser = podeExibirEditor
+    ? usuarios.find((usuario) => usuario.id === selecaoUsuario.id)
+    : null;
+  if (selecaoUsuario && !selectedUser) setSelecaoUsuario(null);
   const dadosContextoConvite = (extras = {}) => ({
     contexto,
     group_id: grupoAtivoId || null,
@@ -60,10 +65,6 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
       console.warn("Falha ao auditar gestão de usuários:", error);
     }
   };
-
-  const selectedUser = selecaoUsuario?.scopeKey === scopeKey
-    ? usuarios.find((usuario) => usuario.id === selecaoUsuario.id)
-    : null;
 
   const handleInvite = async () => {
     if (convitePendente.current) return;
@@ -233,7 +234,7 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
         </div>
       )}
 
-      {contextoValido && podeEditarUsuarios && typeof selectedUser?.id === "string" && (
+      {typeof selectedUser?.id === "string" && (
         <Dialog open={!!selectedUser} onOpenChange={() => setSelecaoUsuario(null)}>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
             <DialogHeader>

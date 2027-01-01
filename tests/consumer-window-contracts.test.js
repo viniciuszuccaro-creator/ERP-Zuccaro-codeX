@@ -519,6 +519,24 @@ test('late access mutations invalidate the originating company without altering 
  ]);
 });
 
+test('user editor discards selection when access or context changes', () => {
+ const source = read('src/components/administracao-sistema/gestao-acessos/UsuariosTab.jsx');
+ const start = source.indexOf('  const podeExibirEditor =');
+ const end = source.indexOf('  const dadosContextoConvite', start);
+ assert.ok(start >= 0 && end > start);
+ const render = new Function('contextoValido', 'podeEditarUsuarios', 'selecaoUsuario', 'scopeKey',
+  'usuarios', 'setSelecaoUsuario', source.slice(start, end) + '\nreturn selectedUser;');
+ const user = { id: 'u' };
+ for (const [valid, edit, scope, users] of [
+  [false, true, 'a', [user]], [true, false, 'a', [user]], [true, true, 'b', [user]], [true, true, 'a', []],
+ ]) {
+  const updates = [];
+  assert.ok(!render(valid, edit, { id: 'u', scopeKey: 'a' }, scope, users, (next) => updates.push(next)));
+  assert.deepEqual(updates, [null]);
+ }
+ assert.equal(render(true, true, { id: 'u', scopeKey: 'a' }, 'a', [user], () => assert.fail()), user);
+});
+
 test('invitation requires backend confirmation for its original company and suppresses stale feedback', async () => {
  const source = read('src/components/administracao-sistema/gestao-acessos/UsuariosTab.jsx');
  const start = source.indexOf('  const handleInvite =');
