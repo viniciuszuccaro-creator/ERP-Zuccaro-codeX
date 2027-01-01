@@ -284,7 +284,7 @@ export function validarRotaPickingIA(response, itens) {
     remaining.set(itemKey, count - 1);
     orders.add(route.ordem);
   }
-  return result.data;
+  return { ...result.data, rota_otimizada: [...routes].sort((a, b) => a.ordem - b.ordem) };
 }
 
 const pontoAnomalySchema = z.object({

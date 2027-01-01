@@ -155,6 +155,19 @@ test('actual picking mutation rejects fabricated or ambiguous items before its s
     assert.equal(h.calls.length,allowed?1:0);
   }
 });
+test('actual picking mutation returns visits in the validated order', async () => {
+  const expected = picking();
+  const response = { ...expected, rota_otimizada: [...expected.rota_otimizada].reverse() };
+  const h = environment(response);
+  const action = bind('picking', {
+    ...h.deps, contextoValido: true, canUseSeparacaoIA: true,
+    sanitizeText: String, auditarSeparacaoIA: async () => {},
+  });
+  const items = pickItems.map(({ produto, localizacao }) => ({ produto_descricao: produto, localizacao }));
+
+  assert.deepEqual(await action(items), expected);
+  assert.equal(response.rota_otimizada[0].ordem, 2);
+});
 test('actual delivery handler sends literal IDs and discards invalid AI references into its existing audited local fallback',async()=>{
   for(const ids of [['delivery-b','delivery-a'],['outside','delivery-a']]){
     const h=environment({...delivery(),sequencia_otimizada:ids}),writes=[],audit=[];

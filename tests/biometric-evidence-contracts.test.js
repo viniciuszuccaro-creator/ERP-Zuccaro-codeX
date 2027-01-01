@@ -31,7 +31,7 @@ function historicalEvidenceSource(path, source) {
  return biometricEvidenceRemainder(path, evidencePresentationRemainder(path, source));
 }
 
-for(const [path,hash,hunks] of [[file,'61eeef9aef6a63bb442d78433d5b2b82d21a6f3cc489c0ace873714e1b5e7503',biometricEvidenceHunks],[policy,'8498e81e939d62535c0554805d76fc623a16c4aa70951c86ee40bcf499dd7ac5',[[pointValidatorAddition,'']]]])test(`${path}: full prior source retained outside exact evidence/validator hunks`,()=>{
+for(const [path,hash,hunks] of [[file,'61eeef9aef6a63bb442d78433d5b2b82d21a6f3cc489c0ace873714e1b5e7503',biometricEvidenceHunks],[policy,'e81051a3df163859137e599bf459470e3aec7be92e2768870e5f542a9468b864',[[pointValidatorAddition,'']]]])test(`${path}: full prior source retained outside exact evidence/validator hunks`,()=>{
  const source=read(path);
  assert.equal(crypto.createHash('sha256').update(historicalEvidenceSource(path,source)).digest('hex'),hash);
  const comparisonSource = evidencePresentationRemainder(path, source);

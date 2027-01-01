@@ -9,7 +9,7 @@ import * as policies from '../src/components/lib/iaResponsePolicy.js';
 import {publicSuggestionFile as file, publicSuggestionPolicy as policy, publicSuggestionHunks as hunks, publicSuggestionAddition as addition, publicLookupSuggestionRemainder as remainder} from './helpers/publicLookupSuggestionRemainder.js';
 
 const read = name => fs.readFileSync(name, 'utf8').replace(/\r\n/g, '\n');
-for (const [name, hash, changes] of [[file, '6eb14a6757bf2826b6f29ef4a337fa8259d7ba82a94b0c2439e94d2d0750f9b6', hunks], [policy, '1e25c3cec48b9470a2577daf1873e47e836001940ca9d6cf6ee4c5eed1e2ed22', [[addition, '']]]]) test(`${name}: complete prior source retained outside exact manual-review hunks`, () => {
+for (const [name, hash, changes] of [[file, '6eb14a6757bf2826b6f29ef4a337fa8259d7ba82a94b0c2439e94d2d0750f9b6', hunks], [policy, '285fce2e7328a28715bdabcff8fd7f98a16d29cbd4d4f20c6a48a9335e174883', [[addition, '']]]]) test(`${name}: complete prior source retained outside exact manual-review hunks`, () => {
   const source = read(name), digest = text => crypto.createHash('sha256').update(text).digest('hex');
   assert.equal(digest(remainder(name, source)), hash);
   for (const [after, before] of changes) {
