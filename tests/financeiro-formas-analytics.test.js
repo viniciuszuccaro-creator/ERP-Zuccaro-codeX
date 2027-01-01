@@ -28,3 +28,21 @@ test('ranking de volume difere do ranking monetário e soma valores numéricos',
   assert.deepEqual(dadosAnalytics.map(row => row.valor_total), [100, 15]);
   assert.deepEqual(rankingVolume.map(row => row.forma.descricao), ['B', 'A']);
 });
+
+test('a amostra respeita o limite Base44 de 500 registros por página', async () => {
+  const start = source.indexOf('  async function consultarAmostra');
+  const end = source.indexOf('  const consultaFormas', start);
+  const chamadas = [];
+  const consultar = new Function('filterInContext', source.slice(start, end) + 'return consultarAmostra;')(
+    async (...args) => {
+      chamadas.push(args);
+      return args[5] ? [{ id: 'segunda-pagina' }] : Array.from({ length: 500 }, () => ({ id: 'primeira-pagina' }));
+    },
+  );
+  const linhas = await consultar('CaixaMovimento', '-data_movimento');
+  assert.equal(linhas.length, 501);
+  assert.deepEqual(chamadas, [
+    ['CaixaMovimento', {}, '-data_movimento', 500],
+    ['CaixaMovimento', {}, '-data_movimento', 500, 'empresa_id', 500],
+  ]);
+});

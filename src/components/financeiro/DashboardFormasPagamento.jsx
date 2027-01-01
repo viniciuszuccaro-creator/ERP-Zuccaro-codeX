@@ -20,12 +20,21 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
   const canViewDashboard = hasPermission('Financeiro', 'Formas de Pagamento', 'visualizar') ||
     hasPermission('Financeiro', 'Relatorios', 'visualizar') ||
     hasPermission('Financeiro', null, 'visualizar');
-  const podeConsultar = Boolean(user?.id && contextoValido && !isLoading && canViewDashboard);
+  const podeLerCatalogo = hasPermission('Cadastros', 'Financeiro', 'visualizar');
+  const podeConsultar = Boolean(user?.id && contextoValido && !isLoading && canViewDashboard && podeLerCatalogo);
   const podeVerPedidos = hasPermission('Comercial', 'pedido', 'visualizar');
   const podeVerReceber = hasPermission('Financeiro', 'ContaReceber', 'visualizar');
   const podeVerCaixa = hasPermission('Financeiro', 'Caixa', 'visualizar') &&
     hasPermission('Financeiro', 'Caixa', 'dados-sensiveis.visualizar');
   const podeVerAnalise = podeConsultar && podeVerPedidos && podeVerReceber && podeVerCaixa;
+
+  async function consultarAmostra(entity, order) {
+    const pageSize = 500;
+    const first = await filterInContext(entity, {}, order, pageSize);
+    if (first.length < pageSize) return first;
+    const second = await filterInContext(entity, {}, order, pageSize, 'empresa_id', pageSize);
+    return [...first, ...second];
+  }
 
   const consultaFormas = useQuery({
     queryKey: ['formas-pagamento', ...contextKey],
@@ -35,19 +44,19 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
 
   const consultaPedidos = useQuery({
     queryKey: ['pedidos-analytics-formas', ...contextKey],
-    queryFn: () => filterInContext('Pedido', {}, '-created_date', 1000),
+    queryFn: () => consultarAmostra('Pedido', '-created_date'),
     enabled: podeVerAnalise,
   });
 
   const consultaReceber = useQuery({
     queryKey: ['contas-receber-analytics-formas', ...contextKey],
-    queryFn: () => filterInContext('ContaReceber', {}, '-created_date', 1000),
+    queryFn: () => consultarAmostra('ContaReceber', '-created_date'),
     enabled: podeVerAnalise,
   });
 
   const consultaCaixa = useQuery({
     queryKey: ['movimentos-caixa-analytics', ...contextKey],
-    queryFn: () => filterInContext('CaixaMovimento', {}, '-data_movimento', 1000),
+    queryFn: () => consultarAmostra('CaixaMovimento', '-data_movimento'),
     enabled: podeVerAnalise,
   });
 
@@ -101,7 +110,7 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
       {!isLoading && !podeConsultar && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissão para visualizar formas de pagamento.
+            Selecione grupo ou empresa e confira as permissões do dashboard e do cadastro de formas de pagamento.
           </AlertDescription>
         </Alert>
       )}

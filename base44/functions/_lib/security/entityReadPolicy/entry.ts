@@ -9,11 +9,16 @@ const OWNERS = {
   Produto:['Estoque','Produtos'], MovimentacaoEstoque:['Estoque','Movimentacoes'], Inventario:['Estoque','Inventario'],
   Pedido:['Comercial','pedido'], Orcamento:['Comercial','orcamento'], ClienteEmpresa:['Cadastros','Pessoas'],
   ContaReceber:['Financeiro','ContaReceber'], ContaPagar:['Financeiro','ContaPagar'],
+  FormaPagamento:['Cadastros','Financeiro'],
+  CaixaMovimento:['Financeiro','Caixa'],
+  ContaBancariaEmpresa:['Financeiro','ContaBancariaEmpresa'],
+  ExtratoBancario:['Financeiro','conciliacao'], ConciliacaoBancaria:['Financeiro','conciliacao'],
   NotaFiscal:['Fiscal','NotaFiscal'], NFe:['Fiscal','NotaFiscal'], Oportunidade:['CRM','Oportunidade'],
   Empresa:['Cadastros','Organizacional'], GrupoEmpresarial:['Cadastros','Organizacional'],
   User:['Sistema','Controle de Acesso'], PerfilAcesso:['Sistema','Controle de Acesso'],
   ConfiguracaoSistema:['Sistema','Configuracoes'], UnidadeMedida:['Cadastros','UnidadeMedida'],
 };
+const BANK_READ_ENTITIES = new Set(['CaixaMovimento', 'ContaBancariaEmpresa', 'ExtratoBancario', 'ConciliacaoBancaria']);
 export const REPORT_FIELDS = {
   Pedido:['numero_pedido','cliente_nome','vendedor','valor_total','status','data_pedido'],
   Cliente:['nome','tipo','cidade','estado','status','limite_credito'],
@@ -66,7 +71,9 @@ export async function authorizeEntityRead(base44, user, query: Record<string,any
   }
   const permissions = profile.permissoes;
   const [moduleName,section] = OWNERS[entity] || ['Cadastros',entity];
-  if (!allows(permissions,moduleName,section,'visualizar')) fail();
+  const bankRead = BANK_READ_ENTITIES.has(entity);
+  if (!allows(permissions,moduleName,section,'visualizar',bankRead)) fail();
+  if (bankRead && !allows(permissions,moduleName,section,'dados-sensiveis.visualizar',true)) fail();
   const report = query.report;
   if (report && !['personalizado','representantes'].includes(report.kind)) fail('REPORT_INVALID_KIND',400);
   if (report) {
@@ -106,6 +113,7 @@ export async function authorizeEntityRead(base44, user, query: Record<string,any
   let mandatory: object = groupFilter;
   if (entity === 'GrupoEmpresarial') mandatory = { id:context.groupId };
   else if (entity === 'Empresa') mandatory = { $and:[groupFilter,...(scope.companyIds ? [{ id:{ $in:scope.companyIds } }] : [])] };
+  else if (scope.companyIds && bankRead) mandatory = { $and:[groupFilter,{ [ctxField]:{ $in:scope.companyIds } }] };
   else if (scope.companyIds) mandatory = { $and:[groupFilter,{ $or:[{ [ctxField]:{ $in:scope.companyIds } },{ [ctxField]:null, compartilhado_grupo:true },...(['Cliente','Fornecedor','Transportadora','Colaborador','Produto'].includes(entity) ? [{ empresas_compartilhadas_ids:{ $in:scope.companyIds } }] : [])] }] };
   const [grantModule,grantSection] = report ? reportOwner(report.kind) : [moduleName,section];
   const grant = name => !secret(name) && (!sensitive(name) || allows(permissions,grantModule,grantSection,sensitive(name),true));
