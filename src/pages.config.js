@@ -59,7 +59,6 @@ import Contratos from './pages/Contratos';
 import Dashboard from './pages/Dashboard';
 import DashboardCorporativo from './pages/DashboardCorporativo';
 import DashboardFechamentoPedidos from './pages/DashboardFechamentoPedidos';
-import DemoMultitarefas from './pages/DemoMultitarefas';
 import Empresas from './pages/Empresas';
 import EntregasMobile from './pages/EntregasMobile';
 import Estoque from './pages/Estoque';
@@ -92,7 +91,6 @@ export const PAGES = {
     "Dashboard": Dashboard,
     "DashboardCorporativo": DashboardCorporativo,
     "DashboardFechamentoPedidos": DashboardFechamentoPedidos,
-    "DemoMultitarefas": DemoMultitarefas,
     "Empresas": Empresas,
     "EntregasMobile": EntregasMobile,
     "Estoque": Estoque,

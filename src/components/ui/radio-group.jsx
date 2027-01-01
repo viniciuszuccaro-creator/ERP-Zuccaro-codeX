@@ -33,7 +33,18 @@ RadioGroupItem.displayName = RadioGroupPrimitive.Item.displayName
 
 /** @type {React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root> & {'data-permission'?: string, 'data-toast-success'?: boolean|'true'|'false', 'data-action'?: string, __wrapped_audit?: unknown} & React.RefAttributes<React.ElementRef<typeof RadioGroupPrimitive.Root>>>} */
 const AuditedRadioGroup = React.forwardRef(({ onValueChange, ...props }, ref) => {
-  const { hasPermissionKey } = usePermissions();
+  const { hasPermissionKey, isLoading } = usePermissions();
+  if (props['data-permission'] && isLoading) {
+    return (
+      <span
+        aria-busy="true"
+        aria-disabled="true"
+        className="inline-flex min-h-9 w-full items-center rounded-md border border-dashed px-3 text-xs text-slate-400 select-none"
+      >
+        Verificando permissão
+      </span>
+    );
+  }
   const toastSuccess = props?.['data-toast-success'] === true || props?.['data-toast-success'] === 'true';
   const audited = typeof onValueChange === 'function'
     ? uiAuditWrap(props?.['data-action'] || 'RadioGroup.onValueChange', onValueChange, { kind: 'radio', toastSuccess })

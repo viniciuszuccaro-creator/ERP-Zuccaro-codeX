@@ -5,12 +5,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/components/ui/use-toast";
 import { CheckCircle, XCircle, Link as LinkIcon, Search, Filter } from "lucide-react";
 
 export default function PainelConciliacao({ empresaId, windowMode = false }) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [manualExtrato, setManualExtrato] = useState(null);
+  const [manualSearch, setManualSearch] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -35,9 +38,7 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
   const conciliarMutation = useMutation({
     mutationFn: async ({ extratoId, tituloId, tipo }) => {
       const extrato = extratos.find(e => e.id === extratoId);
-      const titulo = tipo === 'receber' 
-        ? contasReceber.find(t => t.id === tituloId)
-        : contasPagar.find(t => t.id === tituloId);
+      if (!extrato) throw new Error('Movimento de extrato não encontrado.');
 
       // Atualizar extrato
       await base44.entities.ExtratoBancario.update(extratoId, {
@@ -60,8 +61,17 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
       queryClient.invalidateQueries({ queryKey: ['extratos'] });
       queryClient.invalidateQueries({ queryKey: ['contas-receber'] });
       queryClient.invalidateQueries({ queryKey: ['contas-pagar'] });
+      setManualExtrato(null);
+      setManualSearch("");
       toast({ title: "✅ Conciliação realizada!" });
     },
+    onError: (error) => {
+      toast({
+        title: "Erro ao conciliar",
+        description: error?.message || "Não foi possível concluir a conciliação.",
+        variant: "destructive"
+      });
+    }
   });
 
   const conciliarAutomaticoMutation = useMutation({
@@ -241,7 +251,16 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
                     </TableCell>
                     <TableCell>
                       {sugestoes.length === 0 && (
-                        <Button size="sm" variant="ghost" disabled>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setManualSearch("");
+                            setManualExtrato(extrato);
+                          }}
+                          disabled={conciliarMutation.isPending}
+                          data-action="financeiro-conciliacao-manual"
+                        >
                           Manual
                         </Button>
                       )}
@@ -309,6 +328,90 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
           </CardContent>
         </Card>
       )}
+      <Dialog open={Boolean(manualExtrato)} onOpenChange={(open) => { if (!open && !conciliarMutation.isPending) setManualExtrato(null); }}>
+        <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>Conciliação Manual</DialogTitle>
+            <DialogDescription>
+              {manualExtrato
+                ? `${manualExtrato.historico} · R$ ${Number(manualExtrato.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (${manualExtrato.tipo === 'credito' ? 'Crédito / Contas a Receber' : 'Débito / Contas a Pagar'})`
+                : 'Selecione o título pendente correspondente.'}
+            </DialogDescription>
+          </DialogHeader>
+          {manualExtrato && (
+            <div className="space-y-3 flex-1 min-h-0 flex flex-col">
+              <div className="relative">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Input
+                  value={manualSearch}
+                  onChange={(e) => setManualSearch(e.target.value)}
+                  placeholder="Filtrar títulos pendentes por descrição, documento ou valor..."
+                  className="pl-9"
+                />
+              </div>
+              <div className="flex-1 min-h-0 overflow-auto border rounded-md">
+                {(() => {
+                  const isCredito = manualExtrato.tipo === 'credito';
+                  const tipo = isCredito ? 'receber' : 'pagar';
+                  const baseTitulos = (isCredito ? contasReceber : contasPagar).filter((t) => t.status === 'Pendente');
+                  const q = manualSearch.trim().toLowerCase();
+                  const filtrados = baseTitulos.filter((t) => !q
+                    || String(t.descricao || '').toLowerCase().includes(q)
+                    || String(t.numero_documento || '').toLowerCase().includes(q)
+                    || String(t.valor ?? '').includes(q));
+                  if (filtrados.length === 0) {
+                    return (
+                      <p className="p-6 text-center text-sm text-slate-500">
+                        Nenhum título pendente encontrado para conciliação manual.
+                      </p>
+                    );
+                  }
+                  return (
+                    <Table aria-label="Títulos pendentes para conciliação manual">
+                      <TableHeader>
+                        <TableRow className="bg-slate-50">
+                          <TableHead>Descrição</TableHead>
+                          <TableHead>Vencimento</TableHead>
+                          <TableHead className="text-right">Valor</TableHead>
+                          <TableHead className="text-right">Ação</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {filtrados.slice(0, 30).map((titulo) => (
+                          <TableRow key={titulo.id}>
+                            <TableCell className="text-sm">{titulo.descricao || titulo.numero_documento || titulo.id}</TableCell>
+                            <TableCell className="text-sm">
+                              {titulo.data_vencimento ? new Date(titulo.data_vencimento).toLocaleDateString('pt-BR') : '-'}
+                            </TableCell>
+                            <TableCell className="text-sm text-right font-medium">
+                              R$ {Number(titulo.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={conciliarMutation.isPending}
+                                onClick={() => conciliarMutation.mutate({
+                                  extratoId: manualExtrato.id,
+                                  tituloId: titulo.id,
+                                  tipo,
+                                })}
+                              >
+                                <LinkIcon className="w-3 h-3 mr-1" />
+                                Conciliar
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  );
+                })()}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div></div>
   );
 }

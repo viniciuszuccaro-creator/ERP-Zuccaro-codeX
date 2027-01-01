@@ -36,24 +36,32 @@ import { uiAuditWrap } from "@/components/lib/uiAudit";
 const _orig = Checkbox; // keep ref
 /** @type {React.ForwardRefExoticComponent<CheckboxProps & React.RefAttributes<React.ElementRef<typeof CheckboxPrimitive.Root>>>} */
 const WrappedCheckbox = React.forwardRef((props, ref) => {
-  const { hasPermissionKey } = usePermissions();
-  const p = { ...props };
-  if (typeof p.onCheckedChange === 'function' && !p.__wrapped_audit) {
-    const toastSuccess = p['data-toast-success'] === true || p['data-toast-success'] === 'true';
-    p.onCheckedChange = uiAuditWrap(p['data-action'] || 'Checkbox.onCheckedChange', p.onCheckedChange, { kind: 'checkbox', toastSuccess });
-    p.__wrapped_audit = true;
+  const { hasPermissionKey, isLoading } = usePermissions();
+  const {
+    'data-permission': permission,
+    'data-toast-success': success,
+    __wrapped_audit,
+    ...cleanProps
+  } = props;
+  const permissionPending = Boolean(permission && isLoading);
+  if (permission && (permissionPending || !hasPermissionKey(permission))) {
+    return (
+      <span
+        aria-disabled="true"
+        aria-busy={permissionPending || undefined}
+        className="inline-flex h-4 items-center rounded border border-dashed px-1 text-[10px] text-slate-400 select-none"
+      >
+        {permissionPending ? 'Verificando permissão' : 'Acesso negado'}
+      </span>
+    );
   }
-  const { __wrapped_audit, ...cleanProps } = p;
-  const perm = cleanProps?.['data-permission'];
-  if ('data-permission' in cleanProps) delete cleanProps['data-permission'];
-  if ('data-toast-success' in cleanProps) delete cleanProps['data-toast-success'];
-  if (perm) {
-    const allowed = hasPermissionKey(perm);
-    if (!allowed) {
-      return (
-        <span className="inline-flex h-4 items-center rounded border border-dashed px-1 text-[10px] text-slate-400 select-none">Acesso negado</span>
-      );
-    }
+
+  if (typeof cleanProps.onCheckedChange === 'function' && !__wrapped_audit) {
+    cleanProps.onCheckedChange = uiAuditWrap(
+      cleanProps['data-action'] || 'Checkbox.onCheckedChange',
+      cleanProps.onCheckedChange,
+      { kind: 'checkbox', toastSuccess: success === true || success === 'true' }
+    );
   }
   return (<_orig {...cleanProps} ref={ref} />);
 });

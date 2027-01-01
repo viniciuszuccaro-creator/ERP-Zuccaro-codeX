@@ -81,7 +81,7 @@ export default function Cadastros() {
     countsPartial,
     missing: countsMissing,
   } = useCadastrosAllCounts(
-    podeConsultarContagens ? acordeonAberto : [],
+    podeConsultarContagens ? ALL_BLOCOS : [],
     podeConsultarContagens ? entidadeSelecionada : undefined
   );
   const escopoLabel = contextoCarregando

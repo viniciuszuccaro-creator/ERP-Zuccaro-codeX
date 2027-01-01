@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import ts from 'typescript';
+
+function carregarControle(file, name, defaults) {
+  const tree = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  const declaration = tree.statements.flatMap(node => ts.isVariableStatement(node) ? [...node.declarationList.declarations] : [])
+    .find(node => node.name.getText(tree) === name);
+  assert.ok(declaration?.initializer, name);
+
+  const source = ts.transpileModule(`const Control = ${declaration.initializer.getText(tree)};`, {
+    compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const React = {
+    forwardRef: render => render,
+    createElement: (type, props, ...children) => ({ type, props, children }),
+  };
+  const factory = new Function('React', 'usePermissions', ...Object.keys(defaults), `${source}\nreturn Control;`);
+  return permissions => factory(React, () => permissions, ...Object.values(defaults));
+}
+
+for (const [name, module, control, props, callback] of [
+  ['Checkbox', 'checkbox', 'WrappedCheckbox', { _orig: 'checkbox', uiAuditWrap: (_action, handler) => handler }, 'onCheckedChange'],
+  ['Select', 'select', 'AuditedSelect', { _Root: 'select', withAuditRoot: value => value }, 'onValueChange'],
+]) {
+  test(`${name} protegido distingue checagem, negativa e acesso permitido`, () => {
+    const load = carregarControle(`src/components/ui/${module}.jsx`, control, props);
+    const handler = () => {};
+    const input = { 'data-permission': 'Sistema.Configuracoes.editar', [callback]: handler };
+
+    const pending = load({ isLoading: true, hasPermissionKey: () => assert.fail('Permissão ainda em checagem') })(input);
+    assert.equal(pending.type, 'span');
+    assert.equal(pending.props['aria-busy'], true);
+    assert.equal(pending.props[callback], undefined);
+
+    const denied = load({ isLoading: false, hasPermissionKey: () => false })(input);
+    assert.equal(denied.props['aria-disabled'], 'true');
+    assert.equal(denied.children[0], 'Acesso negado');
+    assert.equal(denied.props[callback], undefined);
+
+    const allowed = load({ isLoading: false, hasPermissionKey: key => key === input['data-permission'] })(input);
+    assert.equal(allowed.type, module);
+    assert.equal(allowed.props[callback], handler);
+    assert.equal(allowed.props['data-permission'], undefined);
+  });
+}

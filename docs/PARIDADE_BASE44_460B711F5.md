@@ -57,3 +57,35 @@
 1. Integração pela **Nuvem** das PRs abertas (em especial `#1116`, `#1124`–`#1126`, `#1137`, `#1139`, `#1167`–`#1169`, preferindo `#1167` sobre `#1107`).
 2. Definição do contrato oficial no backend para estado de "instalação nova" antes de ativar `EmpresaOnboardingGuard` no `Layout`.
 3. Publicação do pacote oficial pela **Nuvem** e conferência autenticada das rotas servidas na **VPS TESTE** pelo **HD** (`Grupo CPA`, `CPA`, `3Z` e perfil restrito).
+
+## 7. Conferência da homologação Windows em 01/01/2027
+
+Comparei a listagem de `src/pages` do ERP Integra no Base44 com os arquivos
+rastreados e o registro de rotas da composição Windows `8e062932`.
+As 25 páginas têm arquivos correspondentes e 23 têm rotas registradas.
+
+| Registro na composição | Páginas do inventário Base44 |
+| --- | --- |
+| Rotas operacionais | Agenda, Cadastros, Comercial, Compras, Contratos, CRM, Estoque, Expedição, Financeiro, Fiscal, Produção, Relatórios e RH |
+| Rotas de administração e atendimento | Administração do Sistema, Configurações do Usuário, Dashboard, Documentação e Hub de Atendimento |
+| Rotas de entrada e canais | Home, Entregas Mobile, Orçamento Site, Portal Cliente e Produção Mobile |
+| Arquivos sem rota registrada | `OAuthConsent.jsx` e `EmpresaOnboarding.jsx` |
+
+O consentimento usa os endpoints Base44 de consulta do pedido e autorização
+da concessão. O backend local não implementa esses endpoints. A confirmação
+funcional depende do provedor e do contrato de identidade, cliente, escopos
+e retorno.
+
+O cadastro inicial tem uma guarda isolada em `EmpresaOnboardingGuard.jsx`.
+Ela ainda está fora do fluxo principal. O cadastro operacional em Empresas
+reutiliza `EmpresaForm`. A ativação do cadastro inicial depende de confirmação
+autoritativa de instalação vazia, perfil administrativo e vínculo à primeira
+empresa após a criação.
+
+O HD Externo confere a versão instalada em
+`D:\ERP-Zuccaro-Homologacao-Local`. O aceite funcional exige login e leitura em
+duas sessões de empresas distintas, com verificação dos módulos prioritários
+por perfil e empresa. O inventário comprova arquivos e rotas registrados.
+A equivalência de dados, permissões e fluxos depende desse aceite.
+
+[Repasse do pacote 8e062932 na #1146](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146#issuecomment-8278307225)

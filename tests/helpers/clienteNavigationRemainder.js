@@ -10,6 +10,9 @@ export const clienteDocumentDisplayHunks = [
 export function clienteNavigationRemainder(source) {
   const changes = [
     ...clienteDocumentDisplayHunks,
+    // Layout fixo do modal de cliente aprovado na #1292.
+    ["              className=\"bg-white rounded-xl w-full max-w-5xl h-[90vh] max-h-[92vh] overflow-hidden shadow-2xl pointer-events-auto flex flex-col\"\n", "              className=\"bg-white rounded-xl w-full max-w-4xl max-h-[92vh] overflow-auto shadow-2xl pointer-events-auto flex flex-col\"\n"],
+    ["              <div className=\"p-6 flex-1 min-h-0 overflow-auto flex flex-col\">\n", "              <div className=\"p-6 flex-1 overflow-auto\">\n"],
     ["import useClienteCadastroNavigation from './hooks/useClienteCadastroNavigation';\n", ''],
     ['  initialRecordId = undefined,\n  navigationReceipt = undefined,\n  reopenRequestId = undefined,\n', ''],
     ['  windowMode, entityName = undefined, columns = undefined,\n  pageSize: pageSizeProp = undefined,\n  statusColors: extraColors = undefined,', '  windowMode, entityName, columns,\n  pageSize: pageSizeProp,\n  statusColors: extraColors,'],
