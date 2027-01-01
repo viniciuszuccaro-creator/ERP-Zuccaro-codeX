@@ -223,3 +223,43 @@ test('layout discards an audit event if its context changes during authenticatio
   await pending;
   assert.equal(invocations, 0);
 });
+
+test('convite Base44 consulta a empresa exata depois de autorizar e antes de enviar', async () => {
+  const source = await readFile(new URL('../base44/functions/adminInviteUser/entry.ts', import.meta.url), 'utf8');
+  const { normalizeInvitationEmail } = await import('../base44/functions/_lib/security/guardCallPolicy/invitationEmail.js');
+  const { completeGuardCallScope } = await import('../base44/functions/_lib/security/guardCallPolicy/entry.ts');
+  const effects = [];
+  let companyGroup = 'g';
+  let denied = false;
+  let handler;
+  const base44 = {
+    auth: { me: async () => ({ id: 'operator' }) },
+    users: { inviteUser: async () => { effects.push('invite'); } },
+    asServiceRole: { entities: {
+      Empresa: { filter: async (...args) => {
+        assert.deepEqual(args, [{ id: 'e' }, undefined, 1]);
+        effects.push('company');
+        return [{ id: 'e', grupo_id: companyGroup }];
+      } },
+      AuditLog: { create: async () => { effects.push('audit'); } },
+    } },
+  };
+  new Function('Deno', 'createClientFromRequest', 'completeGuardCallScope', 'requireEntityGuard', 'normalizeInvitationEmail',
+    source.replace(/^import .*\n/gm, ''))(
+    { serve: (fn) => { handler = fn; } }, () => base44, completeGuardCallScope, async () => {
+      effects.push('guard');
+      return denied ? new Response(null, { status: 403 }) : null;
+    }, normalizeInvitationEmail,
+  );
+  const run = () => handler(new Request('https://example.test/invite', {
+    method: 'POST', body: JSON.stringify({ email: 'fixture@example.test', group_id: 'g', empresa_id: 'e' }),
+  }));
+  assert.equal((await run()).status, 200);
+  assert.deepEqual(effects.splice(0), ['guard', 'company', 'invite', 'audit']);
+  companyGroup = 'outro';
+  assert.equal((await run()).status, 403);
+  assert.deepEqual(effects.splice(0), ['guard', 'company']);
+  denied = true;
+  assert.equal((await run()).status, 403);
+  assert.deepEqual(effects, ['guard']);
+});

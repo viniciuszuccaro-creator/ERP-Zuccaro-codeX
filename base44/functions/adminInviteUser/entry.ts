@@ -1,6 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { completeGuardCallScope, requireEntityGuard } from '../_lib/security/guardCallPolicy/entry.ts';
-
 import { normalizeInvitationEmail } from '../_lib/security/guardCallPolicy/invitationEmail.js';
 
 const hashEmail = async (email) => {
@@ -44,15 +43,6 @@ Deno.serve(async (req) => {
       empresa_id: resolvedScope.empresaId || null,
     };
 
-    const empresasDoGrupo = await base44.asServiceRole.entities.Empresa.filter(
-      { group_id: scope.group_id },
-      undefined,
-      500,
-    );
-    if (scope.empresa_id && !(empresasDoGrupo || []).some((empresa) => empresa.id === scope.empresa_id)) {
-      return Response.json({ error: 'Empresa fora do grupo informado' }, { status: 403 });
-    }
-
     const guardFailure = await requireEntityGuard(base44, {
       module: 'Sistema',
       section: 'Controle de Acesso',
@@ -61,6 +51,16 @@ Deno.serve(async (req) => {
       empresa_id: scope.empresa_id,
     });
     if (guardFailure) return guardFailure;
+
+    if (scope.empresa_id) {
+      const companies = await base44.asServiceRole.entities.Empresa.filter(
+        { id: scope.empresa_id }, undefined, 1,
+      );
+      const company = Array.isArray(companies) ? companies[0] : null;
+      if (company?.id !== scope.empresa_id || (company.group_id || company.grupo_id) !== scope.group_id) {
+        return Response.json({ error: 'Empresa fora do grupo informado' }, { status: 403 });
+      }
+    }
 
     await base44.users.inviteUser(email, role);
 
