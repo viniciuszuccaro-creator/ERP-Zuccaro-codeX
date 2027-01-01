@@ -46,6 +46,21 @@ export function createErrorHandler(config: AppConfig) {
       return;
     }
 
+    // O parser pode incluir fragmentos do corpo na mensagem original.
+    const parserType = typeof error === 'object' && error && 'type' in error ? error.type : undefined;
+    if (statusFromAssign === 400 && parserType === 'entity.parse.failed') {
+      res.status(400).json({
+        error: { code: 'INVALID_JSON', message: 'O corpo da requisição contém JSON inválido.', requestId: req.requestId },
+      });
+      return;
+    }
+    if (statusFromAssign === 413 && parserType === 'entity.too.large') {
+      res.status(413).json({
+        error: { code: 'PAYLOAD_TOO_LARGE', message: 'O corpo da requisição excede o limite permitido.', requestId: req.requestId },
+      });
+      return;
+    }
+
     if (statusFromAssign && error instanceof Error) {
       const code = 'code' in error ? String((error as { code?: string }).code || 'BAD_REQUEST') : 'BAD_REQUEST';
       res.status(statusFromAssign).json({

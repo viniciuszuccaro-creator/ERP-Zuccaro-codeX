@@ -120,6 +120,22 @@ async function seedPronto(runtime: ReturnType<typeof createApp>, key = 'seed-a')
 }
 
 // Camada: MOCK in-memory (useMemory=true) — ≠ PostgreSQL. Ver runtime11-expedicao-pglite.test.ts para PG.
+test('HTTP API responde a JSON inválido e corpo grande sem devolver o conteúdo', async () => {
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false', BODY_LIMIT: '1kb' });
+  const runtime = fixture({ config });
+  const enviar = (body: string) => request(runtime.app, '/api/v1/entregas', {
+    method: 'POST', headers: headers(), body,
+  });
+  const invalido = await enviar('dado-sintetico-invalido');
+  assert.equal(invalido.status, 400);
+  assert.equal(invalido.body.error.code, 'INVALID_JSON');
+  assert.ok(!JSON.stringify(invalido.body).includes('dado-sintetico-invalido'));
+
+  const grande = await enviar(JSON.stringify({ dado: 'x'.repeat(2048) }));
+  assert.equal(grande.status, 413);
+  assert.equal(grande.body.error.code, 'PAYLOAD_TOO_LARGE');
+});
+
 test('HTTP Expedicao (mock in-memory): ciclo separacao → romaneio/despacho → parcial → total → historico + auditoria', async () => {
   const runtime = fixture();
   const { id } = await seedPronto(runtime, 'ciclo-1');
