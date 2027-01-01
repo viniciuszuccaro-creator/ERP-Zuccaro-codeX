@@ -262,6 +262,34 @@ test('R11 PostgreSQL real: despacho concorrente/retry, parcial, devolução, can
       await assert.rejects(() => db.withTransaction((tx) => stock.onDespacho({
         ...scope, empresaId: SEED_IDS.empresaA2, entregaIds: [second.entregaId],
       }, tx)), (error: unknown) => (error as { code?: string }).code === 'ENTREGA_NOT_FOUND');
+
+      const competing = await Promise.all([makeLinked(4), makeLinked(5)]);
+      for (const order of competing) {
+        await db.query('UPDATE pedido_itens SET quantidade=1,subtotal=10,total=10 WHERE pedido_id=$1', [order.pedidoId]);
+        await db.query('UPDATE entrega_itens SET quantidade_pedida=1,quantidade_separada=1 WHERE entrega_id=$1', [order.entregaId]);
+      }
+      await db.query(
+        'UPDATE expedicao_estoque_saldos SET quantidade=1 WHERE group_id=$1 AND empresa_id=$2 AND produto_id=$3',
+        [scope.groupId, scope.empresaId, product],
+      );
+      const outcomes = await Promise.allSettled(competing.map((order) => db.withTransaction(async (tx) => {
+        await pedido.onDespacho({ ...scope, pedidoIds: [order.pedidoId], romaneioId: order.romaneioId }, tx);
+        await stock.onDespacho({ ...scope, entregaIds: [order.entregaId] }, tx);
+      })));
+      assert.equal(outcomes.filter((result) => result.status === 'fulfilled').length, 1);
+      assert.equal(await qty(), 0);
+      for (const [index, result] of outcomes.entries()) {
+        const order = competing[index];
+        const accepted = result.status === 'fulfilled';
+        if (result.status === 'rejected') {
+          assert.equal(result.reason?.code, 'ESTOQUE_BASELINE_OR_SALDO_INSUFICIENTE');
+        }
+        assert.equal(await movementCount(order.entregaId), accepted ? 1 : 0);
+        const events = await db.query<{ count: string }>(
+          'SELECT count(*)::text FROM expedicao_pedido_eventos WHERE pedido_id=$1', [order.pedidoId],
+        );
+        assert.equal(Number(events.rows[0].count), accepted ? 1 : 0);
+      }
     } finally {
       await db.withTransaction(async (tx) => {
         await tx.query('DELETE FROM audit_logs WHERE group_id=$1 AND empresa_id=$2 AND entity IN ($3,$4) AND entity_id = ANY($5::text[])',
