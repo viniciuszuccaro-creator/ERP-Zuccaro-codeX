@@ -187,7 +187,7 @@ export default function DetalhesEntregaView({
             confirmed: true,
             modo,
             comprovante: entrega.comprovante_entrega || {},
-            quantidade_entregue: quantidadeParcial,
+            ...(modo === "parcial" ? { quantidade_entregue: quantidadeParcial } : {}),
             motivo: motivoOcorrencia,
             idempotency_key: `reg:${entrega.id}:${modo}:${quantidadeParcial || motivoOcorrencia || 'total'}`,
           });
