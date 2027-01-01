@@ -504,6 +504,10 @@ export class ExpedicaoService {
         }
       }
 
+      if (data.modo === 'ocorrencia' && ['ENTREGUE', 'DEVOLVIDA', 'CANCELADA'].includes(before.status)) {
+        throw new AppError(409, 'ENTREGA_STATE_CONFLICT', 'Closed delivery is not eligible for an occurrence');
+      }
+
       if (!['SAIU_ENTREGA', 'ENTREGUE_PARCIAL', 'FRUSTRADA'].includes(before.status) && data.modo !== 'ocorrencia') {
         if (!(before.status === 'ENTREGUE' && data.modo === 'total')) {
           throw new AppError(409, 'ENTREGA_STATE_CONFLICT', 'Entrega not eligible for registro final');

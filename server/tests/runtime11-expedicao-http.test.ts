@@ -187,8 +187,16 @@ test('HTTP Expedicao (mock in-memory): ciclo separacao → romaneio/despacho →
   });
   assert.equal(total.status, 200);
   assert.equal(total.body.data.entrega.status, 'Entregue');
+  const ocorrenciaAposEncerramento = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({ confirmed: true, modo: 'ocorrencia', motivo: 'Teste', idempotency_key: 'ocor-encerrada' }),
+  });
+  assert.equal(ocorrenciaAposEncerramento.status, 409);
+  assert.equal(ocorrenciaAposEncerramento.body.error.code, 'ENTREGA_STATE_CONFLICT');
   const releitura = await request(runtime.app, `/api/v1/entregas/${id}`, { headers: headers() });
   assert.equal(releitura.status, 200);
+  assert.equal(releitura.body.data.status, 'Entregue');
   for (const [campo, valor] of Object.entries(comprovanteAssinado)) {
     assert.equal(releitura.body.data.comprovante_entrega[campo], valor);
   }
