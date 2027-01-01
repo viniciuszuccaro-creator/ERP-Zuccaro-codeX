@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { useUser } from "@/components/lib/UserContext";
+import useContextoVisual from "@/components/lib/useContextoVisual";
 
 /**
  * Hook centralizado para gerenciar formas de pagamento
@@ -8,27 +9,42 @@ import { base44 } from "@/api/base44Client";
  * Usado em: PDV, Pedidos, Contas a Receber, Contas a Pagar, Portal, Site, Chatbot, etc.
  */
 export function useFormasPagamento(filtros = {}) {
-  // Buscar formas de pagamento ativas
-  const { data: formasPagamento = [], isLoading: loadingFormas } = useQuery({
-    queryKey: ['formas-pagamento', filtros],
-    queryFn: async () => {
-      const formas = await base44.entities.FormaPagamento.filter({
-        ativa: true,
-        ...filtros
-      });
-      return formas.sort((a, b) => (a.ordem_exibicao || 0) - (b.ordem_exibicao || 0));
-    },
-    staleTime: 300000, // 5 minutos
-  });
+  const { user } = useUser();
+  const { contextoCanonico, contextoValido, isLoading, filterInContext, empresasDoGrupo, filtroEmpresa } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const empresaSolicitada = filtros.empresa_id || null;
+  const empresaPermitida = !empresaSolicitada || (scopeType === 'empresa'
+    ? empresaSolicitada === empresaId
+    : empresasDoGrupo.some(empresa => empresa.id === empresaSolicitada));
+  const podeConsultar = Boolean(user?.id && contextoValido && !isLoading && empresaPermitida);
+  const scopeKey = [user?.id, groupId, empresaId, scopeType, filtroEmpresa, empresaSolicitada];
+  const filtroEmpresaSolicitada = empresaSolicitada ? { empresa_id: empresaSolicitada } : {};
 
-  // Buscar bancos cadastrados
-  const { data: bancos = [], isLoading: loadingBancos } = useQuery({
-    queryKey: ['bancos'],
+  const { data: formas = [], isLoading: loadingFormas } = useQuery({
+    queryKey: ['formas-pagamento', ...scopeKey, filtros],
     queryFn: async () => {
-      return await base44.entities.Banco.filter({ ativo: true });
+      const registros = await filterInContext('FormaPagamento', {
+        ativa: true,
+        ...filtros,
+        ...filtroEmpresaSolicitada,
+      });
+      return [...registros].sort((a, b) => (a.ordem_exibicao || 0) - (b.ordem_exibicao || 0));
     },
+    enabled: podeConsultar,
+    placeholderData: undefined,
     staleTime: 300000,
   });
+
+  const { data: bancosLidos = [], isLoading: loadingBancos } = useQuery({
+    queryKey: ['bancos', ...scopeKey],
+    queryFn: () => filterInContext('Banco', { ativo: true, ...filtroEmpresaSolicitada }),
+    enabled: podeConsultar,
+    placeholderData: undefined,
+    staleTime: 300000,
+  });
+
+  const formasPagamento = podeConsultar ? formas : [];
+  const bancos = podeConsultar ? bancosLidos : [];
 
   // Filtrar formas disponíveis por contexto
   const obterFormasPorContexto = (contexto = 'pdv') => {
@@ -52,14 +68,15 @@ export function useFormasPagamento(filtros = {}) {
     return null;
   };
 
-  // Buscar gateways de pagamento
-  const { data: gateways = [] } = useQuery({
-    queryKey: ['gateways-pagamento'],
-    queryFn: async () => {
-      return await base44.entities.GatewayPagamento.filter({ ativo: true });
-    },
+  const { data: gatewaysLidos = [], isLoading: loadingGateways } = useQuery({
+    queryKey: ['gateways-pagamento', ...scopeKey],
+    queryFn: () => filterInContext('GatewayPagamento', { ativo: true, ...filtroEmpresaSolicitada }),
+    enabled: podeConsultar,
+    placeholderData: undefined,
     staleTime: 300000,
   });
+
+  const gateways = podeConsultar ? gatewaysLidos : [];
 
   // Obter configuração completa de uma forma de pagamento
   const obterConfiguracao = (formaPagamentoId) => {
@@ -221,7 +238,7 @@ export function useFormasPagamento(filtros = {}) {
     formasPagamento,
     bancos,
     gateways,
-    isLoading: loadingFormas || loadingBancos,
+    isLoading: isLoading || loadingFormas || loadingBancos || loadingGateways,
     obterFormasPorContexto,
     obterBancoPorTipo,
     obterConfiguracao,

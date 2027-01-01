@@ -11,9 +11,19 @@ const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const source = read(path);
 const fields = ['ativa', 'aceita_desconto', 'percentual_desconto_padrao', 'aplicar_acrescimo', 'percentual_acrescimo_padrao', 'taxa_por_parcela', 'intervalo_parcelas_dias'];
 const projection = fields.map(field => `      ${field}: forma.${field},\n`).join('');
+const scopedQueryHunks = [
+  ["import { useQuery } from \"@tanstack/react-query\";\nimport { useUser } from \"@/components/lib/UserContext\";\nimport useContextoVisual from \"@/components/lib/useContextoVisual\";\n\n", "import { useQuery } from \"@tanstack/react-query\";\nimport { base44 } from \"@/api/base44Client\";\n\n"],
+  ["export function useFormasPagamento(filtros = {}) {\n  const { user } = useUser();\n  const { contextoCanonico, contextoValido, isLoading, filterInContext, empresasDoGrupo, filtroEmpresa } = useContextoVisual();\n  const { groupId, empresaId, scopeType } = contextoCanonico;\n  const empresaSolicitada = filtros.empresa_id || null;\n  const empresaPermitida = !empresaSolicitada || (scopeType === 'empresa'\n    ? empresaSolicitada === empresaId\n    : empresasDoGrupo.some(empresa => empresa.id === empresaSolicitada));\n  const podeConsultar = Boolean(user?.id && contextoValido && !isLoading && empresaPermitida);\n  const scopeKey = [user?.id, groupId, empresaId, scopeType, filtroEmpresa, empresaSolicitada];\n  const filtroEmpresaSolicitada = empresaSolicitada ? { empresa_id: empresaSolicitada } : {};\n\n  const { data: formas = [], isLoading: loadingFormas } = useQuery({\n    queryKey: ['formas-pagamento', ...scopeKey, filtros],\n    queryFn: async () => {\n      const registros = await filterInContext('FormaPagamento', {\n        ativa: true,\n        ...filtros,\n        ...filtroEmpresaSolicitada,\n      });\n      return [...registros].sort((a, b) => (a.ordem_exibicao || 0) - (b.ordem_exibicao || 0));\n    },\n    enabled: podeConsultar,\n    placeholderData: undefined,\n    staleTime: 300000,\n  });\n\n  const { data: bancosLidos = [], isLoading: loadingBancos } = useQuery({\n    queryKey: ['bancos', ...scopeKey],\n    queryFn: () => filterInContext('Banco', { ativo: true, ...filtroEmpresaSolicitada }),\n    enabled: podeConsultar,\n    placeholderData: undefined,\n    staleTime: 300000,\n  });\n\n  const formasPagamento = podeConsultar ? formas : [];\n  const bancos = podeConsultar ? bancosLidos : [];\n\n", "export function useFormasPagamento(filtros = {}) {\n  // Buscar formas de pagamento ativas\n  const { data: formasPagamento = [], isLoading: loadingFormas } = useQuery({\n    queryKey: ['formas-pagamento', filtros],\n    queryFn: async () => {\n      const formas = await base44.entities.FormaPagamento.filter({\n        ativa: true,\n        ...filtros\n      });\n      return formas.sort((a, b) => (a.ordem_exibicao || 0) - (b.ordem_exibicao || 0));\n    },\n    staleTime: 300000, // 5 minutos\n  });\n\n  // Buscar bancos cadastrados\n  const { data: bancos = [], isLoading: loadingBancos } = useQuery({\n    queryKey: ['bancos'],\n    queryFn: async () => {\n      return await base44.entities.Banco.filter({ ativo: true });\n    },\n    staleTime: 300000,\n  });\n\n"],
+  ["\n  const { data: gatewaysLidos = [], isLoading: loadingGateways } = useQuery({\n    queryKey: ['gateways-pagamento', ...scopeKey],\n    queryFn: () => filterInContext('GatewayPagamento', { ativo: true, ...filtroEmpresaSolicitada }),\n    enabled: podeConsultar,\n    placeholderData: undefined,\n    staleTime: 300000,\n  });\n\n  const gateways = podeConsultar ? gatewaysLidos : [];\n\n", "\n  // Buscar gateways de pagamento\n  const { data: gateways = [] } = useQuery({\n    queryKey: ['gateways-pagamento'],\n    queryFn: async () => {\n      return await base44.entities.GatewayPagamento.filter({ ativo: true });\n    },\n    staleTime: 300000,\n  });\n\n"],
+  ["    gateways,\n    isLoading: isLoading || loadingFormas || loadingBancos || loadingGateways,\n    obterFormasPorContexto,\n", "    gateways,\n    isLoading: loadingFormas || loadingBancos,\n    obterFormasPorContexto,\n"],
+];
 function remainder(text) {
   assert.equal(text.split(projection).length - 1, 1, 'one exact projection, no broader replacement');
   assert.ok(text.endsWith('export default useFormasPagamento;\n'), 'only one final LF added by patch editor');
+  for (const [current, previous] of scopedQueryHunks) {
+    assert.equal(text.split(current).length, 2, 'exact scoped payment query hunk');
+    text = text.replace(current, () => previous);
+  }
   return text.replace(projection, '').slice(0, -1);
 }
 const baseline = remainder(source);
@@ -245,7 +255,7 @@ for (const [file, expected] of [
   assert.equal(hash(financialUiBoundaryRemainder(path, text)), expected);
 });
 
-function bind(text, { formas = [], bancos = [], gateways = [], filtros = {}, loading = {} } = {}) {
+function bind(text, { formas = [], bancos = [], gateways = [], filtros = {}, loading = {}, actor = "actor-a", empresa = "company-a", contextoValido = true } = {}) {
   const ast = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
   const fn = ast.statements.find(node => ts.isFunctionDeclaration(node) && node.name.text === 'useFormasPagamento');
   const emitted = ts.transpileModule(fn.getText(ast).replace('export ', ''), {
@@ -256,8 +266,13 @@ function bind(text, { formas = [], bancos = [], gateways = [], filtros = {}, loa
   const base44 = { entities: Object.fromEntries([
     ['FormaPagamento', formas], ['Banco', bancos], ['GatewayPagamento', gateways],
   ].map(([name, data]) => [name, { filter: async input => { reads.push([name, input]); return [...data]; } }])) };
-  const hook = new Function('useQuery', 'base44', `${emitted};return useFormasPagamento;`)(
-    query => { queries.push(query); return { data: rows[query.queryKey[0]], isLoading: loading[query.queryKey[0]] || false }; }, base44);
+  const scope = {
+    contextoCanonico: { groupId: 'grupo-a', empresaId: empresa, scopeType: 'empresa' },
+    contextoValido, isLoading: false, filtroEmpresa: 'todas', empresasDoGrupo: [],
+    filterInContext: (name, input) => base44.entities[name].filter(input),
+  };
+  const hook = new Function('useQuery', 'base44', 'useUser', 'useContextoVisual', `${emitted};return useFormasPagamento;`)(
+    query => { queries.push(query); return { data: rows[query.queryKey[0]], isLoading: loading[query.queryKey[0]] || false }; }, base44, () => ({ user: actor ? { id: actor } : null }), () => scope);
   return { api: hook(filtros), queries, reads };
 }
 const payment = (extra = {}) => ({
@@ -351,14 +366,15 @@ test('bank/gateway selection and mandatory integration validation keep their cur
   assert.equal(api.obterBancoPorTipo('Dinheiro'), null);
 });
 
-test('actual queries keep existing filters, ordering, loading and cache contract; no network is used', async () => {
+test('actual queries scope sources by user and company, and preserve sorting and loading', async () => {
   const fixture = { formas: [payment({ ordem_exibicao: 2 }), payment({ id: 'payment-b', ordem_exibicao: 1 })], filtros: { empresa_id: 'company-a' }, loading: { bancos: true } };
   const before = bind(baseline, fixture), after = bind(source, fixture);
   assert.equal(after.api.isLoading, true);
-  assert.deepEqual(after.queries.map(query => ({ key: query.queryKey, stale: query.staleTime })), before.queries.map(query => ({ key: query.queryKey, stale: query.staleTime })));
+  assert.ok(after.queries.every(query => query.enabled && query.queryKey.includes('actor-a') && query.queryKey.includes('company-a')));
+  assert.deepEqual(after.queries.map(query => query.staleTime), before.queries.map(query => query.staleTime));
   assert.deepEqual((await after.queries[0].queryFn()).map(row => row.id), ['payment-b', 'payment-a']);
   await after.queries[1].queryFn(); await after.queries[2].queryFn();
-  assert.deepEqual(after.reads, [['FormaPagamento', { ativa: true, empresa_id: 'company-a' }], ['Banco', { ativo: true }], ['GatewayPagamento', { ativo: true }]]);
+  assert.deepEqual(after.reads, [['FormaPagamento', { ativa: true, empresa_id: 'company-a' }], ['Banco', { ativo: true, empresa_id: 'company-a' }], ['GatewayPagamento', { ativo: true, empresa_id: 'company-a' }]]);
   const api = after.api;
   assert.equal(api.obterFormasPorContexto('pdv').length, 2); assert.equal(api.obterFormasPorContexto('ecommerce').length, 0);
   assert.equal(api.obterFormaPorDescricao('Synthetic payment').id, 'payment-a');
@@ -371,4 +387,19 @@ test('prototype-named JSON extension stays a copied data property, never prototy
   assert.equal(Object.getPrototypeOf(config), Object.prototype);
   assert.ok(Object.hasOwn(config, '__proto__'));
   assert.equal(config.synthetic, undefined); assert.equal(Object.prototype.synthetic, undefined);
+});
+
+
+test('an invalid or changed scope cannot read or present options from the previous company', () => {
+  const fixture = { formas: [payment()], filtros: { empresa_id: 'company-a' } };
+  const original = bind(source, fixture);
+  const denied = bind(source, { ...fixture, empresa: 'company-b' });
+  assert.ok(denied.queries.every(query => query.enabled === false));
+  assert.deepEqual(denied.api.formasPagamento, []);
+  assert.equal(denied.api.obterConfiguracao('payment-a'), null);
+  const changed = bind(source, { ...fixture, actor: 'actor-b', empresa: 'company-b', filtros: {} });
+  assert.ok(changed.queries.every((query, index) =>
+    query.enabled && JSON.stringify(query.queryKey) !== JSON.stringify(original.queries[index].queryKey)));
+  const absent = bind(source, { ...fixture, actor: null });
+  assert.ok(absent.queries.every(query => query.enabled === false));
 });
