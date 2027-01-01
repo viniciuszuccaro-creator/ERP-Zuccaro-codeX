@@ -1,10 +1,58 @@
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Lock } from "lucide-react";
+import { toast } from "sonner";
+import { base44 } from "@/api/base44Client";
 
 export default function ConfigTabSeguranca({ user }) {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [senhaAtual, setSenhaAtual] = useState("");
+  const [novaSenha, setNovaSenha] = useState("");
+  const [confirmacao, setConfirmacao] = useState("");
+  const [salvando, setSalvando] = useState(false);
+
+  const handleAlterarSenha = async (e) => {
+    e.preventDefault();
+    if (!senhaAtual) {
+      toast.error("Informe a senha atual.");
+      return;
+    }
+    if (novaSenha.length < 8) {
+      toast.error("A nova senha deve ter pelo menos 8 caracteres.");
+      return;
+    }
+    if (novaSenha !== confirmacao) {
+      toast.error("A confirmação da senha não confere.");
+      return;
+    }
+    setSalvando(true);
+    try {
+      if (typeof base44?.auth?.changePassword === "function" && user?.id) {
+        await base44.auth.changePassword({
+          userId: user.id,
+          currentPassword: senhaAtual,
+          newPassword: novaSenha,
+        });
+      } else {
+        throw new Error("Alteração direta indisponível no provedor de autenticação atual. Solicite redefinição ao administrador.");
+      }
+      toast.success("Senha atualizada com sucesso.");
+      setSenhaAtual("");
+      setNovaSenha("");
+      setConfirmacao("");
+      setDialogOpen(false);
+    } catch (error) {
+      toast.error(error?.message || "Não foi possível alterar a senha diretamente.");
+    } finally {
+      setSalvando(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Card className="border-0 shadow-md">
@@ -19,8 +67,9 @@ export default function ConfigTabSeguranca({ user }) {
             </div>
           </div>
           <div className="pt-4">
-            <Button variant="outline" className="w-full" disabled><Lock className="w-4 h-4 mr-2" />Alterar Senha</Button>
-            <p className="text-xs text-slate-500 mt-2 text-center">Entre em contato com o administrador do sistema</p>
+            <Button type="button" variant="outline" className="w-full" onClick={() => setDialogOpen(true)}>
+              <Lock className="w-4 h-4 mr-2" />Alterar Senha
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -35,6 +84,32 @@ export default function ConfigTabSeguranca({ user }) {
           </div>
         </CardContent>
       </Card>
+      <Dialog open={dialogOpen} onOpenChange={(open) => { if (!open && !salvando) setDialogOpen(false); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Alterar Senha</DialogTitle>
+            <DialogDescription>Informe sua senha atual e defina uma nova senha com no mínimo 8 caracteres.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleAlterarSenha} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="senha-atual">Senha atual</Label>
+              <Input id="senha-atual" type="password" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} required autoComplete="current-password" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="nova-senha">Nova senha</Label>
+              <Input id="nova-senha" type="password" value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} required minLength={8} autoComplete="new-password" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="confirmar-senha">Confirmar nova senha</Label>
+              <Input id="confirmar-senha" type="password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} required minLength={8} autoComplete="new-password" />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} disabled={salvando}>Cancelar</Button>
+              <Button type="submit" disabled={salvando}>{salvando ? "Salvando..." : "Salvar Senha"}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

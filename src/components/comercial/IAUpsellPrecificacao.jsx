@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Target, Brain } from 'lucide-react';
+import { toast } from 'sonner';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import {
   assertIaUiContext,
@@ -13,7 +14,7 @@ import {
  * IA de Upsell e Precificação Dinâmica
  * Analisa histórico no contexto e apenas sugere (Gate 16).
  */
-export default function IAUpsellPrecificacao({ clienteId, pedidoAtual }) {
+export default function IAUpsellPrecificacao({ clienteId, pedidoAtual, onApplySuggestion = null }) {
   const [sugestoes, setSugestoes] = useState([]);
   const [analisando, setAnalisando] = useState(false);
   const [erro, setErro] = useState('');
@@ -53,6 +54,24 @@ export default function IAUpsellPrecificacao({ clienteId, pedidoAtual }) {
     } finally {
       setAnalisando(false);
     }
+  };
+
+  const handleSuggestionAction = async (sug) => {
+    if (typeof onApplySuggestion === 'function') {
+      onApplySuggestion(sug);
+      return;
+    }
+    const text = `${sug.titulo}: ${sug.descricao}`;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        toast.success(`Sugestão "${sug.acao}" copiada para o atendimento.`);
+        return;
+      }
+    } catch {
+      // Fallback para toast informativo
+    }
+    toast.message(`${sug.acao}: ${sug.descricao}`);
   };
 
   if (!clienteId) return null;
@@ -98,8 +117,14 @@ export default function IAUpsellPrecificacao({ clienteId, pedidoAtual }) {
                         </Badge>
                       </div>
                       <p className="text-sm mt-1">{sug.descricao}</p>
-                      <Button size="sm" className="mt-3" variant="outline" type="button" disabled>
-                        {sug.acao} (sugestao)
+                      <Button
+                        size="sm"
+                        className="mt-3"
+                        variant="outline"
+                        type="button"
+                        onClick={() => { void handleSuggestionAction(sug); }}
+                      >
+                        {sug.acao}
                       </Button>
                     </div>
                   </div>
