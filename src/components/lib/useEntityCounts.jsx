@@ -6,7 +6,8 @@
  * - Invalidação automática via subscribe por entidade
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
 import { readErpHttpSession } from "@/api/erpHttpSession";
 import { central360SessionKey } from "@/api/httpApiClient";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -50,8 +51,9 @@ async function countSingle(entityName, filter) {
 export function useEntityCounts(entities = []) {
   const { grupoAtual, empresaAtual, empresasDoGrupo } = useContextoVisual();
   const queryClient = useQueryClient();
-  const actorId = readSessionActorId();
-  const sessionKey = readSessionCacheKey();
+  const { user } = useAuth();
+  const actorId = isHttpBackendMode ? readSessionActorId() : (user?.id ?? null);
+  const sessionKey = isHttpBackendMode ? readSessionCacheKey() : null;
 
   const groupId = grupoAtual?.id || null;
   const empresaId = empresaAtual?.id || null;
