@@ -295,6 +295,17 @@ test('estoque alterado bloqueia sem parcial silencioso', async () => {
   assert.equal(state.orders.length, 0);
 });
 
+test('checkout respeita o menor saldo entre disponibilidade informada e estoque líquido', async () => {
+  for (const stock of [
+    { estoque_atual: 2, estoque_reservado: 1, estoque_disponivel: 2 },
+    { estoque_atual: 2, estoque_reservado: 0, estoque_disponivel: 1 },
+  ]) {
+    const state = createState({ products: [product(stock)] });
+    await rejectsCode(createOrder(state), 'site_cpa_order_stock_changed', 409);
+    assert.equal(state.orders.length, 0);
+  }
+});
+
 test('produto sob encomenda usa fluxo existente e dependencia de estoque falha fechada', async () => {
   const orderable = await createOrder(createState({
     products: [product({ estoque_atual: 0, estoque_reservado: 0, permite_encomenda: true })],

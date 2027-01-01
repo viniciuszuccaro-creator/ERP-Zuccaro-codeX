@@ -1490,3 +1490,10 @@ um despacho bem-sucedido, saldo final zero, erro explícito de estoque para o
 outro despacho e ausência de movimento ou evento de pedido na operação
 rejeitada. Essa prova cobre a baixa transacional no despacho. O comportamento
 da reserva na aprovação pelos canais externos segue no ensaio conectado.
+
+No Site CPA, catálogo e checkout usam a mesma regra de disponibilidade.
+Quando o saldo líquido e a disponibilidade informada coexistem, prevalece
+o menor valor. Assim, um campo de disponibilidade desatualizado não permite
+criar pedido acima do estoque líquido. Esta verificação é anterior à
+persistência do pedido. A reserva concorrente na aprovação continua sendo
+um cenário de aceite separado.
