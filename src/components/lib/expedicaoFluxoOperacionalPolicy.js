@@ -738,6 +738,14 @@ const normalizePedidoStatus = (status) => String(status || '')
   .normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '');
 
+/** @param {string} status @param {readonly string[]} permitidos */
+function correspondeStatusPedido(status, permitidos) {
+  return Boolean(status) && permitidos.some((allowed) => {
+    const esperado = normalizePedidoStatus(allowed);
+    return status.includes(esperado) || esperado.includes(status);
+  });
+}
+
 /**
  * Seleciona Pedidos elegíveis para separação no contexto da empresa (fail-closed cruzado).
  * Não altera contratos canônicos de Pedido — apenas filtra registros já carregados.
@@ -783,11 +791,7 @@ export const selectPedidosParaSeparacao = (pedidos = [], {
     if (firstText(groupId) && rowGroup && rowGroup !== firstText(groupId)) return false;
     const st = normalizePedidoStatus(row.status);
     if (st.includes('cancel') || st.includes('entregue') || st.includes('rejeit')) return false;
-    const elegivelStatus = PEDIDOS_STATUS_ELEGIVEIS_SEPARACAO.some((allowed) => {
-      const a = normalizePedidoStatus(allowed);
-      return st === a || st.includes(a) || a.includes(st);
-    });
-    if (!elegivelStatus) return false;
+    if (!correspondeStatusPedido(st, PEDIDOS_STATUS_ELEGIVEIS_SEPARACAO)) return false;
     if (soFuturas) {
       const day = resolveEntregaClienteCalendarDay(row);
       if (!day || day < todayCalendarDay(now)) return false;
@@ -814,13 +818,8 @@ export const PEDIDOS_STATUS_ELEGIVEIS_ROMANEIO = Object.freeze([
 ]);
 
 /** @param {unknown} status */
-export const isPedidoStatusElegivelRomaneio = (status) => {
-  const st = normalizePedidoStatus(status);
-  return PEDIDOS_STATUS_ELEGIVEIS_ROMANEIO.some((allowed) => {
-    const a = normalizePedidoStatus(allowed);
-    return st === a || st.includes(a) || a.includes(st);
-  });
-};
+export const isPedidoStatusElegivelRomaneio = (status) =>
+  correspondeStatusPedido(normalizePedidoStatus(status), PEDIDOS_STATUS_ELEGIVEIS_ROMANEIO);
 
 /**
  * Status de Entrega elegíveis para Logística Reversa (devolução/recusa) na listagem/detalhe.
@@ -921,11 +920,7 @@ export const selectPedidosParaRomaneio = (pedidos = [], {
     if (st.includes('cancel') || st.includes('entregue') || st.includes('rejeit') || st.includes('frustr')) {
       return false;
     }
-    const okStatus = PEDIDOS_STATUS_ELEGIVEIS_ROMANEIO.some((allowed) => {
-      const a = normalizePedidoStatus(allowed);
-      return st === a || st.includes(a) || a.includes(st);
-    });
-    if (!okStatus) return false;
+    if (!correspondeStatusPedido(st, PEDIDOS_STATUS_ELEGIVEIS_ROMANEIO)) return false;
     if (selectedSet && !selectedSet.has(String(row.id))) return false;
     return true;
   });

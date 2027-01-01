@@ -571,6 +571,18 @@ test('fluxo integrado: pedido elegível → separação → romaneio → despach
   assert.ok(pendencias.some((p) => p.pendencia.tipo === 'ocorrencia'));
 });
 
+test('separação e romaneio rejeitam status ausente sem afetar pedidos faturados', () => {
+  const contexto = { empresaId: 'emp-a', groupId: 'g1' };
+  const pedido = { id: 'pedido', empresa_id: 'emp-a', group_id: 'g1' };
+  for (const status of [undefined, null, '', '  ', 'Faturado']) {
+    const pedidos = [{ ...pedido, status }];
+    const esperado = status === 'Faturado' ? pedidos : [];
+    assert.deepEqual(selectPedidosParaSeparacao(pedidos, contexto), esperado);
+    assert.deepEqual(selectPedidosParaRomaneio(pedidos, contexto), esperado);
+    assert.equal(isPedidoStatusElegivelRomaneio(status), esperado.length > 0);
+  }
+});
+
 test('selectPedidosParaRomaneio: isolamento grupo∧empresa e exclusão de retirada', () => {
   const pedidos = [
     { id: 'p1', empresa_id: 'emp-a', group_id: 'g1', status: 'Faturado', tipo_frete: 'CIF' },
