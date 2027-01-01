@@ -13,6 +13,9 @@ import { base44 } from "@/api/base44Client";
  */
 export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoading }) {
   const canvasRef = useRef(null);
+  const enviandoRef = useRef(false);
+  const [enviando, setEnviando] = useState(false);
+  const [erroEnvio, setErroEnvio] = useState("");
   const [isDrawing, setIsDrawing] = useState(false);
   const [assinado, setAssinado] = useState(false);
 
@@ -90,6 +93,7 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
   };
 
   const handleConfirmar = async () => {
+    if (enviandoRef.current || isLoading) return;
     if (!dados.nome_recebedor) {
       alert("Informe o nome de quem recebeu");
       return;
@@ -100,30 +104,41 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
       return;
     }
 
-    // Upload da foto (se houver)
-    let fotoUrl = null;
-    if (dados.foto_comprovante) {
-      const uploadResult = await base44.integrations.Core.UploadFile({
-        file: dados.foto_comprovante
+    enviandoRef.current = true;
+    setEnviando(true);
+    setErroEnvio("");
+    try {
+      // Upload da foto (se houver)
+      let fotoUrl = null;
+      if (dados.foto_comprovante) {
+        const uploadResult = await base44.integrations.Core.UploadFile({
+          file: dados.foto_comprovante
+        });
+        fotoUrl = uploadResult?.file_url;
+        if (!fotoUrl) throw new Error("Upload sem confirmação da foto.");
+      }
+
+      // Converter assinatura para base64
+      const canvas = canvasRef.current;
+      const assinaturaBase64 = canvas.toDataURL();
+
+      onAssinaturaConcluida({
+        nome_recebedor: dados.nome_recebedor,
+        documento_recebedor: dados.documento_recebedor,
+        cargo_recebedor: dados.cargo_recebedor,
+        observacoes_recebimento: dados.observacoes_recebimento,
+        assinatura_base64: assinaturaBase64,
+        foto_url: fotoUrl,
+        latitude: localizacao?.latitude,
+        longitude: localizacao?.longitude,
+        data_hora_assinatura: new Date().toISOString()
       });
-      fotoUrl = uploadResult.file_url;
+    } catch {
+      setErroEnvio("Não foi possível preparar o comprovante. Tente novamente.");
+    } finally {
+      enviandoRef.current = false;
+      setEnviando(false);
     }
-
-    // Converter assinatura para base64
-    const canvas = canvasRef.current;
-    const assinaturaBase64 = canvas.toDataURL();
-
-    onAssinaturaConcluida({
-      nome_recebedor: dados.nome_recebedor,
-      documento_recebedor: dados.documento_recebedor,
-      cargo_recebedor: dados.cargo_recebedor,
-      observacoes_recebimento: dados.observacoes_recebimento,
-      assinatura_base64: assinaturaBase64,
-      foto_url: fotoUrl,
-      latitude: localizacao?.latitude,
-      longitude: localizacao?.longitude,
-      data_hora_assinatura: new Date().toISOString()
-    });
   };
 
   return (
@@ -279,13 +294,15 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
         </CardContent>
       </Card>
 
+      {erroEnvio && <p role="alert" className="text-sm text-red-700">{erroEnvio}</p>}
+
       {/* Botão Confirmar */}
       <Button
         onClick={handleConfirmar}
-        disabled={!dados.nome_recebedor || !assinado || isLoading}
+        disabled={!dados.nome_recebedor || !assinado || isLoading || enviando}
         className="w-full h-14 text-lg bg-green-600 hover:bg-green-700"
       >
-        {isLoading ? 'Confirmando...' : 'Confirmar Entrega'}
+        {isLoading || enviando ? 'Confirmando...' : 'Confirmar Entrega'}
       </Button>
     </div>
   );
