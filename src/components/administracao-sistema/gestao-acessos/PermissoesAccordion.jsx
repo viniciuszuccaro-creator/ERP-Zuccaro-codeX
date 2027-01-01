@@ -45,11 +45,8 @@ export default function PermissoesAccordion({
   const temPermissao = (modulo, secao, acao) =>
     formPermissoes?.[modulo]?.[secao]?.includes(acao) || false;
 
-  const contarPermissoesModulo = (modulo) =>
-    Object.values(formPermissoes?.[modulo] || {}).reduce(
-      (t, s) => t + (s?.length || 0),
-      0
-    );
+  const contarPermissoesVisiveis = (modulo, secao) =>
+    acoes.filter(({ id }) => temPermissao(modulo, secao, id)).length;
 
   return (
     <div className="border rounded-lg bg-slate-50 max-h-[50vh] overflow-auto">
@@ -59,7 +56,7 @@ export default function PermissoesAccordion({
         onValueChange={onModulosExpandidosChange}
       >
         {Object.entries(estruturaSistema).map(([modId, mod]) => {
-          const qtd = contarPermissoesModulo(modId);
+          const qtd = Object.keys(mod.secoes).reduce((total, secId) => total + contarPermissoesVisiveis(modId, secId), 0);
           const IconeModulo = typeof mod.icone === "string" ? null : mod.icone;
 
           return (
@@ -83,7 +80,7 @@ export default function PermissoesAccordion({
                   variant="ghost"
                   size="sm"
                   className="mr-2 min-h-11 min-w-11 shrink-0 px-2 text-xs"
-                  aria-label={`Alternar todas as permissões de ${mod.nome}`}
+                  aria-label={`Alternar permissões exibidas de ${mod.nome}`}
                   disabled={disabled}
                   data-permission={permissaoEdicao}
                   data-sensitive={permissaoEdicao ? true : undefined}
@@ -94,13 +91,13 @@ export default function PermissoesAccordion({
                   }}
                 >
                   <CheckSquare className="w-3 h-3 mr-1" />
-                  Tudo
+                  Alternar
                 </Button>
               </div>
               <AccordionContent className="px-3 pb-3">
                 <div className="space-y-2">
                   {Object.entries(mod.secoes).map(([secId, sec]) => {
-                    const qtdSec = formPermissoes?.[modId]?.[secId]?.length || 0;
+                    const qtdSec = contarPermissoesVisiveis(modId, secId);
 
                     return (
                       <Card key={secId} className="border bg-white">
@@ -125,7 +122,7 @@ export default function PermissoesAccordion({
                                 size="sm"
                                 variant="ghost"
                                 className="min-h-11 min-w-11 px-2 text-xs"
-                                aria-label={`Alternar todas as permissões de ${sec.nome}`}
+                                aria-label={`Alternar permissões exibidas de ${sec.nome}`}
                                 disabled={disabled}
                                 data-permission={permissaoEdicao}
                                 data-sensitive={permissaoEdicao ? true : undefined}

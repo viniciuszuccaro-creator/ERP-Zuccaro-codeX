@@ -393,7 +393,7 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <Label className="font-bold">Permissões Granulares</Label>
-                  <Button type="button" variant="outline" size="sm" disabled={!canManageOpenProfile} onClick={selecionarTudoGlobal} data-action="RBAC.Permissoes.tudoNada" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-sensitive="true"><CheckSquare className="w-3 h-3 mr-1" />Tudo/Nada</Button>
+                  <Button type="button" variant="outline" size="sm" disabled={!canManageOpenProfile} onClick={selecionarTudoGlobal} data-action="RBAC.Permissoes.tudoNada" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-sensitive="true"><CheckSquare className="w-3 h-3 mr-1" />Alternar permissões exibidas</Button>
                 </div>
                 <Alert className="mb-3 border-blue-200 bg-blue-50 py-2"><Info className="w-3 h-3 text-blue-600" /><AlertDescription className="text-xs text-blue-800">{countPermissoesTotal(formPerfil.permissoes)} permissões selecionadas</AlertDescription></Alert>
                 <PermissoesAccordion

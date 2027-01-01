@@ -41,7 +41,7 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
           estruturaSistema={catalogo}
           acoes={acoes}
           permissaoEdicao={protegido ? permissaoEdicao : undefined}
-          formPermissoes={{}}
+          formPermissoes={{ teste: { ficha: ["visualizar", "legada"], legado: ["editar"] } }}
           modulosExpandidos={abertos}
           onModulosExpandidosChange={setAbertos}
           onToggleModulo={contar}
@@ -59,7 +59,8 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
             const painel = document.querySelector('[data-editor="' + modo + '"]');
             const controles = [...painel.querySelectorAll('[data-action^="RBAC.Permiss"]')];
             const expansao = painel.querySelector('[aria-expanded]');
-            const correto = controles.length === 3 && expansao?.getAttribute('aria-expanded') === 'true'
+            const contadores = [...painel.querySelectorAll('div.bg-blue-100, div.bg-green-100')].filter((item) => item.textContent.trim() === '1');
+            const correto = contadores.length === 2 && controles.length === 3 && expansao?.getAttribute('aria-expanded') === 'true'
               && controles.every((controle) => controle.disabled === (modo === 'leitura'));
             controles.forEach((controle) => controle.click());
             setTimeout(() => {
