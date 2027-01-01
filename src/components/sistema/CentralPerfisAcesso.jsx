@@ -1,3 +1,4 @@
+import { validarSegregacaoAntesDeSalvar } from './central-perfis-acesso/segregacaoPerfil.js';
 import { confirmarPerfilSalvo } from './central-perfis-acesso/perfilSaveReceipt.js';
 import { perfilNoContextoDeEscrita } from './central-perfis-acesso/perfilExclusaoScope.js';
 import React, { useState, useMemo } from "react";
@@ -114,7 +115,11 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
         throw new Error("O perfil não está disponível para edição neste contexto.");
       }
 
-      const payload = buildPerfilRbacPayload({ data, contexto, contextoValido, grupoAtivoId, empresaAtivaId, empresasGrupoIds });
+      const conflitos = validarSegregacaoAntesDeSalvar(data.permissoes);
+      const payload = buildPerfilRbacPayload({
+        data: { ...data, conflitos_sod_detectados: conflitos },
+        contexto, contextoValido, grupoAtivoId, empresaAtivaId, empresasGrupoIds,
+      });
 
       const resultado = criando
         ? await createInContext('PerfilAcesso', payload)

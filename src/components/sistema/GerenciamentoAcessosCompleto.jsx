@@ -1,3 +1,4 @@
+import { avaliarSegregacaoPerfil, validarSegregacaoAntesDeSalvar } from './central-perfis-acesso/segregacaoPerfil.js';
 import { confirmarPerfilSalvo } from './central-perfis-acesso/perfilSaveReceipt.js';
 import { perfilNoContextoDeEscrita } from './central-perfis-acesso/perfilExclusaoScope.js';
 import { z } from "zod";
@@ -531,6 +532,7 @@ export default function GerenciamentoAcessosCompleto() {
       }
       const payload = {
         ...data,
+        conflitos_sod_detectados: validarSegregacaoAntesDeSalvar(data.permissoes),
         id: undefined,
         empresa_id: empresaAtivaId || null,
         group_id: grupoAtivoId || null
@@ -720,63 +722,7 @@ export default function GerenciamentoAcessosCompleto() {
 
   // Validar Segregação de Funções (SoD) - ALINHADO COM ESTRUTURA GRANULAR
   const validarSOD = (permissoes) => {
-    const conflitos = [];
-
-    // Regra 1: Criar Fornecedor + Aprovar Pagamentos
-    const podeCriarFornecedor = permissoes?.cadastros_gerais?.fornecedores?.includes("criar");
-    const podeAprovarPagamentos = permissoes?.financeiro?.contas_pagar?.includes("aprovar");
-    
-    if (podeCriarFornecedor && podeAprovarPagamentos) {
-      conflitos.push({
-        tipo: "Crítico",
-        regra: "SoD-001",
-        descricao: "Não pode criar fornecedor E aprovar pagamentos (risco de fraude)",
-        severidade: "Crítica"
-      });
-    }
-
-    // Regra 2: Criar Cliente + Aprovar Descontos
-    const podeCriarCliente = permissoes?.cadastros_gerais?.clientes?.includes("criar") ||
-                             permissoes?.cadastros_gerais?.pessoas?.includes("criar");
-    const podeAprovarDesconto = permissoes?.comercial?.pedidos?.includes("aprovar");
-    
-    if (podeCriarCliente && podeAprovarDesconto) {
-      conflitos.push({
-        tipo: "Aviso",
-        regra: "SoD-002",
-        descricao: "Criar cliente e aprovar pedidos pode gerar risco de fraude",
-        severidade: "Alta"
-      });
-    }
-
-    // Regra 3: Estoque + Financeiro total
-    const temEstoqueTotal = permissoes?.estoque?.movimentacoes?.includes("criar") && 
-                           permissoes?.estoque?.movimentacoes?.includes("excluir");
-    const temFinanceiroTotal = permissoes?.financeiro?.contas_pagar?.includes("criar") && 
-                              permissoes?.financeiro?.contas_pagar?.includes("aprovar");
-    
-    if (temEstoqueTotal && temFinanceiroTotal) {
-      conflitos.push({
-        tipo: "Crítico",
-        regra: "SoD-003",
-        descricao: "Controle total de estoque E financeiro representa alto risco",
-        severidade: "Crítica"
-      });
-    }
-
-    // Regra 4: Emitir NF-e + Cancelar NF-e
-    const podeEmitirNFe = permissoes?.fiscal?.nfe?.includes("criar");
-    const podeCancelarNFe = permissoes?.fiscal?.nfe?.includes("excluir");
-    
-    if (podeEmitirNFe && podeCancelarNFe) {
-      conflitos.push({
-        tipo: "Aviso",
-        regra: "SoD-004",
-        descricao: "Emitir e cancelar NF-e pode gerar risco fiscal",
-        severidade: "Média"
-      });
-    }
-
+    const conflitos = avaliarSegregacaoPerfil(permissoes);
     setConflitosSOD(conflitos);
     return conflitos;
   };
