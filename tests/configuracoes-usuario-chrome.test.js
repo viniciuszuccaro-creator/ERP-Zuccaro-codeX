@@ -3,12 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import esbuild from 'esbuild';
 
-const execFileAsync = promisify(execFile);
+import { renderChromeDom } from './helpers/adminChrome.js';
 const ROOT = process.cwd();
 
 test('configuracoes-usuario renderiza em Chrome real', async () => {
@@ -34,7 +31,7 @@ test('configuracoes-usuario renderiza em Chrome real', async () => {
         <div className="p-4 space-y-6">
           <ConfigTabAparencia preferencesForm={preferencesForm} updateSystemPref={updateSystemPref} />
           <ConfigTabNotificacoes preferencesForm={preferencesForm} updateNotificationPref={updateNotificationPref} pushHabilitado={pushHabilitado} handleSolicitarPush={handleSolicitarPush} testarPushNotification={testarPushNotification} />
-          <ConfigTabSeguranca user={{ email: 'admin@zuccaro.com', role: 'admin', created_date: new Date().toISOString() }} />
+          <ConfigTabSeguranca user={{ id: 'usuario-teste', email: 'admin@zuccaro.com', role: 'admin', created_date: new Date().toISOString() }} />
         </div>
       );
     }
@@ -59,39 +56,19 @@ test('configuracoes-usuario renderiza em Chrome real', async () => {
     loader: { '.png': 'dataurl' },
     define: {
       'process.env.NODE_ENV': '"production"',
-      'import.meta.env': JSON.stringify({ MODE: 'test', DEV: false, PROD: true }),
+      'import.meta.env': JSON.stringify({ MODE: 'test', DEV: false, PROD: true, VITE_LOCAL_ONLY: 'true' }),
     },
   });
 
-  const jsCode = fs.readFileSync(outJs, 'utf8');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/bundle.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
-      res.end(jsCode);
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><html><body><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>');
+  const html = await renderChromeDom({
+    bundle: fs.readFileSync(outJs, 'utf8'),
+    readyText: "Preferências de Exibição",
+    tmpDir,
   });
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-  try {
-    const { stdout } = await execFileAsync(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--virtual-time-budget=3000',
-      '--dump-dom',
-      `http://127.0.0.1:${port}/`,
-    ]);
-    assert.match(stdout, /Preferências de Exibição/);
-    assert.match(stdout, /Preferências de Notificações/);
-    assert.match(stdout, /Segurança da Conta/);
-    assert.match(stdout, /admin@zuccaro\.com/);
-  } finally {
-    server.closeAllConnections?.();
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+  assert.match(html, /Preferências de Exibição/);
+  assert.match(html, /Preferências de Notificações/);
+  assert.match(html, /Segurança da Conta/);
+  assert.match(html, /Solicite a redefinição de senha ao administrador/);
+  assert.doesNotMatch(html, /Alterar Senha|type="password"/);
+  assert.match(html, /admin@zuccaro\.com/);
 });

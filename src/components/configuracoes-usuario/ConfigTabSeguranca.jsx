@@ -15,9 +15,18 @@ export default function ConfigTabSeguranca({ user }) {
   const [novaSenha, setNovaSenha] = useState("");
   const [confirmacao, setConfirmacao] = useState("");
   const [salvando, setSalvando] = useState(false);
+  const podeAlterarSenha = Boolean(user?.id && typeof base44.auth?.changePassword === "function");
+
+  const fecharDialogo = () => {
+    setSenhaAtual("");
+    setNovaSenha("");
+    setConfirmacao("");
+    setDialogOpen(false);
+  };
 
   const handleAlterarSenha = async (e) => {
     e.preventDefault();
+    if (!podeAlterarSenha || salvando) return;
     if (!senhaAtual) {
       toast.error("Informe a senha atual.");
       return;
@@ -32,22 +41,15 @@ export default function ConfigTabSeguranca({ user }) {
     }
     setSalvando(true);
     try {
-      if (typeof base44?.auth?.changePassword === "function" && user?.id) {
-        await base44.auth.changePassword({
-          userId: user.id,
-          currentPassword: senhaAtual,
-          newPassword: novaSenha,
-        });
-      } else {
-        throw new Error("Alteração direta indisponível no provedor de autenticação atual. Solicite redefinição ao administrador.");
-      }
+      await base44.auth.changePassword({
+        userId: user.id,
+        currentPassword: senhaAtual,
+        newPassword: novaSenha,
+      });
       toast.success("Senha atualizada com sucesso.");
-      setSenhaAtual("");
-      setNovaSenha("");
-      setConfirmacao("");
-      setDialogOpen(false);
-    } catch (error) {
-      toast.error(error?.message || "Não foi possível alterar a senha diretamente.");
+      fecharDialogo();
+    } catch {
+      toast.error("Não foi possível alterar a senha. Confira a senha atual e tente novamente.");
     } finally {
       setSalvando(false);
     }
@@ -67,9 +69,13 @@ export default function ConfigTabSeguranca({ user }) {
             </div>
           </div>
           <div className="pt-4">
-            <Button type="button" variant="outline" className="w-full" onClick={() => setDialogOpen(true)}>
-              <Lock className="w-4 h-4 mr-2" />Alterar Senha
-            </Button>
+            {podeAlterarSenha ? (
+              <Button type="button" variant="outline" className="w-full" onClick={() => setDialogOpen(true)}>
+                <Lock className="w-4 h-4 mr-2" />Alterar Senha
+              </Button>
+            ) : (
+              <p className="text-sm text-slate-600">Solicite a redefinição de senha ao administrador.</p>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -84,7 +90,7 @@ export default function ConfigTabSeguranca({ user }) {
           </div>
         </CardContent>
       </Card>
-      <Dialog open={dialogOpen} onOpenChange={(open) => { if (!open && !salvando) setDialogOpen(false); }}>
+      {podeAlterarSenha && <Dialog open={dialogOpen} onOpenChange={(open) => { if (!open && !salvando) fecharDialogo(); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Alterar Senha</DialogTitle>
@@ -104,12 +110,12 @@ export default function ConfigTabSeguranca({ user }) {
               <Input id="confirmar-senha" type="password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} required minLength={8} autoComplete="new-password" />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} disabled={salvando}>Cancelar</Button>
+              <Button type="button" variant="outline" onClick={fecharDialogo} disabled={salvando}>Cancelar</Button>
               <Button type="submit" disabled={salvando}>{salvando ? "Salvando..." : "Salvar Senha"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
-      </Dialog>
+      </Dialog>}
     </div>
   );
 }
