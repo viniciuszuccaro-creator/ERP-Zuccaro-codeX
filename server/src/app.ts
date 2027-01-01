@@ -264,13 +264,18 @@ export function createApp(options: CreateAppOptions) {
     credentials: true,
   }));
   app.use(requestIdMiddleware);
-  app.use(express.json({ limit: config.bodyLimit }));
   app.use(rateLimit({
     windowMs: config.rateLimitWindowMs,
     max: config.rateLimitMax,
     standardHeaders: true,
     legacyHeaders: false,
+    handler(req, res) {
+      res.status(429).json({
+        error: { code: 'RATE_LIMIT_EXCEEDED', message: 'Limite de requisições excedido.', requestId: req.requestId },
+      });
+    },
   }));
+  app.use(express.json({ limit: config.bodyLimit }));
   if (config.authMode === 'supabase_user') {
     if (!config.supabaseUrl || !config.supabaseAnonKey) {
       throw new Error('Supabase Auth configuration missing');
