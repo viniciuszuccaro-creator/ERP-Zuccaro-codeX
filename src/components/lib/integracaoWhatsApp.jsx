@@ -126,14 +126,15 @@ async function verificarConexao(empresaId, groupId) {
  * Função principal: Enviar WhatsApp
  */
 export async function enviarWhatsApp(dados) {
-  const { numero, mensagem, empresaId, tipo = 'texto', arquivoUrl = null, legenda = null } = dados;
+  const { numero, mensagem, tipo = 'texto', arquivoUrl = null, legenda = null } = dados;
 
   const action = tipo === 'arquivo' && arquivoUrl ? 'sendMedia' : 'sendText';
   const { data } = await base44.functions.invoke('whatsappSend', {
     action,
     numero,
     mensagem,
-    empresaId,
+    empresaId: normalizeIdentifier(dados.empresaId ?? dados.empresa_id),
+    groupId: normalizeIdentifier(dados.groupId ?? dados.group_id ?? dados.grupo_id),
     arquivoUrl,
     legenda,
   });
