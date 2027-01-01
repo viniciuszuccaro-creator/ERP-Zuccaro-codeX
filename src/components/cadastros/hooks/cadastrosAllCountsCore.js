@@ -83,6 +83,7 @@ export function normalizeCadastrosCounts(raw, entities = ALL_ENTITIES) {
  * @param {string|null} [options.groupId]
  * @param {Array<{ id?: string }>} [options.empresasDoGrupo]
  * @param {string[]} [options.entities]
+ * @param {AbortSignal} [options.signal]
  * @returns {Promise<Record<string, number>>}
  */
 export async function fetchCadastrosAllCounts({
@@ -91,13 +92,23 @@ export async function fetchCadastrosAllCounts({
   groupId,
   empresasDoGrupo,
   entities = ALL_ENTITIES,
+  signal,
 } = {}) {
+  signal?.throwIfAborted();
   if (typeof invoke !== 'function') {
     throw new Error('invoke obrigatório');
   }
   if (!empresaId && !groupId) {
     return emptyCadastrosCounts(entities);
   }
+
+  /** @param {Array<{ entityName: string, filter: object }>} rows */
+  const fetchBatch = async (rows) => {
+    signal?.throwIfAborted();
+    const response = await invoke('countEntities', { entities: rows });
+    signal?.throwIfAborted();
+    return response;
+  };
 
   const batch = entities.map((entityName) => ({
     entityName,
@@ -110,7 +121,7 @@ export async function fetchCadastrosAllCounts({
   let missingAfterAggregate = null;
 
   try {
-    const res = await invoke('countEntities', { entities: batch });
+    const res = await fetchBatch(batch);
     const raw = /** @type {Record<string, unknown>} */ (res?.data?.counts || res?.data || {});
     if (raw && typeof raw === 'object' && Object.keys(raw).length > 0) {
       try {
@@ -127,6 +138,7 @@ export async function fetchCadastrosAllCounts({
       }
     }
   } catch (error) {
+    signal?.throwIfAborted();
     const maybePartial = /** @type {{ code?: string, message?: string }|null|undefined} */ (error);
     if (maybePartial?.code === 'READ_COUNT_PARTIAL' || maybePartial?.message === 'READ_COUNT_PARTIAL') {
       throw error;
@@ -147,7 +159,7 @@ export async function fetchCadastrosAllCounts({
     if (i > 0) await new Promise((r) => setTimeout(r, 0));
     let sliceComplete = false;
     try {
-      const res = await invoke('countEntities', { entities: slice });
+      const res = await fetchBatch(slice);
       const raw = res?.data?.counts || res?.data || {};
       if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
         // counts:{} ou chaves omitidas NÃO contam como fatia completa — isola ausentes.
@@ -171,6 +183,7 @@ export async function fetchCadastrosAllCounts({
         }
       }
     } catch (sliceError) {
+      signal?.throwIfAborted();
       if (typeof console !== 'undefined') {
         console.warn('[cadastrosAllCountsCore] Fatia auxiliar indisponivel; isolando entidades', sliceError);
       }
@@ -180,9 +193,7 @@ export async function fetchCadastrosAllCounts({
         continue;
       }
       try {
-        const one = await invoke('countEntities', {
-          entities: [{ entityName: row.entityName, filter: row.filter }],
-        });
+        const one = await fetchBatch([row]);
         const rawOne = one?.data?.counts || one?.data || {};
         if (rawOne && typeof rawOne === 'object' && Object.prototype.hasOwnProperty.call(rawOne, row.entityName)) {
           const v = /** @type {Record<string, unknown>} */ (rawOne)[row.entityName];
@@ -197,6 +208,7 @@ export async function fetchCadastrosAllCounts({
           result[row.entityName] = n;
         }
       } catch (entityError) {
+        signal?.throwIfAborted();
         if (typeof console !== 'undefined') {
           console.warn('[cadastrosAllCountsCore] Contagem auxiliar isolada falhou', row.entityName, entityError);
         }

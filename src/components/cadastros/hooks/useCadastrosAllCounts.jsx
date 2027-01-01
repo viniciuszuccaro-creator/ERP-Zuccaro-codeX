@@ -49,7 +49,7 @@ export default function useCadastrosAllCounts(openBlocks = [], selectedEntity) {
   const { data, isLoading, isError, error, isFetching, failureReason } = useQuery({
     queryKey: ["cadastros-all-counts-v5", empresaId, groupId, grupoEmpIds, actorId, sessionKey, entitiesKey],
     enabled,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       try {
         const counts = await fetchCountsCore({
           invoke: (name, body) => base44.functions.invoke(name, body),
@@ -57,9 +57,11 @@ export default function useCadastrosAllCounts(openBlocks = [], selectedEntity) {
           groupId,
           empresasDoGrupo,
           entities: entitiesKey.split(","),
+          signal,
         });
         return /** @type {CadastrosCountsPayload} */ ({ counts, missing: [] });
       } catch (err) {
+        signal.throwIfAborted();
         const partial = /** @type {{ code?: string, message?: string, partialCounts?: Record<string, number>, missing?: string[] }} */ (err);
         if (
           (partial?.code === "READ_COUNT_PARTIAL" || partial?.message === "READ_COUNT_PARTIAL")
