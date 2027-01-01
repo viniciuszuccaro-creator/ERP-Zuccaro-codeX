@@ -1,8 +1,8 @@
 ﻿import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { loadAnomalyConfig, computeIssues } from './_lib/anomalyUtils.js';
+import { loadAnomalyConfig, computeIssues } from '../_lib/anomalyUtils/entry.ts';
 import * as ss from 'npm:simple-statistics@7.8.3';
-import { notify } from './_lib/notificationService.js';
-import { requireEntityGuard } from './_lib/security/guardCallPolicy.js';
+import { notify } from '../_lib/notificationService/entry.ts';
+import { requireEntityGuard } from '../_lib/security/guardCallPolicy/entry.ts';
 
 // Detecção de anomalias financeiras (ML leve) com alerta no NotificationCenter
 // === Helpers IA Estratégica Setorial (Ferro & Aço) - v1 ===

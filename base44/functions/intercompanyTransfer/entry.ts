@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { audit } from './_lib/guard.js';
-import { requireEntityGuard } from './_lib/security/guardCallPolicy.js';
+import { audit } from '../_lib/guard/entry.ts';
+import { requireEntityGuard } from '../_lib/security/guardCallPolicy/entry.ts';
 
 // Transação Interempresas: cria ContaPagar (origem) e ContaReceber (destino) vinculadas
 // Payload: { from_empresa_id, to_empresa_id, valor, descricao }

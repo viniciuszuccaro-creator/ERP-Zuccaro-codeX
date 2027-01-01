@@ -1,11 +1,11 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { getUserAndPerfil, assertPermission, assertContextPresence, extractRequestMeta, ensureContextFields } from './_lib/guard.js';
-import { processReservas } from './_lib/orderReservationUtils.js';
-import { ensureEventType } from './_lib/validationUtils.js';
-import { handleOnPedidoCreated } from './_lib/pedido/onPedidoCreatedHandler.js';
-import { stockAudit } from './_lib/estoque/auditUtils.js';
-import { notify } from './_lib/notificationService.js';
-import { emitPedidoMovementsGenerated } from './_lib/pedido/pedidoEvents.js';
+import { getUserAndPerfil, assertPermission, assertContextPresence, extractRequestMeta, ensureContextFields } from '../_lib/guard/entry.ts';
+import { processReservas } from '../_lib/orderReservationUtils/entry.ts';
+import { ensureEventType } from '../_lib/validationUtils/entry.ts';
+import { handleOnPedidoCreated } from '../_lib/pedido/onPedidoCreatedHandler/entry.ts';
+import { stockAudit } from '../_lib/estoque/auditUtils/entry.ts';
+import { notify } from '../_lib/notificationService/entry.ts';
+import { emitPedidoMovementsGenerated } from '../_lib/pedido/pedidoEvents/entry.ts';
 
 const reportPedidoFailure = (operation, error, context = {}) => {
   console.error('[onPedidoCreated] ' + operation, {

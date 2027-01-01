@@ -1,4 +1,4 @@
-import { persistMovements } from '../inventoryUtils.js';
+import { persistMovements } from '../../inventoryUtils/entry.ts';
 
 // Wrapper helper: persiste movimentos do inventário (mantém regra atual)
 export async function persistInventoryMovements(base44, movimentoRecords) {

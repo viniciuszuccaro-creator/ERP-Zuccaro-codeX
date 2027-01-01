@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
-import { sendEmail } from './_lib/notificationUtils.js';
-import { getUserAndPerfil, assertPermission } from './_lib/guard.js';
+import { sendEmail } from '../_lib/notificationUtils/entry.ts';
+import { getUserAndPerfil, assertPermission } from '../_lib/guard/entry.ts';
 
 /**
  * Agregado de alertas de seguranca (sugestao).

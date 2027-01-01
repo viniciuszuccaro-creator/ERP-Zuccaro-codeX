@@ -1,4 +1,4 @@
-import { processReservas } from '../orderReservationUtils.js';
+import { processReservas } from '../../orderReservationUtils/entry.ts';
 
 // Pequeno helper: converte Pedido em movimentos/reservas (reutilizável)
 export async function buildMovementsFromPedido(base44, pedido, user) {
