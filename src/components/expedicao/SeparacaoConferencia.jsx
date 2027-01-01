@@ -64,7 +64,7 @@ export default function SeparacaoConferencia({
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-auto" : "space-y-6";
 
   // Fetch the delivery details (only if entregaId provided and no pedido)
-  const { data: entrega, isLoading, isError, error } = useQuery({
+  const { data: entrega, isLoading, isError, error, isFetching: entregaAtualizando, refetch: refazerEntrega } = useQuery({
     queryKey: ['entrega', entregaId, baseGroupId, baseEmpresaId, user?.id],
     queryFn: async () => {
       const entregas = await filterInContext("Entrega", { id: entregaId }, undefined, 1);
@@ -75,7 +75,10 @@ export default function SeparacaoConferencia({
     enabled: !!entregaId && contextoBaseValido && canConcluirSeparacao,
   });
 
-  const { data: pedidoDaEntrega, isLoading: pedidoLoading } = useQuery({
+  const {
+    data: pedidoDaEntrega, isLoading: pedidoLoading, isError: pedidoComErro,
+    error: erroPedido, isFetching: pedidoAtualizando, refetch: refazerPedido,
+  } = useQuery({
     queryKey: ['pedido-da-entrega', entrega?.pedido_id, baseGroupId, baseEmpresaId, user?.id],
     queryFn: async () => {
       const pedidos = await filterInContext("Pedido", { id: entrega.pedido_id }, undefined, 1);
@@ -483,8 +486,20 @@ export default function SeparacaoConferencia({
     return <p role="status" aria-live="polite" aria-busy="true">Carregando dados da entrega...</p>;
   }
 
-  if (isError) {
-    return <p className="text-red-500">Erro ao carregar entrega: {error?.message}</p>;
+  if (isError || pedidoComErro) {
+    const titulo = isError ? "Erro ao carregar entrega" : "Erro ao carregar o pedido da entrega";
+    const erroConsulta = isError ? error : erroPedido;
+    const atualizando = isError ? entregaAtualizando : pedidoAtualizando;
+    const refazerConsulta = isError ? refazerEntrega : refazerPedido;
+    return (
+      <div className="space-y-2">
+        <p className="text-red-700" role="alert">{titulo}: {formatExpedicaoHttpError(erroConsulta)}</p>
+        <Button type="button" variant="outline" size="sm" disabled={atualizando}
+          onClick={() => { void refazerConsulta(); }}>
+          Tentar novamente
+        </Button>
+      </div>
+    );
   }
 
   if (dadosParaSeparacao && !contextoValido) return <p role="status">Pedido e entrega devem pertencer ao contexto ativo.</p>;
