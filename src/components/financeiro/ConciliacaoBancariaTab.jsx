@@ -19,7 +19,7 @@ import {
 
 export default function ConciliacaoBancariaTab() {
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, filterInContext, contextoValido: contextoConfirmado, isLoading: contextoCarregando } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const { user } = useUser();
   const [periodo, setPeriodo] = useState({
@@ -41,8 +41,9 @@ export default function ConciliacaoBancariaTab() {
     &&hasPermission('Financeiro','Caixa','dados-sensiveis.visualizar');
   const podeVincularFonte=podeLerMovimentos&&hasPermission('Financeiro','conciliacao','conciliar');
   const podeDesfazerVinculo=podeLerMovimentos&&hasPermission('Financeiro','conciliacao','estornar');
-  const contextKey = buildFinanceiroQueryScopeKey({ groupId, empresaId });
-  const contextoValido = contextKey !== "sem-contexto";
+  const scopeKey = buildFinanceiroQueryScopeKey({ groupId, empresaId });
+  const contextoValido = Boolean(user?.id && contextoConfirmado && !contextoCarregando && scopeKey !== "sem-contexto");
+  const contextKey = contextoValido ? JSON.stringify([user.id, scopeKey]) : "sem-contexto";
   const previousScopeRef = useRef(contextKey);
   useEffect(() => {
     if (previousScopeRef.current === contextKey) return;
@@ -63,17 +64,21 @@ export default function ConciliacaoBancariaTab() {
   const { data: conciliacoes = [], isLoading } = useQuery({
     queryKey: ["conciliacao-bancaria", contextKey],
     queryFn: () => filterInContext('ConciliacaoBancaria', {}, '-data_conciliacao', 100),
-    enabled: contextoValido,
+    enabled: contextoValido && podeLerFonte,
   });
 
   const { data: contas = [] } = useQuery({
     queryKey: ["conta-bancaria-empresa", contextKey],
     queryFn: () => filterInContext('ContaBancariaEmpresa', {}, 'banco', 100),
-    enabled: contextoValido,
+    enabled: contextoValido && podeLerFonte,
   });
 
   const podeAnalisarFonte = podeLerMovimentos && hasPermission('IA','financeiro_conciliacao','visualizar');
   const controlesDesabilitados = controlesBloqueados;
+
+  if (!contextoValido || !podeLerFonte) {
+    return <p role="status">{contextoCarregando ? 'Carregando contexto bancário…' : 'Conciliação bancária indisponível no contexto atual.'}</p>;
+  }
 
   if (isLoading) return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando conciliações...</div>;
 
@@ -144,7 +149,7 @@ export default function ConciliacaoBancariaTab() {
         </CardContent>
       </Card>
 
-      {sourceOpen&&sourceScope&&podeLerFonte&&<ExtratoBancarioImportDialog
+      {previousScopeRef.current === contextKey&&sourceOpen&&sourceScope&&podeLerFonte&&<ExtratoBancarioImportDialog
         key={`${sourceScope.actorId}:${sourceScope.groupId}:${sourceScope.empresaId}`}
         scope={sourceScope} canImport={podeImportarFonte} canReadMovements={podeLerMovimentos}
         canReconcile={podeVincularFonte} canReverseLink={podeDesfazerVinculo} canAnalyze={podeAnalisarFonte} onClose={()=>setSourceOpen(false)}/>}

@@ -364,7 +364,29 @@ const bankScopeBefore = `export default function ConciliacaoBancaria({ windowMod
 
 `;
 
+const bankTabReadScopeHunks = [
+  ['filterInContext, contextoValido: contextoConfirmado, isLoading: contextoCarregando }', 'filterInContext }', 1],
+  [`  const scopeKey = buildFinanceiroQueryScopeKey({ groupId, empresaId });
+  const contextoValido = Boolean(user?.id && contextoConfirmado && !contextoCarregando && scopeKey !== "sem-contexto");
+  const contextKey = contextoValido ? JSON.stringify([user.id, scopeKey]) : "sem-contexto";`, `  const contextKey = buildFinanceiroQueryScopeKey({ groupId, empresaId });
+  const contextoValido = contextKey !== "sem-contexto";`, 1],
+  ['enabled: contextoValido && podeLerFonte,', 'enabled: contextoValido,', 2],
+  [`  if (!contextoValido || !podeLerFonte) {
+    return <p role="status">{contextoCarregando ? 'Carregando contexto bancário…' : 'Conciliação bancária indisponível no contexto atual.'}</p>;
+  }
+
+`, '', 1],
+  ['previousScopeRef.current === contextKey&&sourceOpen&&sourceScope', 'sourceOpen&&sourceScope', 1],
+];
+
 export function consolidation80Remainder(file,text,verify=true){
+  if (file === 'src/components/financeiro/ConciliacaoBancariaTab.jsx') {
+    text = text.replace(/\r\n/g, '\n');
+    for (const [current, previous, count] of bankTabReadScopeHunks) {
+      assert.equal(text.split(current).length - 1, count, 'exact bank tab read scope');
+      text = text.replaceAll(current, () => previous);
+    }
+  }
   if (file === 'src/components/financeiro/ConciliacaoBancaria.jsx') {
     const source = text.replace(/\r\n/g, '\n');
     assert.equal(source.split(bankScopeAfter).length, 2, 'exact scoped bank queries');
