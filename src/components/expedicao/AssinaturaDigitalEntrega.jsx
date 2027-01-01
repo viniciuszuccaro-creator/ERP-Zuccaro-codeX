@@ -17,7 +17,7 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
   const fotoEnviadaRef = useRef(null);
   const [enviando, setEnviando] = useState(false);
   const [erroEnvio, setErroEnvio] = useState("");
-  const [isDrawing, setIsDrawing] = useState(false);
+  const ponteiroAtivo = useRef(null);
   const [assinado, setAssinado] = useState(false);
 
   const [dados, setDados] = useState({
@@ -49,31 +49,39 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
     }
   }, []);
 
-  const iniciarDesenho = (e) => {
-    setIsDrawing(true);
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
+  const coordenadas = (canvas, evento) => {
     const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    return [
+      (evento.clientX - rect.left) * canvas.width / rect.width,
+      (evento.clientY - rect.top) * canvas.height / rect.height,
+    ];
+  };
+
+  const iniciarDesenho = (evento) => {
+    if (evento.button !== 0 || ponteiroAtivo.current !== null) return;
+    const canvas = evento.currentTarget;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    canvas.setPointerCapture(evento.pointerId);
+    ponteiroAtivo.current = evento.pointerId;
+    const [x, y] = coordenadas(canvas, evento);
     ctx.beginPath();
     ctx.moveTo(x, y);
   };
 
-  const desenhar = (e) => {
-    if (!isDrawing) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+  const desenhar = (evento) => {
+    if (ponteiroAtivo.current !== evento.pointerId) return;
+    const canvas = evento.currentTarget;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const [x, y] = coordenadas(canvas, evento);
     ctx.lineTo(x, y);
     ctx.stroke();
     setAssinado(true);
   };
 
-  const pararDesenho = () => {
-    setIsDrawing(false);
+  const pararDesenho = (evento) => {
+    if (ponteiroAtivo.current === evento.pointerId) ponteiroAtivo.current = null;
   };
 
   const limparAssinatura = () => {
@@ -264,14 +272,12 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
               ref={canvasRef}
               width={600}
               height={200}
-              className="border-2 border-slate-300 rounded bg-white cursor-crosshair w-full"
-              onMouseDown={iniciarDesenho}
-              onMouseMove={desenhar}
-              onMouseUp={pararDesenho}
-              onMouseLeave={pararDesenho}
-              onTouchStart={(e) => iniciarDesenho(e.touches[0])}
-              onTouchMove={(e) => desenhar(e.touches[0])}
-              onTouchEnd={pararDesenho}
+              className="ring-2 ring-slate-300 rounded bg-white cursor-crosshair w-full touch-none"
+              onPointerDown={iniciarDesenho}
+              onPointerMove={desenhar}
+              onPointerUp={pararDesenho}
+              onPointerCancel={pararDesenho}
+              onLostPointerCapture={pararDesenho}
             />
             {assinado && (
               <Badge className="absolute top-2 right-2 bg-green-600">
