@@ -17,6 +17,23 @@ function valorVenda(pedido) {
   return Number.isFinite(valor) ? valor : 0;
 }
 
+function agruparVendasPorVendedor(pedidos) {
+  const grupos = new Map();
+  for (const pedido of pedidos) {
+    const vendedorId = pedido.vendedor_id;
+    const vendedor = pedido.vendedor || 'Sem Vendedor';
+    const chave = vendedorId ? `id:${vendedorId}` : `nome:${pedido.vendedor || ''}`;
+    let grupo = grupos.get(chave);
+    if (!grupo) {
+      grupo = { chave, vendedor, vendedor_id: vendedorId, pedidos: [], totalVendas: 0 };
+      grupos.set(chave, grupo);
+    }
+    grupo.pedidos.push(pedido);
+    grupo.totalVendas += valorVenda(pedido);
+  }
+  return [...grupos.values()];
+}
+
 export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = [] }) {
   const [periodo, setPeriodo] = useState('mes');
   const [dataInicio, setDataInicio] = useState('');
@@ -53,26 +70,11 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
         return;
       }
 
-      const comissoesPorVendedor = {};
-      pedidosPeriodo.forEach(pedido => {
-        const vendedor = pedido.vendedor || 'Sem Vendedor';
-        if (!comissoesPorVendedor[vendedor]) {
-          comissoesPorVendedor[vendedor] = {
-            vendedor,
-            vendedor_id: pedido.vendedor_id,
-            pedidos: [],
-            total_vendas: 0
-          };
-        }
-        comissoesPorVendedor[vendedor].pedidos.push(pedido);
-        comissoesPorVendedor[vendedor].total_vendas += valorVenda(pedido);
-      });
-
+      const comissoesPorVendedor = agruparVendasPorVendedor(pedidosPeriodo);
       let contador = 0;
-      for (const vendedor in comissoesPorVendedor) {
-        const dados = comissoesPorVendedor[vendedor];
+      for (const dados of comissoesPorVendedor) {
         const percentual = 5;
-        const valorComissao = dados.total_vendas * (percentual / 100);
+        const valorComissao = dados.totalVendas * (percentual / 100);
 
         await base44.entities.Comissao.create({
           vendedor: dados.vendedor,
@@ -81,7 +83,7 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
           numero_pedido: `Período: ${periodo}`,
           cliente: `${dados.pedidos.length} vendas`,
           data_venda: new Date().toISOString().split('T')[0],
-          valor_venda: dados.total_vendas,
+          valor_venda: dados.totalVendas,
           percentual_comissao: percentual,
           valor_comissao: valorComissao,
           status: 'Pendente',
@@ -102,21 +104,16 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
     p.status === 'Aprovado' || p.status === 'Faturado' || p.status === 'Entregue'
   ) || [];
 
-  const vendedoresUnicos = [...new Set(pedidosDisponiveis.map(p => p.vendedor).filter(Boolean))];
   const totalVendasDisponiveis = pedidosDisponiveis.reduce((sum, p) => sum + valorVenda(p), 0);
 
-  // Breakdown por vendedor
-  const breakdownVendedores = vendedoresUnicos.map(vendedor => {
-    const pedidosVendedor = pedidosDisponiveis.filter(p => p.vendedor === vendedor);
-    const totalVendas = pedidosVendedor.reduce((sum, p) => sum + valorVenda(p), 0);
-    const comissao = totalVendas * 0.05;
-    return {
-      vendedor,
-      qtdPedidos: pedidosVendedor.length,
-      totalVendas,
-      comissao
-    };
-  }).sort((a, b) => b.totalVendas - a.totalVendas);
+  const breakdownVendedores = agruparVendasPorVendedor(pedidosDisponiveis)
+    .filter(grupo => grupo.pedidos.some(pedido => pedido.vendedor))
+    .map(grupo => ({
+      ...grupo,
+      qtdPedidos: grupo.pedidos.length,
+      comissao: grupo.totalVendas * 0.05,
+    }))
+    .sort((a, b) => b.totalVendas - a.totalVendas);
 
   // Status dos pedidos
   const statusCount = pedidosDisponiveis.reduce((acc, p) => {
@@ -150,7 +147,7 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
               </div>
               <div className="bg-white p-3 rounded-lg border border-purple-100">
                 <span className="text-xs text-slate-500 block mb-1">Vendedores Ativos</span>
-                <span className="font-bold text-2xl text-purple-600">{vendedoresUnicos.length}</span>
+                <span className="font-bold text-2xl text-purple-600">{breakdownVendedores.length}</span>
               </div>
               <div className="bg-white p-3 rounded-lg border border-orange-100">
                 <span className="text-xs text-slate-500 block mb-1">Total em Vendas</span>
@@ -209,7 +206,7 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
             </div>
             <div className="flex justify-between items-center">
               <span className="text-sm text-slate-600">Vendedores Únicos:</span>
-              <span className="font-bold text-lg text-purple-600">{vendedoresUnicos.length}</span>
+              <span className="font-bold text-lg text-purple-600">{breakdownVendedores.length}</span>
             </div>
             <div className="flex justify-between items-center pt-2 border-t">
               <span className="text-sm text-slate-600">Total em Vendas:</span>
@@ -246,8 +243,8 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
                 👥 Breakdown por Vendedor
               </h4>
               <div className="space-y-2 max-h-64 overflow-y-auto">
-                {breakdownVendedores.map((v, idx) => (
-                  <div key={idx} className="bg-white p-3 rounded-lg border border-purple-100 hover:shadow-md transition-shadow">
+                {breakdownVendedores.map(v => (
+                  <div key={v.chave} className="bg-white p-3 rounded-lg border border-purple-100 hover:shadow-md transition-shadow">
                     <div className="flex justify-between items-center mb-2">
                       <span className="font-semibold text-slate-900">{v.vendedor}</span>
                       <Badge className="bg-purple-600">{v.qtdPedidos} pedidos</Badge>
