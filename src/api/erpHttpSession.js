@@ -285,6 +285,9 @@ export function switchErpHttpSessionEmpresa(input) {
   if (!empresaId && current.profileEmpresaId) {
     throw new Error('Perfil sem autorização para operar no Grupo');
   }
+  if (empresaId && current.profileEmpresaId && empresaId !== current.profileEmpresaId) {
+    throw new Error('Empresa não autorizada para este perfil. Faça login novamente.');
+  }
   // Só permite empresa listada pelo servidor na sessão (anti-fabricação no browser).
   const authorized = Array.isArray(current.empresas) ? current.empresas : [];
   if (empresaId) {
