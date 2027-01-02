@@ -37,7 +37,13 @@ import {
 } from "../src/components/comercial/centralVendas360Flow.js";
 
 test("computeDashboardDerivedKpis calcula ticketMedio apenas sobre pedidos válidos (exclui cancelados)", () => {
-  const hojeIso = new Date().toISOString();
+  const hoje = new Date();
+  const hojeIso = hoje.toISOString();
+  const vencimento = (dias) => {
+    const data = new Date(hoje);
+    data.setDate(data.getDate() + dias);
+    return data.toISOString().slice(0, 10);
+  };
   const result = computeDashboardDerivedKpis({
     periodo: "mes",
     pedidos: [
@@ -47,8 +53,8 @@ test("computeDashboardDerivedKpis calcula ticketMedio apenas sobre pedidos váli
       { id: "p4", status: "Aguardando Aprovação", valor_total: 3000, data_pedido: hojeIso },
     ],
     contasReceber: [
-      { id: "cr1", status: "Pendente", valor: 500, data_vencimento: "2026-01-01" },
-      { id: "cr2", status: "Pendente", valor: 1500, data_vencimento: "2027-01-01" },
+      { id: "cr1", status: "Pendente", valor: 500, data_vencimento: vencimento(-2) },
+      { id: "cr2", status: "Pendente", valor: 1500, data_vencimento: vencimento(2) },
     ],
     contasPagar: [{ id: "cp1", status: "Pendente", valor: 400 }],
     produtos: [{ id: "pr1", status: "Ativo", estoque_atual: 2, estoque_minimo: 10 }],
