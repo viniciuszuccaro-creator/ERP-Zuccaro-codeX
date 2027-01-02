@@ -102,19 +102,6 @@ async function auditarEnvioWhatsApp(dados, retorno) {
   }
 }
 
-async function enviarMensagemEvolution(numero, mensagem, config) {
-  const { data } = await base44.functions.invoke('whatsappSend', { action: 'sendText', numero, mensagem });
-  return data;
-}
-
-/**
- * Enviar Arquivo via WhatsApp
- */
-async function enviarArquivoEvolution(numero, arquivoUrl, legenda, config) {
-  const { data } = await base44.functions.invoke('whatsappSend', { action: 'sendMedia', numero, arquivoUrl, legenda });
-  return data;
-}
-
 /**
  * Verificar Status da Conexão
  */
