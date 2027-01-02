@@ -178,7 +178,7 @@ const mapTipoItem = (value) => resolveProdutoTipoImportacao(value).value;
       const makeKey = (empresaId, codigo) => `${empresaId || ''}__${String(codigo || '').toUpperCase()}`;
 
 export default function ImportadorProdutosPlanilha({ onConcluido, closeSelf }) {
-  const { empresaAtual, grupoAtual, contexto, filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, empresasDoGrupo, contexto, filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const [arquivo, setArquivo] = useState(null);
   const [processando, setProcessando] = useState(false);
@@ -271,7 +271,7 @@ const [suggesting, setSuggesting] = useState(false);
     queryKey: ['empresas-por-grupo', grupoId],
     queryFn: async () => {
       // Garantir que o grupo selecionado existe e recarregar quando trocar
-      if (!grupoId) return base44.entities.Empresa.list();
+      if (!grupoId) return Array.isArray(empresasDoGrupo) ? empresasDoGrupo : [];
       // Alguns clientes usam campos diferentes (group_id vs grupo_id)
       const [byGroup, byGrupo, byGroupExact] = await Promise.all([
         base44.entities.Empresa.filter({ group_id: grupoId }),

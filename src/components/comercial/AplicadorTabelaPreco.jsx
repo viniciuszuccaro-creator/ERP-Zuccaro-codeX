@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -7,6 +6,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, DollarSign } from "lucide-react";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
 
 /**
  * Componente que gerencia aplicação de tabela de preço
@@ -21,10 +22,14 @@ export default function AplicadorTabelaPreco({
   onHistoricoAdd 
 }) {
   const [tabelaAlteradaManualmente, setTabelaAlteradaManualmente] = useState(false);
+  const { user } = useUser();
+  const { filtrarPorContexto, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
 
   const { data: tabelas = [] } = useQuery({
-    queryKey: ['tabelas-preco'],
-    queryFn: () => base44.entities.TabelaPreco.list(),
+    queryKey: ['tabelas-preco', groupId, empresaId, scopeType, user?.id],
+    queryFn: () => filtrarPorContexto('TabelaPreco', {}, 'nome', 100),
+    enabled: contextoValido && !carregandoContexto,
   });
 
   const tabelasVigentes = tabelas.filter(t => {
