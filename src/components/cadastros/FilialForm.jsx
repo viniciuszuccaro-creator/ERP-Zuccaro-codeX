@@ -4,8 +4,6 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
 import usePermissions from '@/components/lib/usePermissions';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import useCadastroReopenOnIdentity from '@/components/cadastros/useCadastroReopenOnIdentity';
@@ -55,7 +53,7 @@ export default function FilialForm({
 }) {
   const dadosIniciais = item || data || initialData || defaultValues || filial;
   const { canCreate, canEdit } = usePermissions();
-  const { empresaAtual, grupoAtual, contexto } = useContextoVisual();
+  const { empresaAtual, grupoAtual, empresasDoGrupo, contexto } = useContextoVisual();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || dadosIniciais?.group_id || null;
   const contextoValido = Boolean(empresaAtual?.id || groupId || dadosIniciais?.empresa_id || dadosIniciais?.group_id);
   const emptyForm = mapFilialToForm(null, {
@@ -75,10 +73,7 @@ export default function FilialForm({
   const podeEditar = canEdit('Cadastros', 'Filial') || canEdit('Administracao', 'Filial') || canEdit('Cadastros', null);
   const podeSalvar = filialBoundId ? podeEditar : podeCriar;
 
-  const { data: empresas = [] } = useQuery({
-    queryKey: ['empresas', groupId],
-    queryFn: () => base44.entities.Empresa.list(),
-  });
+  const empresas = Array.isArray(empresasDoGrupo) ? empresasDoGrupo : [];
 
   const matrizes = useMemo(() => empresas.filter((empresa) => {
     const mesmoGrupo = !groupId || empresa.group_id === groupId || empresa.grupo_id === groupId || empresa.id === empresaAtual?.id;
