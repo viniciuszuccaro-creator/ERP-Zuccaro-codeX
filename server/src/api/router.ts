@@ -146,6 +146,7 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
         limit: req.query.limit != null ? Number(req.query.limit) : undefined,
         offset: req.query.offset != null ? Number(req.query.offset) : undefined,
       });
+      res.setHeader('Cache-Control', 'no-store');
       res.json({ data });
     } catch (error) { next(error); }
   });
@@ -155,6 +156,7 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
       const data = await service.getOutboxMetrics(ctxFromReq(req), {
         produtoId: req.query.produtoId != null ? String(req.query.produtoId) : undefined,
       });
+      res.setHeader('Cache-Control', 'no-store');
       res.json({ data });
     } catch (error) { next(error); }
   });
@@ -292,6 +294,7 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
 
   router.get('/api/v1/produtos/:id/canais', requireTenantScope, async (req, res, next) => {
     try {
+      res.setHeader('Cache-Control', 'no-store');
       res.json({ data: await service.listCanais(ctxFromReq(req), req.params.id) });
     } catch (error) { next(error); }
   });
@@ -317,6 +320,7 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
         .safeParse({ limit: req.query.limit ?? 50, offset: req.query.offset ?? 0 });
       if (!page.success) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid media pagination');
       const rows = await service.listMidias(ctxFromReq(req), req.params.id, page.data);
+      res.setHeader('Cache-Control', 'no-store');
       res.json({ data: rows.map((row) => ({
         id: row.id,
         categoria: row.categoria,
@@ -334,6 +338,7 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
   router.post('/api/v1/produtos/:id/midias/reservas', requireTenantScope, async (req, res, next) => {
     try {
       const result = await service.reserveMidia(ctxFromReq(req), req.params.id, req.body);
+      res.setHeader('Cache-Control', 'no-store');
       res.status(201).json({ data: result });
     } catch (error) { next(error); }
   });
@@ -345,6 +350,7 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
       const result = await service.confirmMidia(
         ctxFromReq(req), req.params.id, req.params.mediaId, parsed.data.attemptId,
       );
+      res.setHeader('Cache-Control', 'no-store');
       res.json({ data: { id: result.id, status: result.status, categoria: result.categoria, versao: result.versao } });
     } catch (error) { next(error); }
   });
@@ -354,6 +360,7 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
         throw new AppError(400, 'VALIDATION_ERROR', 'Invalid media rejection payload');
       }
       const result = await service.rejectExpiredMidia(ctxFromReq(req), req.params.id, req.params.mediaId);
+      res.setHeader('Cache-Control', 'no-store');
       res.json({ data: { id: result.mediaId, status: result.status } });
     } catch (error) { next(error); }
   });
@@ -365,6 +372,7 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
         throw new AppError(400, 'VALIDATION_ERROR', 'Invalid media scan payload');
       }
       const result = await service.scanMidia(ctxFromReq(req), req.params.id, req.params.mediaId);
+      res.setHeader('Cache-Control', 'no-store');
       res.json({ data: result });
     } catch (error) { next(error); }
   });
@@ -454,6 +462,7 @@ function mountClienteRoutes(
         crmLimit: parsePage(req.query.crm_limit),
         crmOffset: parsePage(req.query.crm_offset),
       });
+      res.setHeader('Cache-Control', 'no-store');
       res.json({ data });
     } catch (error) {
       next(error);
@@ -569,7 +578,8 @@ function mountClienteRoutes(
       const operacao = parseProdutoOperation(req.query.operacao);
       if (operacao) {
         if (!operationalClienteQuery.safeParse(req.query).success) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid operational customer selector');
-        }
+        res.setHeader('Cache-Control', 'no-store');
+      }
       const orderByRaw = req.query.order_by ? String(req.query.order_by) : undefined;
       const orderBy = orderByRaw === 'nome' || orderByRaw === 'codigo' ? orderByRaw : undefined;
       const orderDirRaw = req.query.order_dir ? String(req.query.order_dir).toLowerCase() : undefined;
@@ -1198,7 +1208,8 @@ function mountPedidoRoutes(router: Router, service: PedidoService) {
   router.get(base, requireTenantScope, async (req, res, next) => {
     try {
       if (req.query.incluir_resumo !== undefined) {
-          if (req.authVerified !== true) throw new AppError(401, 'AUTH_REQUIRED', 'Verified session required');
+        res.setHeader('Cache-Control', 'no-store');
+        if (req.authVerified !== true) throw new AppError(401, 'AUTH_REQUIRED', 'Verified session required');
         const allowed = new Set(['limit','offset','search','status','clienteEmpresaId','clienteId','cliente_id','tipoOperacao',
           'group_id','empresa_id','periodo_inicio','periodo_fim','excluir_cancelados','incluir_resumo']);
         if (Object.entries(req.query).some(([key, value]) => !allowed.has(key) || typeof value !== 'string')) {
