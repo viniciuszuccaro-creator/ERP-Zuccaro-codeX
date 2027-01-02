@@ -183,6 +183,9 @@ function withUIAudit(props, pendingClick = { current: false }) {
   if ('__sensitive' in p) delete p.__sensitive;
   if ('__toastSuccess' in p) delete p.__toastSuccess;
   if ('__successMessage' in p) delete p.__successMessage;
+  delete p.__groupId;
+  delete p.__empresaId;
+  delete p.__scopeType;
   return p;
 }
 
