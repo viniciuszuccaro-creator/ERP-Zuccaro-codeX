@@ -12,13 +12,19 @@ const SelectValue = SelectPrimitive.Value
 const NULL_SELECT_VALUE = "__erp_select_null__"
 const EMPTY_SELECT_VALUE = "__erp_select_empty__"
 
+/** @param {string | undefined} permission */
+function useSelectPermission(permission) {
+  const { hasPermissionKey, isLoading } = usePermissions();
+  const permissionPending = Boolean(permission && isLoading);
+  const permissionDenied = Boolean(permission && !permissionPending && !hasPermissionKey(permission));
+  return { permissionPending, permissionDenied };
+}
+
 /** @type {React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & { 'data-permission'?: string } & React.RefAttributes<React.ElementRef<typeof SelectPrimitive.Trigger>>>} */
 const SelectTrigger = React.forwardRef(({
   className, children, disabled, 'data-permission': permission, ...props
 }, ref) => {
-  const { hasPermissionKey, isLoading } = usePermissions();
-  const permissionPending = Boolean(permission && isLoading);
-  const permissionDenied = Boolean(permission && !permissionPending && !hasPermissionKey(permission));
+  const { permissionPending, permissionDenied } = useSelectPermission(permission);
 
   return (
     <SelectPrimitive.Trigger
@@ -196,10 +202,9 @@ function withAuditRoot(props) {
  * }} props
  */
 const AuditedSelect = (props) => {
-  const { hasPermissionKey, isLoading } = usePermissions();
   const { 'data-permission': permission, ...cleanProps } = props;
-  const permissionPending = Boolean(permission && isLoading);
-  if (permission && (permissionPending || !hasPermissionKey(permission))) {
+  const { permissionPending, permissionDenied } = useSelectPermission(permission);
+  if (permissionPending || permissionDenied) {
     return (
       <span
         aria-disabled="true"
