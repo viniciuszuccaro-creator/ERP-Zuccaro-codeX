@@ -40,17 +40,20 @@ export default function DetalhesCliente({ cliente, onClose, windowMode = false }
   const actorEmail = user?.email || null;
   const sessionToken = resolveErpAuthSessionToken({ appToken: appParams?.token });
 
-  const { data: pedidos = [] } = useQuery({
-    queryKey: ["pedidos-cliente-contexto", cliente.id, groupId, empresaId, contexto],
+  const { data: pedidosConsultados = [] } = useQuery({
+    queryKey: ["pedidos-cliente-contexto", cliente.id, groupId, empresaId, contexto, actorId],
     queryFn: () => filterInContext("Pedido", { cliente_id: cliente.id }, "-data_pedido", 50),
     enabled: consultaHabilitada
   });
 
-  const totalCompras = pedidos
-    .filter(p => p.status !== "Cancelado")
-    .reduce((sum, p) => sum + (p.valor_total || 0), 0);
-
-  const ticketMedio = pedidos.length > 0 ? totalCompras / pedidos.length : 0;
+  const pedidos = consultaHabilitada ? pedidosConsultados : [];
+  const pedidosValidos = pedidos.filter(p => p.status !== "Cancelado");
+  const totalCompras = pedidosValidos.reduce((sum, pedido) => {
+    const bruto = pedido.valor_total;
+    const valor = typeof bruto === "number" || typeof bruto === "string" ? Number(bruto) : 0;
+    return sum + (Number.isFinite(valor) ? valor : 0);
+  }, 0);
+  const ticketMedio = pedidosValidos.length > 0 ? totalCompras / pedidosValidos.length : 0;
 
   const statusColors = {
     Ativo: "bg-green-100 text-green-700",
