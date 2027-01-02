@@ -94,6 +94,12 @@ export const AuthProvider = ({ children }) => {
     }
     const sessionUser = buildHttpSessionUser(trusted);
     if (!current()) return false;
+    const active = readErpHttpSession();
+    if (!active || active.token !== trusted.token
+      || active.actorId !== trusted.actorId
+      || active.groupId !== trusted.groupId
+      || (active.empresaId ?? null) !== (trusted.empresaId ?? null)
+      || (trusted.scopeType && active.scopeType !== trusted.scopeType)) return false;
     if (!sessionUser) {
       if (sameToken()) clearErpHttpSession();
       setUser(null);
