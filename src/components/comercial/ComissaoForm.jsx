@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,11 +7,34 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Save, DollarSign, Calculator } from "lucide-react";
+import usePermissions from "@/components/lib/usePermissions";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
+import { toast } from "sonner";
 
 /**
  * V21.1.2: Comissão Form - Adaptado para Window Mode
  */
 export default function ComissaoForm({ comissao, onSubmit, windowMode = false }) {
+  const { user } = useUser();
+  const { hasPermission, canCreate, canEdit, isAdmin, isLoading: loadingPermissions } = usePermissions();
+  const { filtrarPorContexto, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+
+  const canViewPedidos = !loadingPermissions && (
+    isAdmin() ||
+    hasPermission('Comercial', 'pedido', 'visualizar') ||
+    hasPermission('Comercial', 'Pedido', 'visualizar') ||
+    hasPermission('Comercial', null, 'visualizar')
+  );
+  const podeCriar = !loadingPermissions && (
+    isAdmin() || canCreate('Comercial', 'Comissao') || hasPermission('Comercial', null, 'criar')
+  );
+  const podeEditar = !loadingPermissions && (
+    isAdmin() || canEdit('Comercial', 'Comissao') || hasPermission('Comercial', null, 'editar')
+  );
+  const podeSalvar = contextoValido && (comissao?.id ? podeEditar : podeCriar);
+
   const [formData, setFormData] = useState(comissao || {
     vendedor: '',
     vendedor_id: '',
@@ -28,8 +50,9 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
   });
 
   const { data: pedidos = [] } = useQuery({
-    queryKey: ['pedidos'],
-    queryFn: () => base44.entities.Pedido.list(),
+    queryKey: ['pedidos', groupId, empresaId, scopeType, user?.id],
+    queryFn: () => filtrarPorContexto('Pedido', {}, '-created_date', 100),
+    enabled: canViewPedidos && contextoValido && !carregandoContexto,
   });
 
   const handlePedidoChange = (pedidoId) => {
@@ -61,7 +84,15 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    if (!podeSalvar) {
+      toast.error('Sem permissão ou contexto inválido para salvar comissão.');
+      return;
+    }
+    onSubmit({
+      ...formData,
+      group_id: formData.group_id || groupId,
+      empresa_id: formData.empresa_id || empresaId,
+    });
   };
 
   const content = (
@@ -177,7 +208,7 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
       </Card>
 
       <div className="flex justify-end gap-3 pt-4 border-t sticky bottom-0 bg-white">
-        <Button type="submit" className="bg-green-600 hover:bg-green-700">
+        <Button type="submit" disabled={!podeSalvar} data-permission="Comercial.Comissao.criar" className="bg-green-600 hover:bg-green-700">
           <Save className="w-4 h-4 mr-2" />
           {comissao ? 'Atualizar' : 'Registrar'} Comissão
         </Button>
