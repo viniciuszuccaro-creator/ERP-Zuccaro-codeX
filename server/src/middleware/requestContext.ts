@@ -30,6 +30,13 @@ export function requestIdMiddleware(req: Request, res: Response, next: NextFunct
 const PUBLIC_GET_PATHS = new Set(['/health', '/ready', '/api/v1/meta']);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+function readRequestedScope(req: Request) {
+  return {
+    groupId: String(req.header('x-group-id') || req.query.group_id || '').trim(),
+    empresaId: String(req.header('x-empresa-id') || req.query.empresa_id || '').trim(),
+  };
+}
+
 export function createSupabaseAuthMiddleware({
   supabaseUrl, anonKey, db, fetchImpl = fetch, requireAuthContext = false,
 }: { supabaseUrl: string; anonKey: string; db: AuthDbClient; fetchImpl?: typeof fetch; requireAuthContext?: boolean }) {
@@ -75,8 +82,7 @@ export function createSupabaseAuthMiddleware({
       next(new AppError(401, 'AUTH_INVALID', 'Invalid user token'));
       return;
     }
-    const groupId = String(req.header('x-group-id') || req.query.group_id || '').trim();
-    const empresaId = String(req.header('x-empresa-id') || req.query.empresa_id || '').trim();
+    const { groupId, empresaId } = readRequestedScope(req);
     if (!groupId || !UUID_RE.test(groupId) || (empresaId && !UUID_RE.test(empresaId))) {
       next(new AppError(400, 'TENANT_SCOPE_INVALID', 'Valid group and company scope required'));
       return;
@@ -142,8 +148,7 @@ export function createSupabaseAuthMiddleware({
 
 
 export function scopeMiddleware(req: Request, _res: Response, next: NextFunction) {
-  const groupId = String(req.header('x-group-id') || req.query.group_id || '').trim();
-  const empresaId = String(req.header('x-empresa-id') || req.query.empresa_id || '').trim();
+  const { groupId, empresaId } = readRequestedScope(req);
   const actorId = String(req.header('x-actor-id') || '').trim();
   const actorEmail = String(req.header('x-actor-email') || '').trim();
 
@@ -162,13 +167,11 @@ export function requireTenantScope(req: Request, _res: Response, next: NextFunct
     next(new Error('GROUP_ID_REQUIRED'));
     return;
   }
-  // UUID format soft-check
-  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-  if (!uuidRe.test(req.groupId)) {
+  if (!UUID_RE.test(req.groupId)) {
     next(Object.assign(new Error('GROUP_ID_INVALID'), { statusCode: 400, code: 'GROUP_ID_INVALID' }));
     return;
   }
-  if (req.empresaId && !uuidRe.test(req.empresaId)) {
+  if (req.empresaId && !UUID_RE.test(req.empresaId)) {
     next(Object.assign(new Error('EMPRESA_ID_INVALID'), { statusCode: 400, code: 'EMPRESA_ID_INVALID' }));
     return;
   }
