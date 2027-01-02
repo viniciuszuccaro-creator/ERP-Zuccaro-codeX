@@ -195,33 +195,25 @@ Deno.serve(async (req) => {
     const apiUrl = config.api_url || 'https://evolution-api.com';
     const instanceName = config.instance_name;
 
-    if (action === 'sendMedia') {
-      const body = { number: destinatario, mediaUrl: arquivoUrl, caption: legenda || '' };
-      const r = await fetch(`${apiUrl}/message/sendMedia/${instanceName}`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: apiKey }, body: JSON.stringify(body) });
-      if (!r.ok) return Response.json({ error: 'Provedor WhatsApp indisponível' }, { status: 502 });
-      const res = await r.json();
-      const result = { sucesso: true, messageId: res.key?.id, status: 'sent', modo: 'real' };
-      await auditWhatsapp(base44, user, {
-        descricao: 'Midia enviada',
-        empresaId,
-        groupId,
-        auditPayload: buildWhatsappAuditPayload({ action: 'sendMedia', destinatario, mensagem, arquivoUrl, legenda, retorno: result }),
-      });
-      return Response.json(result);
-    }
-
-    // sendText
-    const bodySend = { number: destinatario, text: mensagem };
-    const r = await fetch(`${apiUrl}/message/sendText/${instanceName}`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: apiKey }, body: JSON.stringify(bodySend) });
-    if (!r.ok) return Response.json({ error: 'Provedor WhatsApp indisponível' }, { status: 502 });
-    const res = await r.json();
-
-    const result = { sucesso: true, messageId: res.key?.id, status: 'sent', modo: 'real' };
+    const isMedia = action === 'sendMedia';
+    const operation = isMedia ? 'sendMedia' : 'sendText';
+    const body = isMedia
+      ? { number: destinatario, mediaUrl: arquivoUrl, caption: legenda || '' }
+      : { number: destinatario, text: mensagem };
+    const response = await fetch(`${apiUrl}/message/${operation}/${instanceName}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: apiKey },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) return Response.json({ error: 'Provedor WhatsApp indisponível' }, { status: 502 });
+    const providerResult = await response.json();
+    const result = { sucesso: true, messageId: providerResult.key?.id, status: 'sent', modo: 'real' };
     await auditWhatsapp(base44, user, {
-      descricao: 'Texto enviado',
+      descricao: isMedia ? 'Midia enviada' : 'Texto enviado',
       empresaId,
       groupId,
-      auditPayload: buildWhatsappAuditPayload({ action: 'sendText', destinatario, mensagem, arquivoUrl, legenda, retorno: result }),
+      auditPayload: buildWhatsappAuditPayload({ action: operation, destinatario, mensagem, arquivoUrl, legenda, retorno: result }),
     });
 
     return Response.json(result);
