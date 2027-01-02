@@ -457,6 +457,21 @@ export async function ensureHttpTenantLocalMirror(input) {
   return result;
 }
 
+function normalizeHttpSessionProfile(profile) {
+  const role = String(profile.role || 'user').trim().toLowerCase() === 'admin' ? 'admin' : 'user';
+  const fullName = typeof profile.full_name === 'string' && profile.full_name.trim()
+    ? profile.full_name.trim()
+    : null;
+  const permissoes = profile.permissoes && typeof profile.permissoes === 'object' && !Array.isArray(profile.permissoes)
+    ? profile.permissoes
+    : {};
+  const groupName = typeof profile.group_name === 'string' && profile.group_name.trim()
+    ? profile.group_name.trim()
+    : null;
+  const empresas = Array.isArray(profile.empresas) ? profile.empresas : [];
+  return { role, fullName, permissoes, groupName, empresas };
+}
+
 /**
  * Login password via BFF (same-origin /api).
  * @param {{ email: string, password: string, baseUrl?: string, fetchImpl?: typeof fetch, shouldAccept?: () => boolean }} input
@@ -466,6 +481,7 @@ export async function loginErpHttpSession(input) {
   const fetchImpl = input.fetchImpl ?? fetch;
   const response = await fetchImpl(`${baseUrl}/api/v1/auth/session`, {
     method: 'POST',
+    cache: 'no-store',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ email: input.email, password: input.password }),
   });
@@ -494,17 +510,7 @@ export async function loginErpHttpSession(input) {
   if (expiresIn <= 0) {
     throw new Error('Login sem expires_in válido');
   }
-  const role = String(profile.role || 'user').trim().toLowerCase() === 'admin' ? 'admin' : 'user';
-  const fullName = typeof profile.full_name === 'string' && profile.full_name.trim()
-    ? profile.full_name.trim()
-    : null;
-  const permissoes = profile.permissoes && typeof profile.permissoes === 'object' && !Array.isArray(profile.permissoes)
-    ? profile.permissoes
-    : {};
-  const groupName = typeof profile.group_name === 'string' && profile.group_name.trim()
-    ? profile.group_name.trim()
-    : null;
-  const empresas = Array.isArray(profile.empresas) ? profile.empresas : [];
+  const { role, fullName, permissoes, groupName, empresas } = normalizeHttpSessionProfile(profile);
   const session = {
     accessToken,
     groupId: String(profile.group_id),
@@ -584,6 +590,7 @@ function readServerSession(fetchImpl, baseUrl, local) {
     const read = (async () => {
       const response = await fetchImpl(`${baseUrl}/api/v1/auth/session`, {
         method: 'GET',
+        cache: 'no-store',
         headers: { Accept: 'application/json', Authorization: `Bearer ${local.token}` },
       });
       let body = null;
@@ -665,17 +672,7 @@ export async function refreshErpHttpSessionFromServer(input = {}) {
     if (initialTokenStillCurrent()) clearErpHttpSession(storage);
     return null;
   }
-  const role = String(profile.role || 'user').trim().toLowerCase() === 'admin' ? 'admin' : 'user';
-  const fullName = typeof profile.full_name === 'string' && profile.full_name.trim()
-    ? profile.full_name.trim()
-    : null;
-  const permissoes = profile.permissoes && typeof profile.permissoes === 'object' && !Array.isArray(profile.permissoes)
-    ? profile.permissoes
-    : {};
-  const groupName = typeof profile.group_name === 'string' && profile.group_name.trim()
-    ? profile.group_name.trim()
-    : null;
-  const empresas = Array.isArray(profile.empresas) ? profile.empresas : [];
+  const { role, fullName, permissoes, groupName, empresas } = normalizeHttpSessionProfile(profile);
   // Preferência de empresa só vale no mesmo grupo do perfil escolhido (nunca misturar tenant).
   const sameGroupAsPreference = String(profile.group_id) === preferredGroup;
   const rawPreferred = contextChanged ? active.empresaId : input.preferredEmpresaId !== undefined
