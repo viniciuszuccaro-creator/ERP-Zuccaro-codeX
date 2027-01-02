@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,7 @@ function calcularDescontoSugerido(valorPedido, descontoPercentual) {
 
 export default function PriceBrain({ pedido, onSugestaoAplicada }) {
   const [analisando, setAnalisando] = useState(false);
-  const [sugestao, setSugestao] = useState(null);
+  const [resultado, setResultado] = useState(null);
   const [erro, setErro] = useState('');
   const { filterInContext, createInContext, empresaAtual, grupoAtual, estaNoGrupo } = useContextoVisual();
   const { user } = useUser();
@@ -38,13 +38,24 @@ export default function PriceBrain({ pedido, onSugestaoAplicada }) {
   const empresaId = empresaAtual?.id || pedido?.empresa_id || null;
   const scopeType = estaNoGrupo ? 'grupo' : 'empresa';
 
-  useEffect(() => {
-    if (pedido?.cliente_id && (pedido.itens_revenda?.length > 0 || pedido.itens_producao?.length > 0)) {
-      analisarPrecos();
-    }
-  }, [pedido?.cliente_id, groupId, empresaId]);
+  const analiseVersao = useRef(0);
+  const chaveAnalise = JSON.stringify([groupId, empresaId, scopeType, user?.id, pedido?.id, pedido?.cliente_id]);
+  const sugestao = resultado?.chave === chaveAnalise ? resultado.sugestao : null;
 
-  const analisarPrecos = async () => {
+  useEffect(() => {
+    const versao = ++analiseVersao.current;
+    const vigente = () => analiseVersao.current === versao;
+    setResultado(null);
+    setErro('');
+    if (pedido?.cliente_id && (pedido.itens_revenda?.length > 0 || pedido.itens_producao?.length > 0)) {
+      analisarPrecos(vigente);
+    } else {
+      setAnalisando(false);
+    }
+    return () => { analiseVersao.current++; };
+  }, [chaveAnalise]);
+
+  const analisarPrecos = async (vigente) => {
     setAnalisando(true);
     setErro('');
     try {
@@ -53,6 +64,7 @@ export default function PriceBrain({ pedido, onSugestaoAplicada }) {
       const pedidosCliente = await filterInContext('Pedido', {
         cliente_id: pedido.cliente_id,
       }, '-data_pedido', 10);
+      if (!vigente()) return;
 
       const comprasValidas = pedidosCliente
         .filter(compra => compra.status !== 'Cancelado')
@@ -113,8 +125,9 @@ RETORNE em JSON:
         },
       });
 
+      if (!vigente()) return;
       const stamped = stampIaSuggestion(analise);
-      setSugestao(stamped);
+      setResultado({ chave: chaveAnalise, sugestao: stamped });
 
       await createInContext('AuditoriaIA', {
         group_id: groupId,
@@ -135,11 +148,12 @@ RETORNE em JSON:
         status: 'Sugestao',
       });
     } catch (error) {
+      if (!vigente()) return;
       console.error('Erro ao analisar preços:', error);
       setErro(String(error?.message || 'Falha no PriceBrain.'));
-      setSugestao(null);
+      setResultado(null);
     } finally {
-      setAnalisando(false);
+      if (vigente()) setAnalisando(false);
     }
   };
 
@@ -163,7 +177,7 @@ RETORNE em JSON:
       observacoes_internas: `${pedido.observacoes_internas || ''}\n\nPriceBrain (confirmado): ${sugestao.razao} (${sugestao.condicao_especial})`,
     });
 
-    setSugestao(null);
+    setResultado(null);
   };
 
   if (analisando) {
