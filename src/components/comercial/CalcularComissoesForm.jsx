@@ -47,6 +47,7 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
     if (emCalculoRef.current) return;
     emCalculoRef.current = true;
     setEmCalculo(true);
+    let contador = 0;
     try {
       const hoje = new Date();
       let dataInicioCalculo = new Date();
@@ -84,7 +85,6 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
       }
 
       const comissoesPorVendedor = agruparVendasPorVendedor(pedidosPeriodo);
-      let contador = 0;
       for (const dados of comissoesPorVendedor) {
         const percentual = 5;
         const valorComissao = dados.totalVendas * (percentual / 100);
@@ -109,7 +109,16 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
       queryClient.invalidateQueries({ queryKey: ['comissoes'] });
       onSubmit();
     } catch (error) {
-      toast({ title: '❌ Erro ao calcular comissões', description: error.message, variant: 'destructive' });
+      if (contador > 0) {
+        queryClient.invalidateQueries({ queryKey: ['comissoes'] });
+        toast({
+          title: 'Geração de comissões interrompida',
+          description: `Comissões gravadas antes da falha: ${contador}. Confira a lista antes de tentar novamente.`,
+          variant: 'destructive',
+        });
+      } else {
+        toast({ title: '❌ Erro ao calcular comissões', description: error.message, variant: 'destructive' });
+      }
     } finally {
       emCalculoRef.current = false;
       setEmCalculo(false);
