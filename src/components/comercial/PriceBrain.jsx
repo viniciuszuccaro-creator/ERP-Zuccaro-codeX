@@ -13,6 +13,21 @@ import {
   stampIaSuggestion,
 } from '@/components/lib/iaTransversalPolicy';
 
+function calcularDescontoSugerido(valorPedido, descontoPercentual) {
+  const valorAtual = typeof valorPedido === 'number'
+    || (typeof valorPedido === 'string' && valorPedido.trim())
+    ? Number(valorPedido)
+    : NaN;
+  if (!Number.isFinite(valorAtual) || valorAtual < 0
+    || !Number.isFinite(descontoPercentual) || descontoPercentual <= 0 || descontoPercentual > 15) {
+    return null;
+  }
+
+  const valorDesconto = Math.round(valorAtual * descontoPercentual) / 100;
+  const novoValor = Math.round((valorAtual - valorDesconto) * 100) / 100;
+  return { descontoPercentual, valorDesconto, novoValor };
+}
+
 export default function PriceBrain({ pedido, onSugestaoAplicada }) {
   const [analisando, setAnalisando] = useState(false);
   const [sugestao, setSugestao] = useState(null);
@@ -118,21 +133,12 @@ RETORNE em JSON:
     }
   };
 
+  const descontoCalculado = calcularDescontoSugerido(pedido?.valor_total, sugestao?.desconto_sugerido_percentual);
+
   const aplicarSugestao = () => {
     if (!sugestao || !onSugestaoAplicada) return;
-    const valorAtual = typeof pedido.valor_total === 'number'
-      || (typeof pedido.valor_total === 'string' && pedido.valor_total.trim())
-      ? Number(pedido.valor_total)
-      : NaN;
-    const descontoPercentual = sugestao.desconto_sugerido_percentual;
-    if (!Number.isFinite(valorAtual) || valorAtual < 0
-      || !Number.isFinite(descontoPercentual) || descontoPercentual < 0 || descontoPercentual > 15) {
-      setErro('Sugestão de desconto inválida. Gere uma nova análise.');
-      return;
-    }
-
-    const valorDesconto = Math.round(valorAtual * descontoPercentual) / 100;
-    const novoValor = Math.round((valorAtual - valorDesconto) * 100) / 100;
+    if (!descontoCalculado) return;
+    const { descontoPercentual, valorDesconto, novoValor } = descontoCalculado;
     if (!requireIaHumanConfirm(
       `Aplicar desconto de ${descontoPercentual}% (novo total: R$ ${novoValor.toLocaleString('pt-BR')})?`,
     )) {
@@ -219,10 +225,10 @@ RETORNE em JSON:
           <div className="flex-1">
             <p className="font-semibold text-sm">{cfg.titulo}</p>
             <p className="text-sm text-slate-700 mt-1">{sugestao.razao}</p>
-            {sugestao.desconto_sugerido_percentual > 0 && (
+            {descontoCalculado && (
               <p className="text-sm mt-2 font-medium text-green-700">
-                Desconto sugerido: {sugestao.desconto_sugerido_percentual}% → R${' '}
-                {Number(sugestao.valor_com_desconto || 0).toLocaleString('pt-BR')}
+                Desconto sugerido: {descontoCalculado.descontoPercentual}% → R${' '}
+                {descontoCalculado.novoValor.toLocaleString('pt-BR')}
               </p>
             )}
             {sugestao.condicao_especial && (
@@ -230,7 +236,7 @@ RETORNE em JSON:
             )}
           </div>
         </div>
-        {onSugestaoAplicada && sugestao.desconto_sugerido_percentual > 0 && (
+        {onSugestaoAplicada && descontoCalculado && (
           <Button type="button" className="w-full" onClick={aplicarSugestao}>
             Aplicar sugestão (confirmação)
           </Button>
