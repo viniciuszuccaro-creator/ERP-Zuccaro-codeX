@@ -150,3 +150,17 @@ abertos/orçamentos → verificações → fechados → produção, entrega ou r
 - Rascunho: abrir painéis (histórico/crédito/estoque/entregas) sem perder itens/totais da sessão.
 - Ações de etapa: Incluir item · Salvar · Avançar · Voltar — mesmos rodapés do form existente.
 - Bots/canais: consumidores; exceções → atendimento humano; não marcar integração futura como funcional.
+
+## Ensaio Site CPA e marketplace e primeira consulta MCP
+
+A revisão base `28d276a1` passou no cenário sintético do mesmo SKU do ERP nos dois canais. A rodada de testes passou em 68 casos de canais, pedidos, reenvio e financeiro, 11 de estoque e expedição com PGlite e 10 de faturamento e validações de reserva. O retorno financeiro repetido passou nos testes de liquidação idempotente. As contas externas continuam pendentes de configuração e o ensaio completo no Windows segue a cargo do chat HD Externo.
+
+A reserva simultânea na aprovação segue bloqueada. Um ensaio sintético com dois pedidos do mesmo SKU e uma unidade disponível executou a rotina atual de aprovação com leituras concorrentes. Ambas aceitaram a reserva, geraram dois movimentos e deixaram saldo reservado de uma unidade. A leitura da disponibilidade, a criação do movimento e a gravação do saldo ocorrem separadamente nessa rotina. O aceite exige uma única reserva persistida, recusa explícita da segunda operação e nenhuma movimentação órfã. A aprovação deve usar uma operação transacional do backend antes do aceite conectado.
+
+### Catálogo para integração e MCP
+
+O módulo `scripts/erp-mcp-catalogo.mjs` fornece a leitura reutilizável `createPartnerCatalogReader` e uma ferramenta MCP via stdio. Ambos usam a rota canônica `GET /api/v1/produtos` com catálogo ativo e código SKU exato. A API do ERP autentica a sessão e aplica as permissões de produto e o escopo de empresa. A ferramenta devolve código, descrição e total. A leitura utiliza escopo fixado pelo operador na inicialização.
+
+Para ensaiar o MCP, execute `node scripts/erp-mcp-catalogo.mjs` com as dependências de desenvolvimento instaladas. Provisione `ERP_BASE_URL` com a origem HTTPS autorizada, `ERP_GROUP_ID`, `ERP_EMPRESA_ID` e `ERP_SERVICE_TOKEN` com a sessão restrita da empresa de teste. A ferramenta `consultar_catalogo_por_sku` aceita somente o campo `sku`. Use `node --test tests/erp-mcp-catalogo.test.js` para repetir os testes de protocolo sem credenciais reais.
+
+A consulta é o primeiro recorte da API de parceiros. A emissão de credenciais próprias por parceiro, a autorização por operação, preço, disponibilidade, pedidos e documentos permanecem pendentes de implementação ou homologação. O MCP de escrita e a publicação na VPS permanecem pendentes.
