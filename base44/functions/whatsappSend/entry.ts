@@ -200,14 +200,26 @@ Deno.serve(async (req) => {
     const body = isMedia
       ? { number: destinatario, mediaUrl: arquivoUrl, caption: legenda || '' }
       : { number: destinatario, text: mensagem };
-    const response = await fetch(`${apiUrl}/message/${operation}/${instanceName}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: apiKey },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!response.ok) return Response.json({ error: 'Provedor WhatsApp indisponível' }, { status: 502 });
-    const providerResult = await response.json();
+    const deadline = AbortSignal.timeout(15_000);
+    let providerResult;
+    try {
+      const response = await fetch(`${apiUrl}/message/${operation}/${instanceName}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: apiKey },
+        body: JSON.stringify(body),
+        signal: deadline,
+      });
+      if (!response.ok) return Response.json({ error: 'Provedor WhatsApp indisponível' }, { status: 502 });
+      providerResult = await response.json();
+    } catch (error) {
+      if (deadline.aborted) {
+        return Response.json({
+          code: 'WHATSAPP_DELIVERY_UNCONFIRMED',
+          error: 'O provedor não respondeu a tempo. Confira o envio antes de tentar novamente.',
+        }, { status: 504 });
+      }
+      throw error;
+    }
     const result = { sucesso: true, messageId: providerResult.key?.id, status: 'sent', modo: 'real' };
     await auditWhatsapp(base44, user, {
       descricao: isMedia ? 'Midia enviada' : 'Texto enviado',
