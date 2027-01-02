@@ -3,13 +3,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 
-function carregarControle(file, name, defaults) {
+function carregarControle(file, name, defaults, helperName) {
   const tree = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
   const declaration = tree.statements.flatMap(node => ts.isVariableStatement(node) ? [...node.declarationList.declarations] : [])
     .find(node => node.name.getText(tree) === name);
   assert.ok(declaration?.initializer, name);
 
-  const source = ts.transpileModule(`const Control = ${declaration.initializer.getText(tree)};`, {
+  const helper = helperName && tree.statements.find(node =>
+    ts.isFunctionDeclaration(node) && node.name?.text === helperName);
+  if (helperName) assert.ok(helper, helperName);
+  const source = ts.transpileModule(`${helper ? helper.getText(tree) : ''}\nconst Control = ${declaration.initializer.getText(tree)};`, {
     compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   const React = {
@@ -21,12 +24,12 @@ function carregarControle(file, name, defaults) {
   return permissions => factory(React, () => permissions, ...Object.values(defaults));
 }
 
-for (const [name, module, control, props, callback] of [
+for (const [name, module, control, props, callback, helperName] of [
   ['Checkbox', 'checkbox', 'WrappedCheckbox', { _orig: 'checkbox', uiAuditWrap: (_action, handler) => handler }, 'onCheckedChange'],
-  ['Select', 'select', 'AuditedSelect', { _Root: 'select', withAuditRoot: value => value }, 'onValueChange'],
+  ['Select', 'select', 'AuditedSelect', { _Root: 'select', withAuditRoot: value => value }, 'onValueChange', 'useSelectPermission'],
 ]) {
   test(`${name} protegido distingue checagem, negativa e acesso permitido`, () => {
-    const load = carregarControle(`src/components/ui/${module}.jsx`, control, props);
+    const load = carregarControle(`src/components/ui/${module}.jsx`, control, props, helperName);
     const handler = () => {};
     const input = { 'data-permission': 'Sistema.Configuracoes.editar', [callback]: handler };
 
