@@ -14,7 +14,11 @@ export function useVendasPorRegiao(regioes, pedidos, clientes, periodoSelecionad
     const dados = regioes.map(regiao => {
       const clientesDaRegiao = clientes.filter(c => c.regiao_atendimento_id === regiao.id);
       const pedidosDaRegiao = pedidosFiltrados.filter(p => clientesDaRegiao.some(c => c.id === p.cliente_id));
-      const valorTotal = pedidosDaRegiao.reduce((sum, p) => sum + (p.valor_total || 0), 0);
+      const valorTotal = pedidosDaRegiao.reduce((sum, pedido) => {
+        const bruto = pedido.valor_total;
+        const valor = typeof bruto === 'number' || typeof bruto === 'string' ? Number(bruto) : 0;
+        return sum + (Number.isFinite(valor) ? valor : 0);
+      }, 0);
       const quantidadePedidos = pedidosDaRegiao.length;
 
       return {

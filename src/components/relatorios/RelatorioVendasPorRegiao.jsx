@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import { useVendasPorRegiao } from './vendas-por-regiao/useVendasPorRegiao';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -57,59 +58,7 @@ export default function RelatorioVendasPorRegiao() {
     enabled: contextoValido && canViewRelatorio
   });
 
-  const calcularDataLimite = () => {
-    const hoje = new Date();
-    const diasAtras = parseInt(periodoSelecionado);
-    const dataLimite = new Date(hoje);
-    dataLimite.setDate(dataLimite.getDate() - diasAtras);
-    return dataLimite;
-  };
-
-  const dadosPorRegiao = useMemo(() => {
-    const dataLimite = calcularDataLimite();
-    const pedidosFiltrados = pedidos.filter(p => {
-      const dataPedido = new Date(p.data_pedido);
-      const dentroDataLimite = dataPedido >= dataLimite;
-      const vendedorMatch = vendedorSelecionado === 'todos' || p.vendedor_id === vendedorSelecionado;
-      return dentroDataLimite && vendedorMatch && p.status !== 'Cancelado';
-    });
-
-    const dados = regioes.map(regiao => {
-      const clientesDaRegiao = clientes.filter(c => c.regiao_atendimento_id === regiao.id);
-      const pedidosDaRegiao = pedidosFiltrados.filter(p => 
-        clientesDaRegiao.some(c => c.id === p.cliente_id)
-      );
-
-      const valorTotal = pedidosDaRegiao.reduce((sum, p) => sum + (p.valor_total || 0), 0);
-      const quantidadePedidos = pedidosDaRegiao.length;
-      const ticketMedio = quantidadePedidos > 0 ? valorTotal / quantidadePedidos : 0;
-
-      return {
-        id: regiao.id,
-        nome: regiao.nome_regiao,
-        tipo: regiao.tipo_regiao,
-        cor: regiao.cor_identificacao,
-        totalClientes: clientesDaRegiao.length,
-        quantidadePedidos,
-        valorTotal,
-        ticketMedio,
-        metaMensal: regiao.comercial?.meta_vendas_mensal || 0,
-        percentualMeta: regiao.comercial?.meta_vendas_mensal > 0 
-          ? (valorTotal / regiao.comercial.meta_vendas_mensal) * 100 
-          : 0
-      };
-    });
-
-    return dados.sort((a, b) => b.valorTotal - a.valorTotal);
-  }, [regioes, pedidos, clientes, periodoSelecionado, vendedorSelecionado]);
-
-  const totaisGerais = useMemo(() => {
-    return dadosPorRegiao.reduce((acc, regiao) => ({
-      totalClientes: acc.totalClientes + regiao.totalClientes,
-      totalPedidos: acc.totalPedidos + regiao.quantidadePedidos,
-      totalVendas: acc.totalVendas + regiao.valorTotal
-    }), { totalClientes: 0, totalPedidos: 0, totalVendas: 0 });
-  }, [dadosPorRegiao]);
+  const { dadosPorRegiao, totaisGerais } = useVendasPorRegiao(regioes, pedidos, clientes, periodoSelecionado, vendedorSelecionado);
 
   const dadosGraficoBarras = dadosPorRegiao.map(r => ({
     nome: r.nome,
