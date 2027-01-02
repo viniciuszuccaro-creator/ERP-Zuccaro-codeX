@@ -68,11 +68,13 @@ export function createErrorHandler(config: AppConfig) {
 
     if (statusFromAssign !== undefined && Number.isInteger(statusFromAssign)
       && statusFromAssign >= 400 && statusFromAssign <= 599 && error instanceof Error) {
-      const code = 'code' in error ? String((error as { code?: string }).code || 'BAD_REQUEST') : 'BAD_REQUEST';
+      const hideInternalError = config.isProduction && statusFromAssign >= 500;
+      const code = hideInternalError ? 'INTERNAL_ERROR'
+        : 'code' in error ? String((error as { code?: string }).code || 'BAD_REQUEST') : 'BAD_REQUEST';
       res.status(statusFromAssign).json({
         error: {
           code,
-          message: error.message,
+          message: hideInternalError ? 'Internal server error' : error.message,
           requestId: req.requestId,
         },
       });
