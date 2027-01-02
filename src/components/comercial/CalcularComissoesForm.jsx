@@ -10,6 +10,13 @@ import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 
+function valorVenda(pedido) {
+  const bruto = pedido.valor_total;
+  if (typeof bruto !== 'number' && typeof bruto !== 'string') return 0;
+  const valor = Number(bruto);
+  return Number.isFinite(valor) ? valor : 0;
+}
+
 export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = [] }) {
   const [periodo, setPeriodo] = useState('mes');
   const [dataInicio, setDataInicio] = useState('');
@@ -58,7 +65,7 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
           };
         }
         comissoesPorVendedor[vendedor].pedidos.push(pedido);
-        comissoesPorVendedor[vendedor].total_vendas += pedido.valor_total || 0;
+        comissoesPorVendedor[vendedor].total_vendas += valorVenda(pedido);
       });
 
       let contador = 0;
@@ -96,12 +103,12 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
   ) || [];
 
   const vendedoresUnicos = [...new Set(pedidosDisponiveis.map(p => p.vendedor).filter(Boolean))];
-  const totalVendasDisponiveis = pedidosDisponiveis.reduce((sum, p) => sum + (p.valor_total || 0), 0);
+  const totalVendasDisponiveis = pedidosDisponiveis.reduce((sum, p) => sum + valorVenda(p), 0);
 
   // Breakdown por vendedor
   const breakdownVendedores = vendedoresUnicos.map(vendedor => {
     const pedidosVendedor = pedidosDisponiveis.filter(p => p.vendedor === vendedor);
-    const totalVendas = pedidosVendedor.reduce((sum, p) => sum + (p.valor_total || 0), 0);
+    const totalVendas = pedidosVendedor.reduce((sum, p) => sum + valorVenda(p), 0);
     const comissao = totalVendas * 0.05;
     return {
       vendedor,
