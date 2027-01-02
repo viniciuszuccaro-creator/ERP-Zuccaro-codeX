@@ -26,7 +26,7 @@ import type { ExpedicaoService } from '../services/expedicaoService.js';
 import type { MarcaService } from '../services/marcaService.js';
 import type { ProdutoService } from '../services/produtoService.js';
 import type { TenantCrudService } from '../services/tenantCrudService.js';
-import { createPasswordAuthSession, resolveBearerAuthSession, resolveSessionEntityGuard } from '../services/authSessionService.js';
+import { createPasswordAuthSession, resolveBearerAuthSession, resolveSessionEntityGuard, type AuthSessionProfile } from '../services/authSessionService.js';
 
 type CrudLike = {
   list: (ctx: ReturnType<typeof ctxFromReq>, options?: { ativo?: boolean; search?: string; limit?: number }) => Promise<unknown>;
@@ -146,7 +146,6 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
         limit: req.query.limit != null ? Number(req.query.limit) : undefined,
         offset: req.query.offset != null ? Number(req.query.offset) : undefined,
       });
-      res.setHeader('Cache-Control', 'no-store');
       res.json({ data });
     } catch (error) { next(error); }
   });
@@ -156,7 +155,6 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
       const data = await service.getOutboxMetrics(ctxFromReq(req), {
         produtoId: req.query.produtoId != null ? String(req.query.produtoId) : undefined,
       });
-      res.setHeader('Cache-Control', 'no-store');
       res.json({ data });
     } catch (error) { next(error); }
   });
@@ -294,7 +292,6 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
 
   router.get('/api/v1/produtos/:id/canais', requireTenantScope, async (req, res, next) => {
     try {
-      res.setHeader('Cache-Control', 'no-store');
       res.json({ data: await service.listCanais(ctxFromReq(req), req.params.id) });
     } catch (error) { next(error); }
   });
@@ -320,7 +317,6 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
         .safeParse({ limit: req.query.limit ?? 50, offset: req.query.offset ?? 0 });
       if (!page.success) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid media pagination');
       const rows = await service.listMidias(ctxFromReq(req), req.params.id, page.data);
-      res.setHeader('Cache-Control', 'no-store');
       res.json({ data: rows.map((row) => ({
         id: row.id,
         categoria: row.categoria,
@@ -338,7 +334,6 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
   router.post('/api/v1/produtos/:id/midias/reservas', requireTenantScope, async (req, res, next) => {
     try {
       const result = await service.reserveMidia(ctxFromReq(req), req.params.id, req.body);
-      res.setHeader('Cache-Control', 'no-store');
       res.status(201).json({ data: result });
     } catch (error) { next(error); }
   });
@@ -350,7 +345,6 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
       const result = await service.confirmMidia(
         ctxFromReq(req), req.params.id, req.params.mediaId, parsed.data.attemptId,
       );
-      res.setHeader('Cache-Control', 'no-store');
       res.json({ data: { id: result.id, status: result.status, categoria: result.categoria, versao: result.versao } });
     } catch (error) { next(error); }
   });
@@ -360,7 +354,6 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
         throw new AppError(400, 'VALIDATION_ERROR', 'Invalid media rejection payload');
       }
       const result = await service.rejectExpiredMidia(ctxFromReq(req), req.params.id, req.params.mediaId);
-      res.setHeader('Cache-Control', 'no-store');
       res.json({ data: { id: result.mediaId, status: result.status } });
     } catch (error) { next(error); }
   });
@@ -372,7 +365,6 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
         throw new AppError(400, 'VALIDATION_ERROR', 'Invalid media scan payload');
       }
       const result = await service.scanMidia(ctxFromReq(req), req.params.id, req.params.mediaId);
-      res.setHeader('Cache-Control', 'no-store');
       res.json({ data: result });
     } catch (error) { next(error); }
   });
@@ -462,7 +454,6 @@ function mountClienteRoutes(
         crmLimit: parsePage(req.query.crm_limit),
         crmOffset: parsePage(req.query.crm_offset),
       });
-      res.setHeader('Cache-Control', 'no-store');
       res.json({ data });
     } catch (error) {
       next(error);
@@ -578,8 +569,7 @@ function mountClienteRoutes(
       const operacao = parseProdutoOperation(req.query.operacao);
       if (operacao) {
         if (!operationalClienteQuery.safeParse(req.query).success) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid operational customer selector');
-        res.setHeader('Cache-Control', 'no-store');
-      }
+        }
       const orderByRaw = req.query.order_by ? String(req.query.order_by) : undefined;
       const orderBy = orderByRaw === 'nome' || orderByRaw === 'codigo' ? orderByRaw : undefined;
       const orderDirRaw = req.query.order_dir ? String(req.query.order_dir).toLowerCase() : undefined;
@@ -1208,8 +1198,7 @@ function mountPedidoRoutes(router: Router, service: PedidoService) {
   router.get(base, requireTenantScope, async (req, res, next) => {
     try {
       if (req.query.incluir_resumo !== undefined) {
-        res.setHeader('Cache-Control', 'no-store');
-        if (req.authVerified !== true) throw new AppError(401, 'AUTH_REQUIRED', 'Verified session required');
+          if (req.authVerified !== true) throw new AppError(401, 'AUTH_REQUIRED', 'Verified session required');
         const allowed = new Set(['limit','offset','search','status','clienteEmpresaId','clienteId','cliente_id','tipoOperacao',
           'group_id','empresa_id','periodo_inicio','periodo_fim','excluir_cancelados','incluir_resumo']);
         if (Object.entries(req.query).some(([key, value]) => !allowed.has(key) || typeof value !== 'string')) {
@@ -1271,6 +1260,19 @@ function mountPedidoRoutes(router: Router, service: PedidoService) {
     catch (error) { next(error); }
   });
 }
+function toAuthSessionProfileResponse(p: AuthSessionProfile) {
+  return {
+    id: p.id,
+    group_id: p.groupId,
+    empresa_id: p.empresaId,
+    role: p.role,
+    full_name: p.fullName,
+    permissoes: p.permissoes,
+    group_name: p.groupName,
+    empresas: p.empresas,
+  };
+}
+
 export function createApiRouter(deps: ApiDeps) {
   const router = Router();
   mountA1VaultRoutes(router, deps.a1VaultService, ctxFromReq);
@@ -1306,29 +1308,20 @@ export function createApiRouter(deps: ApiDeps) {
   });
 
   router.post('/api/v1/auth/session', async (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
     try {
       const session = await createPasswordAuthSession({
         config: deps.config,
         db: deps.authDb ?? deps.db,
         body: req.body,
       });
-      res.setHeader('Cache-Control', 'no-store');
       res.status(200).json({
         data: {
           access_token: session.accessToken,
           token_type: session.tokenType,
           expires_in: session.expiresIn,
           user: session.user,
-          profiles: session.profiles.map((p) => ({
-            id: p.id,
-            group_id: p.groupId,
-            empresa_id: p.empresaId,
-            role: p.role,
-            full_name: p.fullName,
-            permissoes: p.permissoes,
-            group_name: p.groupName,
-            empresas: p.empresas,
-          })),
+          profiles: session.profiles.map(toAuthSessionProfileResponse),
         },
       });
     } catch (error) {
@@ -1338,13 +1331,13 @@ export function createApiRouter(deps: ApiDeps) {
 
   /** Revalida Bearer + devolve perfil/permissões server-side (restore SPA fail-closed). */
   router.get('/api/v1/auth/session', async (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
     try {
       const session = await resolveBearerAuthSession({
         config: deps.config,
         db: deps.authDb ?? deps.db,
         authorizationHeader: req.header('authorization') || undefined,
       });
-      res.setHeader('Cache-Control', 'no-store');
       if (req.query.guard !== undefined) {
         if (typeof req.query.guard !== 'string' || req.query.guard.length > 4096) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid guard request');
         let guard: unknown;
@@ -1357,16 +1350,7 @@ export function createApiRouter(deps: ApiDeps) {
           access_token: session.accessToken,
           token_type: session.tokenType,
           user: session.user,
-          profiles: session.profiles.map((p) => ({
-            id: p.id,
-            group_id: p.groupId,
-            empresa_id: p.empresaId,
-            role: p.role,
-            full_name: p.fullName,
-            permissoes: p.permissoes,
-            group_name: p.groupName,
-            empresas: p.empresas,
-          })),
+          profiles: session.profiles.map(toAuthSessionProfileResponse),
         },
       });
     } catch (error) {
