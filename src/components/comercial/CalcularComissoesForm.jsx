@@ -54,14 +54,22 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
         dataInicioCalculo = new Date(hoje.getFullYear(), trimestre * 3, 1);
       } else if (periodo === 'ano') {
         dataInicioCalculo = new Date(hoje.getFullYear(), 0, 1);
-      } else if (periodo === 'personalizado' && dataInicio && dataFim) {
-        dataInicioCalculo = new Date(dataInicio);
-        dataFimCalculo = new Date(dataFim);
+      } else if (periodo === 'personalizado') {
+        dataInicioCalculo = new Date(`${dataInicio}T00:00:00`);
+        dataFimCalculo = new Date(`${dataFim}T23:59:59.999`);
+        if (!Number.isFinite(dataInicioCalculo.getTime()) || !Number.isFinite(dataFimCalculo.getTime())
+          || dataInicioCalculo > dataFimCalculo) {
+          toast({ title: 'Informe um período válido para calcular comissões', variant: 'destructive' });
+          return;
+        }
       }
 
       const pedidosPeriodo = pedidos.filter(p => {
         if (p.status !== 'Aprovado' && p.status !== 'Faturado' && p.status !== 'Entregue') return false;
-        const dataPedido = new Date(p.data_pedido);
+        const data = p.data_pedido;
+        const dataPedido = new Date(typeof data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data)
+          ? `${data}T00:00:00`
+          : data);
         return dataPedido >= dataInicioCalculo && dataPedido <= dataFimCalculo;
       });
 
