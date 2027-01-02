@@ -2,7 +2,11 @@ export default function useComercialDerivedData({ pedidos = [], clientes = [], p
   const pedidosExternosPendentes = pedidosExternos.filter(p => p.status_importacao === 'A Validar').length;
   const pedidosFiltrados = pedidos;
   const pedidosValidos = pedidosFiltrados.filter(p => p.status !== 'Cancelado');
-  const totalVendas = pedidosValidos.reduce((sum, p) => sum + (p.valor_total || 0), 0);
+  const totalVendas = pedidosValidos.reduce((sum, pedido) => {
+    const rawValue = pedido.valor_total;
+    const value = typeof rawValue === 'number' || typeof rawValue === 'string' ? Number(rawValue) : 0;
+    return sum + (Number.isFinite(value) ? value : 0);
+  }, 0);
   const ticketMedio = pedidosValidos.length > 0 ? totalVendas / pedidosValidos.length : 0;
   const clientesAtivos = clientes.filter(c => c.status === 'Ativo').length;
   const pedidosPendentesAprovacao = pedidosFiltrados.filter(p => p.status_aprovacao === 'pendente').length;
