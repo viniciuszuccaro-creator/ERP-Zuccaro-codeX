@@ -237,6 +237,9 @@ export function browserFormBoundaryRemainder(file,source){
   }
   if(file==='src/components/sistema/ConfigGlobal.jsx')source=replace(source,'const [savingField, setSavingField] = useState(/** @returns {Record<string, boolean>} */ () => ({}));','const [savingField, setSavingField] = useState({});');
   if(file==='src/components/lib/WindowManager.jsx')source=replace(source,'const WindowContext = createContext(undefined);','const WindowContext = createContext();');
-  if(file==='src/lib/AuthContext.jsx')source=replace(source,'const AuthContext = createContext(undefined);','const AuthContext = createContext();');
+  if(file==='src/lib/AuthContext.jsx') {
+    source=replace(source,"    const sessionUser = buildHttpSessionUser(trusted);\n    if (!current()) return false;\n    const active = readErpHttpSession();\n    if (!active || active.token !== trusted.token\n      || active.actorId !== trusted.actorId\n      || active.groupId !== trusted.groupId\n      || (active.empresaId ?? null) !== (trusted.empresaId ?? null)\n      || (trusted.scopeType && active.scopeType !== trusted.scopeType)) return false;\n    if (!sessionUser) {","    const sessionUser = buildHttpSessionUser(trusted);\n    if (!current()) return false;\n    if (!sessionUser) {");
+    source=replace(source,'const AuthContext = createContext(undefined);','const AuthContext = createContext();');
+  }
   return source;
 }
