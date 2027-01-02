@@ -1,21 +1,38 @@
 
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Sparkles, AlertTriangle, TrendingUp, User, Package } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import usePermissions from '@/components/lib/usePermissions';
+import { useContextoVisual } from '@/components/lib/useContextoVisual';
+import { useUser } from '@/components/lib/UserContext';
+import ProtectedSection from '@/components/security/ProtectedSection';
 
 /**
  * Dashboard de Refugo com Análise IA
  * Analisa padrões de refugo e sugere melhorias
  */
 export default function DashboardRefugoIA({ empresaId }) {
+  const { user } = useUser();
+  const { hasPermission, isAdmin, isLoading: loadingPermissions } = usePermissions();
+  const { filtrarPorContexto, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { groupId, empresaId: empresaContextoId, scopeType } = contextoCanonico;
+  const canViewProducao = !loadingPermissions && (
+    isAdmin() ||
+    hasPermission('Produção', null, 'visualizar') ||
+    hasPermission('Produção', null, 'ver') ||
+    hasPermission('Producao', null, 'visualizar') ||
+    hasPermission('Producao', null, 'ver')
+  );
+  const effectiveEmpresaId = empresaId || empresaContextoId;
+
   const { data: ops = [] } = useQuery({
-    queryKey: ['ordens-producao'],
-    queryFn: () => base44.entities.OrdemProducao.list('-created_date', 200),
+    queryKey: ['ordens-producao', groupId, effectiveEmpresaId, scopeType, user?.id],
+    queryFn: () => filtrarPorContexto('OrdemProducao', empresaId ? { empresa_id: empresaId } : {}, '-created_date', 200),
+    enabled: canViewProducao && contextoValido && !carregandoContexto,
   });
 
   // Análise de Refugo por Operador
@@ -99,6 +116,7 @@ export default function DashboardRefugoIA({ empresaId }) {
   }
 
   return (
+    <ProtectedSection module="Produção" action="visualizar">
     <div className="space-y-6">
       {/* Alertas IA */}
       {alertasIA.length > 0 && (
@@ -195,5 +213,6 @@ export default function DashboardRefugoIA({ empresaId }) {
         </Card>
       </div>
     </div>
+    </ProtectedSection>
   );
 }

@@ -23,12 +23,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
+import usePermissions from "@/components/lib/usePermissions";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
+import ProtectedSection from "@/components/security/ProtectedSection";
+
 /**
  * 📦 PEDIDOS PARA RETIRADA V21.5
- * Gestão de pedidos que o cliente irá retirar
- * - Notificação quando pronto
- * - Confirmação de retirada com assinatura
- * - Baixa automática de estoque na retirada
  */
 export default function PedidosRetiradaTab({ windowMode = false }) {
   const [busca, setBusca] = useState("");
@@ -40,15 +41,31 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
   const [observacoes, setObservacoes] = useState("");
 
   const queryClient = useQueryClient();
+  const { user } = useUser();
+  const { hasPermission, isAdmin, isLoading: loadingPermissions } = usePermissions();
+  const { filtrarPorContexto, createInContext, updateInContext, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+
+  const canViewRetirada = !loadingPermissions && (
+    isAdmin() ||
+    hasPermission('Comercial', 'pedido', 'visualizar') ||
+    hasPermission('Comercial', 'Pedido', 'visualizar') ||
+    hasPermission('Comercial', null, 'visualizar') ||
+    hasPermission('Expedição', null, 'visualizar')
+  );
+  const canConfirmRetirada = !loadingPermissions && contextoValido && (
+    isAdmin() ||
+    hasPermission('Comercial', 'pedido', 'editar') ||
+    hasPermission('Comercial', 'Pedido', 'editar') ||
+    hasPermission('Expedição', 'Entrega', 'entregar') ||
+    hasPermission('Expedição', 'Entrega', 'editar') ||
+    hasPermission('Expedicao', 'Entrega', 'editar')
+  );
 
   const { data: pedidos = [] } = useQuery({
-    queryKey: ['pedidos'],
-    queryFn: () => base44.entities.Pedido.list('-created_date'),
-  });
-
-  const { data: user } = useQuery({
-    queryKey: ['currentUser'],
-    queryFn: () => base44.auth.me(),
+    queryKey: ['pedidos', groupId, empresaId, scopeType, user?.id],
+    queryFn: () => filtrarPorContexto('Pedido', {}, '-created_date', 200),
+    enabled: canViewRetirada && contextoValido && !carregandoContexto,
   });
 
   // Filtrar pedidos para retirada (tipo_frete = Retirada, status = Aprovado ou posterior)
@@ -81,16 +98,27 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
   const retirados = pedidos.filter(p => p.status === 'Entregue' && p.tipo_frete === 'Retirada').length;
 
   const atualizarStatusMutation = useMutation({
-    mutationFn: (/** @type {{pedidoId: string, novoStatus: string}} */ { pedidoId, novoStatus }) =>
-      base44.entities.Pedido.update(pedidoId, { status: novoStatus }),
+    mutationFn: (/** @type {{pedidoId: string, novoStatus: string}} */ { pedidoId, novoStatus }) => {
+      if (!canConfirmRetirada) {
+        throw new Error('Sem permissão ou contexto inválido para atualizar status de retirada.');
+      }
+      return updateInContext('Pedido', pedidoId, { status: novoStatus });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pedidos'] });
       toast.success("✅ Status atualizado!");
-    }
+    },
+    onError: (err) => {
+      toast.error(err?.message || "Erro ao atualizar status do pedido.");
+    },
   });
 
   const confirmarRetiradaMutation = useMutation({
-    mutationFn: async (/** @type {{pedido: Record<string, unknown> & {id: string, empresa_id?: string, numero_pedido?: string, cliente_id?: string, cliente_nome?: string, itens_revenda?: {produto_id?: string, descricao?: string, produto_descricao?: string, quantidade?: number, unidade?: string}[]}}} */ { pedido }) => {
+    mutationFn: async (/** @type {{pedido: Record<string, unknown> & {id: string, group_id?: string, empresa_id?: string, numero_pedido?: string, cliente_id?: string, cliente_nome?: string, itens_revenda?: {produto_id?: string, descricao?: string, produto_descricao?: string, quantidade?: number, unidade?: string}[]}}} */ { pedido }) => {
+      if (!canConfirmRetirada) {
+        throw new Error('Sem permissão ou contexto inválido para confirmar retirada.');
+      }
+      const targetGroupId = pedido.group_id || groupId;
       // Baixar estoque automaticamente
       if (pedido.itens_revenda?.length > 0) {
         for (const item of pedido.itens_revenda) {
@@ -104,7 +132,8 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
             if (produto && (produto.estoque_atual || 0) >= (item.quantidade || 0)) {
               const novoEstoque = (produto.estoque_atual || 0) - (item.quantidade || 0);
               
-              await base44.entities.MovimentacaoEstoque.create({
+              await createInContext('MovimentacaoEstoque', {
+                group_id: targetGroupId,
                 empresa_id: pedido.empresa_id,
                 tipo_movimento: "saida",
                 origem_movimento: "pedido",
@@ -131,13 +160,14 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
       }
 
       // Atualizar pedido
-      await base44.entities.Pedido.update(pedido.id, {
+      await updateInContext('Pedido', pedido.id, {
         status: 'Entregue',
         data_entrega_real: new Date().toISOString()
       });
 
       // Criar registro de entrega
-      await base44.entities.Entrega.create({
+      await createInContext('Entrega', {
+        group_id: targetGroupId,
         pedido_id: pedido.id,
         numero_pedido: pedido.numero_pedido,
         cliente_id: pedido.cliente_id,
@@ -165,10 +195,17 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
       setNomeRecebedor("");
       setDocRecebedor("");
       setObservacoes("");
-    }
+    },
+    onError: (err) => {
+      toast.error(err?.message || "Erro ao confirmar retirada.");
+    },
   });
 
   const handleConfirmarRetirada = () => {
+    if (!canConfirmRetirada) {
+      toast.error("Sem permissão ou contexto inválido para confirmar retirada.");
+      return;
+    }
     if (!nomeRecebedor.trim()) {
       toast.error("⚠️ Informe quem retirou o pedido");
       return;
@@ -180,6 +217,7 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
   const containerClass = windowMode ? "w-full h-full overflow-auto p-6" : "space-y-6";
 
   return (
+    <ProtectedSection module="Comercial" action="visualizar">
     <div className={containerClass}>
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
@@ -299,6 +337,8 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
                           {pedido.status !== 'Pronto para Retirada' && (
                             <Button
                               size="sm"
+                              disabled={!canConfirmRetirada || atualizarStatusMutation.isPending}
+                              data-permission="Comercial.pedido.editar"
                               onClick={() => {
                                 atualizarStatusMutation.mutate({
                                   pedidoId: pedido.id,
@@ -314,6 +354,8 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
                           
                           <Button
                             size="sm"
+                            disabled={!canConfirmRetirada}
+                            data-permission="Comercial.pedido.editar"
                             onClick={() => {
                               setPedidoSelecionado(pedido);
                               setDetalhesOpen(true);
@@ -431,7 +473,8 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
                 <Button
                   className="bg-green-600 hover:bg-green-700"
                   onClick={handleConfirmarRetirada}
-                  disabled={confirmarRetiradaMutation.isPending}
+                  disabled={!canConfirmRetirada || confirmarRetiradaMutation.isPending}
+                  data-permission="Comercial.pedido.editar"
                 >
                   <CheckCircle2 className="w-4 h-4 mr-2" />
                   {confirmarRetiradaMutation.isPending ? 'Confirmando...' : 'Confirmar Retirada'}
@@ -442,5 +485,6 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
         </DialogContent>
       </Dialog>
     </div>
+    </ProtectedSection>
   );
 }
