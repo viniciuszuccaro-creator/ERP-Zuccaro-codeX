@@ -5,39 +5,47 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, CheckCircle2, Clock, DollarSign } from 'lucide-react';
+import usePermissions from '@/components/lib/usePermissions';
+import ProtectedSection from '@/components/security/ProtectedSection';
 
 export default function AlertasFinanceirosEmpresa({ empresaId, groupId, windowMode = false }) {
+  const { hasPermission, isAdmin, isLoading: loadingPermissions } = usePermissions();
+  const canViewFinanceiro = !loadingPermissions && (
+    isAdmin() ||
+    hasPermission('Financeiro', null, 'visualizar') ||
+    hasPermission('Financeiro', null, 'ver')
+  );
+  const scopeFilter = empresaId ? { empresa_id: empresaId } : { group_id: groupId };
+  const queryEnabled = canViewFinanceiro && Boolean(empresaId || groupId);
+
   const { data: contasPagar = [] } = useQuery({
-    queryKey: ['alertas-pagar', empresaId],
-    queryFn: () => base44.entities.ContaPagar.filter(
-      empresaId ? { empresa_id: empresaId } : { group_id: groupId }
-    ),
+    queryKey: ['alertas-pagar', groupId, empresaId],
+    queryFn: () => base44.entities.ContaPagar.filter(scopeFilter),
+    enabled: queryEnabled,
   });
 
   const { data: contasReceber = [] } = useQuery({
-    queryKey: ['alertas-receber', empresaId],
-    queryFn: () => base44.entities.ContaReceber.filter(
-      empresaId ? { empresa_id: empresaId } : { group_id: groupId }
-    ),
+    queryKey: ['alertas-receber', groupId, empresaId],
+    queryFn: () => base44.entities.ContaReceber.filter(scopeFilter),
+    enabled: queryEnabled,
   });
 
   const { data: conciliacoes = [] } = useQuery({
-    queryKey: ['alertas-conciliacao', empresaId],
+    queryKey: ['alertas-conciliacao', groupId, empresaId],
     queryFn: () => base44.entities.ConciliacaoBancaria.filter({ 
       status: 'Pendente',
-      ...(empresaId ? { empresa_id: empresaId } : { group_id: groupId })
+      ...scopeFilter
     }),
+    enabled: queryEnabled,
   });
 
   const { data: pedidosAprovacao = [] } = useQuery({
-    queryKey: ['alertas-aprovacao', empresaId],
-    queryFn: async () => {
-      const pedidos = await base44.entities.Pedido.list();
-      return pedidos.filter(p => 
-        p.status_aprovacao === 'pendente' && 
-        (empresaId ? p.empresa_id === empresaId : p.group_id === groupId)
-      );
-    },
+    queryKey: ['alertas-aprovacao', groupId, empresaId],
+    queryFn: () => base44.entities.Pedido.filter({
+      status_aprovacao: 'pendente',
+      ...scopeFilter
+    }),
+    enabled: queryEnabled,
   });
 
   const hoje = new Date();
@@ -107,6 +115,7 @@ export default function AlertasFinanceirosEmpresa({ empresaId, groupId, windowMo
   ];
 
   return (
+    <ProtectedSection module="Financeiro" action="visualizar">
     <div className={windowMode ? "w-full h-full flex flex-col overflow-auto" : "space-y-4"}>
       <div className={windowMode ? "p-6 space-y-4 flex-1" : "space-y-4 p-6"}>
       <div className="flex items-center gap-3 mb-4">
@@ -164,5 +173,6 @@ export default function AlertasFinanceirosEmpresa({ empresaId, groupId, windowMo
         </Card>
       )}
     </div></div>
+    </ProtectedSection>
   );
 }

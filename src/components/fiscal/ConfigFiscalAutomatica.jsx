@@ -12,6 +12,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/components/ui/use-toast";
 import { useUser } from "@/components/lib/UserContext";
+import usePermissions from "@/components/lib/usePermissions";
+import ProtectedSection from "@/components/security/ProtectedSection";
 import useCertificadoA1 from './useCertificadoA1';
 import { sanitizeAuditPayload } from "@/components/lib/sanitizeOnWrite";
 import CertificadoA1Panel from "./CertificadoA1Panel";
@@ -34,25 +36,40 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useUser();
+  const { hasPermission, isAdmin, isLoading: loadingPermissions } = usePermissions();
+
+  const canViewFiscal = !loadingPermissions && (
+    isAdmin() ||
+    hasPermission('Fiscal', 'ConfigFiscalEmpresa', 'visualizar') ||
+    hasPermission('Fiscal', null, 'visualizar') ||
+    hasPermission('Fiscal', null, 'ver') ||
+    hasPermission('Sistema', 'Configuracoes', 'visualizar')
+  );
+  const canSaveFiscal = !loadingPermissions && (
+    isAdmin() ||
+    hasPermission('Fiscal', 'ConfigFiscalEmpresa', 'editar') ||
+    hasPermission('Fiscal', null, 'editar') ||
+    hasPermission('Sistema', 'Configuracoes', 'editar')
+  );
 
   const { data: empresa } = useQuery({
-    queryKey: ['empresa', empresaId],
+    queryKey: ['empresa', groupId, empresaId],
     queryFn: async () => {
-      const empresas = await base44.entities.Empresa.list();
-      return empresas.find(e => e.id === empresaId);
+      const empresas = await base44.entities.Empresa.filter({ id: empresaId });
+      return empresas[0] || null;
     },
-    enabled: !!empresaId,
+    enabled: !!empresaId && canViewFiscal,
   });
 
   const { data: config } = useQuery({
-    queryKey: ['config-fiscal', empresaId],
+    queryKey: ['config-fiscal', groupId, empresaId],
     queryFn: async () => {
       const configs = await base44.entities.ConfigFiscalEmpresa.filter({
         empresa_id: empresaId
       });
       return configs[0] || null;
     },
-    enabled: !!empresaId,
+    enabled: !!empresaId && canViewFiscal,
   });
 
   const { a1Scope, certificateQueryKey, certificateQuery, certificate, panelKey } = useCertificadoA1({
@@ -121,6 +138,9 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
 
   const salvarMutation = useMutation({
     mutationFn: async () => {
+      if (!canSaveFiscal) {
+        throw new Error("Sem permissão para alterar configurações fiscais.");
+      }
       if (!empresaId) {
         throw new Error("Selecione uma empresa antes de salvar a configuracao fiscal.");
       }
@@ -230,6 +250,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
     : null;
 
   return (
+    <ProtectedSection module="Fiscal" action="visualizar">
     <form onSubmit={(e) => { e.preventDefault(); salvarMutation.mutate(); }} className="space-y-6">
       {/* Empresa Selecionada */}
       <Card className="bg-blue-50 border-blue-200">
@@ -670,13 +691,15 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
       <div className="flex justify-end gap-3 pt-4 border-t">
         <Button
           type="submit"
-          disabled={salvarMutation.isPending || !empresaId}
+          disabled={!canSaveFiscal || salvarMutation.isPending || !empresaId}
           className="bg-green-600 hover:bg-green-700 min-w-[200px]"
           data-action="Fiscal.ConfigFiscal.salvar"
+          data-permission="Fiscal.ConfigFiscalEmpresa.editar"
         >
           {salvarMutation.isPending ? 'Salvando...' : 'Salvar Configurações'}
         </Button>
       </div>
     </form>
+    </ProtectedSection>
   );
 }
