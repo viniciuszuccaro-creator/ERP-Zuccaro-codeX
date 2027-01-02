@@ -7,7 +7,12 @@ export function notFoundHandler(_req: Request, _res: Response, next: NextFunctio
 }
 
 export function createErrorHandler(config: AppConfig) {
-  return (error: unknown, req: Request, res: Response, _next: NextFunction) => {
+  return (error: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) {
+      next(error);
+      return;
+    }
+
     if (error instanceof Error && error.message === 'CORS_ORIGIN_DENIED') {
       res.status(403).json({
         error: {
@@ -61,7 +66,8 @@ export function createErrorHandler(config: AppConfig) {
       return;
     }
 
-    if (statusFromAssign && error instanceof Error) {
+    if (statusFromAssign !== undefined && Number.isInteger(statusFromAssign)
+      && statusFromAssign >= 400 && statusFromAssign <= 599 && error instanceof Error) {
       const code = 'code' in error ? String((error as { code?: string }).code || 'BAD_REQUEST') : 'BAD_REQUEST';
       res.status(statusFromAssign).json({
         error: {
