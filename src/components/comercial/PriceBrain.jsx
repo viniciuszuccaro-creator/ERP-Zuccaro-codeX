@@ -54,11 +54,21 @@ export default function PriceBrain({ pedido, onSugestaoAplicada }) {
         cliente_id: pedido.cliente_id,
       }, '-data_pedido', 10);
 
-      const ticketMedioCliente = pedidosCliente.length > 0
-        ? pedidosCliente.reduce((sum, p) => sum + (p.valor_total || 0), 0) / pedidosCliente.length
-        : 0;
+      const comprasValidas = pedidosCliente
+        .filter(compra => compra.status !== 'Cancelado')
+        .map(compra => {
+          const bruto = compra.valor_total;
+          const valor = typeof bruto === 'number' || (typeof bruto === 'string' && bruto.trim())
+            ? Number(bruto)
+            : NaN;
+          return { ...compra, valor_total: valor };
+        })
+        .filter(compra => Number.isFinite(compra.valor_total));
 
-      const ultimaCompra = pedidosCliente[0];
+      const ticketMedioCliente = comprasValidas.length > 0
+        ? comprasValidas.reduce((sum, compra) => sum + compra.valor_total, 0) / comprasValidas.length
+        : 0;
+      const ultimaCompra = comprasValidas[0];
 
       const analise = await base44.integrations.Core.InvokeLLM({
         group_id: groupId,
@@ -74,7 +84,7 @@ DADOS DO PEDIDO ATUAL:
 - Forma Pagamento: ${pedido.forma_pagamento || 'Não definida'}
 
 HISTÓRICO DO CLIENTE:
-- Total de Pedidos: ${pedidosCliente.length}
+- Total de Pedidos: ${comprasValidas.length}
 - Ticket Médio: R$ ${ticketMedioCliente.toLocaleString('pt-BR')}
 - Última Compra: ${ultimaCompra ? `R$ ${ultimaCompra.valor_total?.toLocaleString('pt-BR')} em ${new Date(ultimaCompra.data_pedido).toLocaleDateString('pt-BR')}` : 'Nenhuma'}
 
@@ -117,7 +127,7 @@ RETORNE em JSON:
         input_dados: {
           cliente_id: pedido.cliente_id,
           valor_pedido: pedido.valor_total,
-          historico: { pedidos: pedidosCliente.length, ticket_medio: ticketMedioCliente },
+          historico: { pedidos: comprasValidas.length, ticket_medio: ticketMedioCliente },
           modo: 'sugestao',
         },
         output_resultado: stamped,
