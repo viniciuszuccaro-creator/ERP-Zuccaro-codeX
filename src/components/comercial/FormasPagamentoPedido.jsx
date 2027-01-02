@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DollarSign, Percent, Calendar } from "lucide-react"; // Changed CreditCard to DollarSign, added Percent
 import { Separator } from "@/components/ui/separator";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
 
 // Assuming base44 and useQuery are available in the project context
 // For a fully functional example, you might need to mock or define 'base44' and 'useQuery'
@@ -74,10 +76,14 @@ export default function FormasPagamentoPedido({
 }) {
   const [numeroParcelas, setNumeroParcelas] = useState(1);
   const [percentualAcrescimo, setPercentualAcrescimo] = useState(acrescimo || 0);
+  const { user } = useUser();
+  const { filtrarPorContexto, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
 
   const { data: formasPagamento = [] } = useQuery({
-    queryKey: ['formas-pagamento'],
-    queryFn: () => base44.entities.FormaPagamento.list(),
+    queryKey: ['formas-pagamento', groupId, empresaId, scopeType, user?.id],
+    queryFn: () => filtrarPorContexto('FormaPagamento', {}, 'descricao', 100),
+    enabled: contextoValido && !carregandoContexto,
   });
 
   const formasAtivas = formasPagamento.filter(f => f.ativa);
