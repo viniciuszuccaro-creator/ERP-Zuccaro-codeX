@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -35,6 +35,8 @@ function agruparVendasPorVendedor(pedidos) {
 }
 
 export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = [] }) {
+  const emCalculoRef = useRef(false);
+  const [emCalculo, setEmCalculo] = useState(false);
   const [periodo, setPeriodo] = useState('mes');
   const [dataInicio, setDataInicio] = useState('');
   const [dataFim, setDataFim] = useState('');
@@ -42,6 +44,9 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
   const queryClient = useQueryClient();
 
   const handleCalcularComissoes = async () => {
+    if (emCalculoRef.current) return;
+    emCalculoRef.current = true;
+    setEmCalculo(true);
     try {
       const hoje = new Date();
       let dataInicioCalculo = new Date();
@@ -105,6 +110,9 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
       onSubmit();
     } catch (error) {
       toast({ title: '❌ Erro ao calcular comissões', description: error.message, variant: 'destructive' });
+    } finally {
+      emCalculoRef.current = false;
+      setEmCalculo(false);
     }
   };
 
@@ -332,10 +340,10 @@ export default function CalcularComissoesForm({ onSubmit, onCancel, pedidos = []
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">
-        <Button variant="outline" onClick={onCancel}>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={emCalculo}>
           Cancelar
         </Button>
-        <Button onClick={handleCalcularComissoes} className="bg-purple-600 hover:bg-purple-700">
+        <Button type="button" onClick={handleCalcularComissoes} disabled={emCalculo} aria-busy={emCalculo || undefined} className="bg-purple-600 hover:bg-purple-700">
           <Calculator className="w-4 h-4 mr-2" />
           Calcular Comissões Agora
         </Button>
